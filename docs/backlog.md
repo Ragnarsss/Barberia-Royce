@@ -5360,6 +5360,45 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-127).
 
+#### BR-128 — El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-125
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-002 (CA-16)
+- RF/RNF: `RF-SUC-013` (nuevo), `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`
+
+**Origen (2026-11-28):** el usuario preguntó cómo hacer que el logo de la barra lleve al inicio «con el hero completado».
+Hoy el logo enlaza a `/` (`Navbar.tsx:60`), que redirige a la portada de la sucursal guardada
+(`BranchPickerPage.tsx:19`), y `ScrollToTop` la deja arriba del todo: en La Serena, el visitante vuelve al comienzo de la
+secuencia del hero (`BR-114`) y tiene que recorrerla entera otra vez. Solo quien nunca eligió sucursal ve la portada
+para elegir.
+
+> **Decisión del usuario (2026-11-28):** aterrizar con el **hero completo**: título, subtítulo, tarjetas y fotos de los
+> costados ya en su lugar. Se descartó aterrizar justo cuando se asienta el título y baja la barra (`BR-125`).
+
+Alcance:
+1. **Destino:** con una sucursal elegida (en la URL o guardada), el logo enlaza directo a su portada (`/coquimbo` o
+   `/la-serena`), sin pasar por la redirección de `/`. Sin sucursal elegida, sigue llevando a `/` para elegir.
+2. **Hero completo en La Serena:** el enlace lleva una marca en el estado de la navegación. Con ella, el hero de La
+   Serena salta en seco (Lenis, `immediate`) a la posición donde la secuencia terminó; el punto se guarda en
+   `HERO_SERENA_TIMELINE` (fin de los carruseles laterales) y la posición se calcula con el inicio de la sección más esa
+   fracción de su recorrido. `ScrollToTop` no actúa en esa navegación. El cálculo es puro y con test.
+3. **Si ya estás en `/la-serena`,** el clic hace el mismo salto en el lugar, sin navegar.
+4. **Coquimbo** no tiene secuencia: su logo lleva a su portada, arriba, como hoy.
+5. Con reducir movimiento el hero de La Serena no tiene secuencia: el logo lleva a la portada, arriba.
+
+Criterios de aceptación:
+1. Con La Serena elegida, desde cualquier página, el logo lleva a `/la-serena` con el título, el subtítulo, las
+   tarjetas y las fotos de los costados a la vista, la barra abajo y sin recorrer la secuencia (HU-SUC-002 CA-16,
+   `CP-SUC-013`).
+2. Estando en `/la-serena` (arriba o a mitad del hero), el logo salta al mismo punto.
+3. Con Coquimbo elegida, el logo lleva a `/coquimbo`, arriba; sin sucursal elegida, a `/`.
+4. El logo sigue siendo un enlace con nombre accesible, operable con teclado (`CP-A11Y-002`); con reducir movimiento,
+   aterriza arriba de la portada (`CP-A11Y-003`).
+5. El salto no produce desplazamientos de layout (CLS sin cambios, `CP-PERF-002`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-128).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -5514,6 +5553,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Propuesta | BR-114 |
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
+| BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Propuesta | BR-114, BR-125 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

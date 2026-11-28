@@ -1438,7 +1438,7 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   café tierra a **verde hoja**, el café queda como apoyo, y los titulares y
   precios van en una serif cálida (Fraunces). Esto reemplaza lo de la
   paleta del 2026-11-23 respecto del color de los botones.
-- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012.
+- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012, RF-SUC-013.
 - RNF impactados: RNF-A11Y-003, RNF-A11Y-004, RNF-A11Y-005, RNF-PERF-001 ..
   RNF-PERF-003, RNF-PERF-005, RNF-MANT-004.
 - Casos de uso relacionados: Ninguno (no hay decisiones del cliente; el
@@ -1522,6 +1522,11 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   llegar (overshoot) y se asienta a su tamaño real. Ajusta a CA-10 en el gesto
   del título. (Una primera versión del mismo día pedía formarlo con las
   partículas; el usuario la reemplazó por esta.)
+- CA-16 (2026-11-28, `BR-128`, decisión del usuario): Given elegí La Serena y
+  estoy en cualquier página, When toco el logo de la barra, Then llego a
+  `/la-serena` con el hero completo (título, subtítulo, tarjetas y fotos de los
+  costados a la vista), sin tener que recorrer otra vez su secuencia; con
+  Coquimbo llego a `/coquimbo`, arriba.
 
 ### Reglas de negocio asociadas:
 
