@@ -2,9 +2,14 @@
  * Hero de La Serena (BR-114). Mobile-first (ADR-009): la base es el celular y el escritorio se suma desde 769 px.
  * La sección es alta y el escenario queda fijo mientras se recorre: el avance del scroll mueve la secuencia.
  */
+/*
+ * La sección sube 80 px y empieza en el borde de la pantalla (BR-125): durante la introducción la barra está escondida
+ * arriba, y el fondo del hero cubre esa zona en vez del de la página. El escenario sigue bajo la barra (top: 80px).
+ */
 .hero {
   position: relative;
   height: 630svh;
+  margin-top: -80px;
   background-color: var(--color-brand-background);
   color: var(--color-brand-white);
 }
@@ -95,12 +100,21 @@
     drop-shadow(0 0 28px color-mix(in srgb, var(--color-brand-primary) 50%, transparent));
 }
 
+/*
+ * Capa propia, fija y de pantalla completa (BR-125): las partículas pasan por la zona de la barra hasta el borde de la
+ * pantalla. Va antes del escenario y su margen negativo le devuelve el alto, así el escenario no se corre. Encima del
+ * escenario: las partículas solo se dibujan durante la explosión, antes de que lleguen el título y las tarjetas.
+ */
 .particles {
-  position: absolute;
-  inset: 0;
+  position: sticky;
+  top: 0;
   z-index: 2;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
   pointer-events: none;
 }
 
@@ -253,26 +267,6 @@
 
 .cardText {
   min-width: 0;
-}
-
-.cta {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 var(--spacing-7);
-  border-radius: var(--radius-md);
-  background-color: var(--color-brand-primary);
-  color: var(--color-on-primary);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  transition: var(--transition-colors);
-}
-
-.cta:hover {
-  background-color: var(--color-btn-hover-bg);
-  color: var(--color-btn-hover-text);
 }
 
 /*
@@ -470,8 +464,10 @@
 }
 
 /* ---------- Reducir movimiento: sin escenario fijo, todo en su sitio y quieto ---------- */
+/* Sin introducción, la barra se ve siempre: la sección no sube bajo ella (BR-125). */
 .static {
   height: auto;
+  margin-top: 0;
 }
 
 .static .stage {

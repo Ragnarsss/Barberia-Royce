@@ -62,8 +62,9 @@ export function useBrandParticles({ stageRef, brandRef, canvasRef, progress, ena
     const sample = () => {
       if (cancelled) return;
       sampled = true;
-      const stageBox = stage.getBoundingClientRect();
-      const { width, height } = stageBox;
+      // Se mide el lienzo y no el escenario: el lienzo sube 80 px sobre él, hasta el borde de la pantalla (BR-125).
+      const canvasBox = canvas.getBoundingClientRect();
+      const { width, height } = canvasBox;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
@@ -72,7 +73,7 @@ export function useBrandParticles({ stageRef, brandRef, canvasRef, progress, ena
       // La marca se dibuja fuera de pantalla con la misma fuente, tamaño y posición que el texto real, en un lienzo del
       // tamaño de la marca (no de la pantalla): menos píxeles que leer.
       const brandBox = brand.getBoundingClientRect();
-      const origin = { x: brandBox.left - stageBox.left, y: brandBox.top - stageBox.top };
+      const origin = { x: brandBox.left - canvasBox.left, y: brandBox.top - canvasBox.top };
       const offscreen = document.createElement("canvas");
       offscreen.width = Math.max(1, Math.round(brandBox.width));
       offscreen.height = Math.max(1, Math.round(brandBox.height));
