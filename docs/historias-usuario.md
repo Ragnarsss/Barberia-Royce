@@ -956,6 +956,15 @@ y confiar en que el servicio está a la altura.
 - CA-42 (2026-11-28, `BR-123`): Given entro directo a cualquier ruta (incluida `/la-serena`) o recargo en la misma
   sesión, When el letrero sale, Then debajo ya está la página pintada, sin pantalla vacía ni un indicador de carga
   genérico entre el letrero y la página (`RNF-CONF-004`).
+- CA-43 (2026-11-28, `BR-018`): Given estoy en una página del sitio, When navego a otra ruta, Then una cortina diagonal
+  de la marca tapa el cambio, el salto de scroll y la descarga de la página nueva, y se retira con la página nueva ya
+  pintada, con el foco en su título; no aparece en la primera carga ni al cambiar de sucursal, y con reducir movimiento
+  es un fundido corto.
+- CA-43 (nota 2026-11-28, `BR-018`, decisión del usuario): la cortina no es diagonal ni se desplaza, porque mareaba.
+  Es el letrero de neón encendido sobre la pared de ladrillo, que aparece y se desvanece con un fundido.
+- CA-43 (nota 2026-11-28, `BR-018`, decisión del usuario): la cortina dura al menos 1 s y solo aparece la primera vez que
+  se abre cada ruta (cuando se descarga); al volver a una ruta ya pintada no aparece. En La Serena la pared es de
+  tablones de madera con cañas de bambú, no de ladrillo, y lo mismo vale para el letrero de entrada (CA-41).
 
 ---
 

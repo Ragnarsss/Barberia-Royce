@@ -416,3 +416,19 @@ export const BENEFITS_SERENA_TIMELINE = {
         [0.36, 0.5],
     ],
 } as const satisfies Record<string, readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
+
+// ============================================================================
+// CORTINA ENTRE RUTAS (BR-018)
+// ============================================================================
+
+/**
+ * La cortina entre rutas aparece y se desvanece: solo opacidad (decisión del usuario, 2026-11-28). Un panel de pantalla
+ * completa que cruzaba de lado a lado mareaba; nada se desplaza. Misma curva que la cortina de sucursal (BR-105).
+ */
+export const ROUTE_CURTAIN_EASE = [0.65, 0, 0.35, 1] as const;
+
+export const routeCurtain: Variants = {
+    hidden: { opacity: 0 },
+    covering: { opacity: 1 },
+    revealing: { opacity: 0 },
+};

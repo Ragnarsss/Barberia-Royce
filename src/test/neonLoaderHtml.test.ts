@@ -109,6 +109,17 @@ describe("escena de ladrillo y encendido por piezas (BR-123)", () => {
     expect(loaderCss).not.toMatch(/url\(/);
   });
 
+  it("La Serena: la pared es de tablones de madera con cañas de bambú (verde hoja), no de ladrillo", () => {
+    const wall = loaderCss.match(/\[data-branch="la-serena"\] #neon-loader::before\s*\{([^}]*)\}/)?.[1] ?? "";
+
+    expect(wall).toContain("#3a2a20"); // --color-plank-serena
+    expect(wall).toContain("#4e6347"); // --color-leaf: las cañas
+    expect(wall).toContain("#283224"); // --color-leaf-deep: sus nudos y sombras
+    expect(wall.match(/#4e6347 38%/g)).toHaveLength(4); // cuatro cañas
+    expect(wall).toMatch(/repeating-linear-gradient\(90deg/); // tablones verticales
+    expect(wall).not.toMatch(/conic-gradient/); // sin juntas de ladrillo
+  });
+
   it("CA-41: las piezas se encienden en orden: marco, «Barber», «Royce», tijera y la letra defectuosa", () => {
     const order = ["n-frame", "n-barber", "n-royce", "n-scissors", "n-defect"];
     order.forEach((id, i) => {
