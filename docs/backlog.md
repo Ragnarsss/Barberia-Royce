@@ -5185,7 +5185,7 @@ Criterios de aceptación:
 #### BR-125 — Barra de navegación en la portada de La Serena: que no compita con el lettering
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-114, BR-115
-- Estado: Propuesta
+- Estado: En curso (rama `feat/br-125-barra-la-serena`)
 - Historia de usuario: HU-SUC-002 (CA-14, CA-07)
 - RF/RNF: `RF-SUC-009`, `RF-SUC-003`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`, `RNF-PERF-003`
 
@@ -5203,6 +5203,23 @@ texto ámbar es un bloque oscuro que tira la vista hacia arriba.
 
 > **Decisión del usuario (2026-11-28):** de tres direcciones (A: la misma barra, más liviana; B: solo lo esencial
 > mientras está la marca; C: una píldora flotante con menú editorial a pantalla completa), eligió la **B**.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, tras verla en movimiento):** con la primera versión (barra con
+> el fondo del hero y solo «Agendar Sesión»), la franja de la barra **cortaba las partículas por arriba**: el escenario
+> del hero empieza bajo la barra (y = 80) y las partículas nunca subían a esos 80 px. Además, la barra completa
+> aparecía con un fundido en su lugar, y el usuario quiere que **baje** deslizándose. Eligió la opción A: (1) mientras
+> el hero no se asienta, **la barra entera queda escondida arriba**, fuera de la pantalla, junto con **la barra de
+> progreso del scroll**; (2) el lienzo de partículas y el fondo del hero **suben detrás de la zona de la barra**, para que
+> nada corte el hero; (3) mientras tanto, el hero muestra **su propio «Agendar Sesión»** abajo, junto a «Desliza para
+> descubrir», y cuando la barra baja ese botón se desvanece (nunca hay dos a la vez); (4) la barra **baja cuando
+> termina de llegar el título** «Tu estilo, nuestra pasión.» (`HERO_SERENA_TIMELINE.title[1]`), no al terminar la
+> explosión. Se descartó una píldora flotante con el botón sobre las partículas. Reemplaza los puntos 1 a 3 de abajo.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, al ver el botón de la introducción):** el botón le molesta en
+> el diseño y quiere que el hero de La Serena **no tenga botones de agendar, como el de Coquimbo**. Se quitan el botón
+> de la introducción (punto 3 del ajuste anterior) y el «Agendar Sesión» que aparecía al final, con las tarjetas
+> (`BR-114`). Reservar queda en la barra, que baja cuando llega el título. Queda aceptado que, durante la introducción,
+> no hay ningún botón de agendar a la vista. Reemplaza «"Agendar Sesión" siempre visible» del punto 5 y del criterio 1.
 
 Alcance:
 1. **Mientras el lettering está entero**, la barra queda transparente, sin línea inferior, y muestra solo «Agendar
@@ -5277,6 +5294,71 @@ Criterios de aceptación:
 6. CLS y TBT móviles de `/la-serena`, mediana de 3 contra `master`, no empeoran (`CP-PERF-002`, `CP-PERF-003`).
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-126).
+
+#### BR-127 — Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-114
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica: refactor sin cambio visible; el efecto lo cubre HU-SUC-002 a través de `BR-114`
+- RF/RNF: `RNF-PERF-006`, `RNF-PERF-003`, `RNF-MANT-002`, `RNF-MANT-003`
+
+**Origen (2026-11-28, decisión del usuario):** una auditoría de las partículas de la marca del hero de La Serena
+(`BR-114`) confirmó que no usan librería (Canvas 2D propio sobre un `MotionValue`) y que esa es la opción correcta para
+este efecto: tsParticles está pensada para fondos ambientales con su propio reloj, y three.js o PixiJS pesan de 100 a
+150 KB para un solo efecto. Pero el usuario encuentra el código «muy técnico y difícil de entender», y la auditoría dejó
+tres hallazgos:
+- **Costo por cuadro:** en escritorio se pintan hasta 20.000 `fillRect`, cada uno con su propio `globalAlpha`
+  (`useBrandParticles.ts:152-166`). En un equipo modesto puede pasar del presupuesto de un cuadro.
+- **Saltos al cambiar el tamaño:** cada cambio de tamaño del escenario vuelve a muestrear con `Math.random`
+  (`useBrandParticles.ts:122`, `:218`), así que en mitad de la explosión todas las partículas cambian de trayectoria de golpe.
+- **Código sobrante:** se vuelve a muestrear con `document.fonts.ready` (`useBrandParticles.ts:121`), pero la marca ya no
+  es texto sino el SVG de `BrandLettering`.
+
+El usuario pidió un solo ticket con legibilidad (buenas prácticas, DRY, KISS y, sobre todo, separar responsabilidades) y
+rendimiento.
+
+Alcance:
+1. **Separar responsabilidades.** Una pieza por tarea, cada una con un nombre que diga qué hace:
+   - **calcar la marca:** convertir los trazados del SVG en píxeles, en un lienzo fuera de pantalla con el mismo encaje
+     que el `viewBox`;
+   - **crear las partículas** a partir de esos píxeles: función pura;
+   - **mover una partícula** en el instante `t`: función pura;
+   - **pintar un cuadro** en el lienzo;
+   - **el hook**, que solo orquesta: cuándo muestrear, la suscripción al `MotionValue`, el cambio de tamaño y la limpieza.
+
+   La función `sample` actual, que hace todo eso junto en unas 50 líneas, desaparece.
+2. **Legibilidad.**
+   - Nombres descriptivos en lugar de `dx`, `sx`, `bow`, `eased`, `local`, `gap`, `ink` y `stride`.
+   - Cada constante con su unidad y su efecto.
+   - La matemática repetida (el ángulo y el vector de salida, el encaje del `viewBox`) en funciones con nombre.
+   - Un comentario de cabecera con la idea en pocos pasos: calcar, pinchar, dar destino, el scroll como línea de tiempo,
+     pintar.
+3. **Semilla fija.** El azar sale de un generador con semilla: el mismo que hoy está solo en `brandParticles.test.ts`,
+   llevado a un módulo compartido (DRY). Así, volver a muestrear por un cambio de tamaño reparte el mismo azar y las
+   trayectorias no saltan.
+4. **Pintar en lotes.** Redondear la opacidad a unos pocos niveles y agrupar por color y nivel, para cambiar `fillStyle`
+   y `globalAlpha` una vez por lote y no una vez por partícula. Antes, medir la línea base. Si los lotes no bastan,
+   bajar el tope de partículas de escritorio.
+5. **Quitar lo que sobra:** el muestreo con `document.fonts.ready` y los comentarios que hablan de la fuente Fraunces.
+6. **KISS:** sin dependencias nuevas ni WebGL. Se mantienen la API del hook hacia `HeroLaSerena.tsx`, el muestreo
+   diferido hasta que empieza la explosión y el respeto a reducir movimiento.
+
+Criterios de aceptación:
+1. El efecto se ve igual: comparadas lado a lado con `master` en `t` = 0,25, 0,5 y 0,75, en el móvil y en el escritorio,
+   no hay diferencia visible en forma, colores, remolino ni chispas.
+2. Cada pieza del alcance 1 vive en su propia función con nombre. El hook no tiene matemática de partículas ni de canvas:
+   solo orquesta.
+3. Con el escenario a mitad de la explosión, cambiar el tamaño de la ventana no hace saltar las trayectorias, y el mismo
+   tamaño con la misma semilla da las mismas partículas (test).
+4. En el escritorio, con la CPU 4x en el panel Performance, el pintado de un cuadro durante la explosión baja respecto de
+   la línea base medida al empezar (ambas cifras en el registro), y no hay tareas de más de 50 ms durante el scroll
+   (`CP-PERF-006`).
+5. Las funciones puras tienen tests (la creación, el movimiento, el generador con semilla y el agrupado en lotes), y la
+   cobertura no baja (`CP-MANT-002`). No queda código sin uso (`CP-MANT-003`).
+6. Con reducir movimiento no se monta el lienzo, como hoy (`CP-A11Y-003`).
+7. TBT móvil de `/la-serena`, mediana de 3 contra `master`, no empeora (`CP-PERF-003`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-127).
 
 ---
 
@@ -5429,8 +5511,9 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | En curso | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | En curso | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
-| BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Propuesta | BR-114, BR-115 |
+| BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Propuesta | BR-114 |
+| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

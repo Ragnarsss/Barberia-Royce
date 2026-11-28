@@ -1509,6 +1509,12 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   el monograma ni corta el fondo con una línea), el botón de agendar sigue a la
   vista y la navegación completa sigue al alcance del teclado y del lector de
   pantalla; en las demás páginas y en Coquimbo la barra no cambia.
+- CA-14 (nota 2026-11-28, `BR-125`, decisión del usuario): mientras el hero no se
+  asienta, la barra de navegación y la de progreso quedan escondidas arriba y el
+  fondo y las partículas llegan hasta el borde de la pantalla; la barra baja
+  cuando termina de llegar el título. El hero no tiene botones de agendar, como el
+  de Coquimbo: durante la introducción no hay ninguno a la vista (reemplaza «el
+  botón de agendar sigue a la vista»).
 - CA-15 (2026-11-28, `BR-126`, decisión del usuario): Given entro a `/la-serena`
   y bajo con el scroll, When la marca ya se deshizo en partículas, Then el título
   del hero entra desde abajo por partes, primero «Tu estilo,» y después «nuestra
