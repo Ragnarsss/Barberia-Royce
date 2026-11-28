@@ -1438,7 +1438,7 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   café tierra a **verde hoja**, el café queda como apoyo, y los titulares y
   precios van en una serif cálida (Fraunces). Esto reemplaza lo de la
   paleta del 2026-11-23 respecto del color de los botones.
-- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009.
+- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012.
 - RNF impactados: RNF-A11Y-003, RNF-A11Y-004, RNF-A11Y-005, RNF-PERF-001 ..
   RNF-PERF-003, RNF-PERF-005, RNF-MANT-004.
 - Casos de uso relacionados: Ninguno (no hay decisiones del cliente; el
@@ -1499,6 +1499,29 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   fuente), con el color de marca de la sucursal activa. Decisión del usuario
   (2026-11-28): reemplaza lo fijado en `BR-113` («Coquimbo no cambia») solo para
   la marca del hero y del pie.
+- CA-13 (2026-11-28, `BR-124`): Given la sucursal activa es La Serena, When abro
+  `/productos` (en el celular o en escritorio), Then veo los productos en
+  tarjetas rectangulares en grilla, de la misma familia que las del equipo, con
+  la foto, la categoría, el nombre y el precio siempre a la vista, sin pasar el
+  cursor; con Coquimbo sigo viendo el panal de hexágonos.
+- CA-14 (2026-11-28, `BR-125`): Given entro a `/la-serena`, When veo el hero con
+  el lettering, Then la barra de navegación no compite con la marca (no repite
+  el monograma ni corta el fondo con una línea), el botón de agendar sigue a la
+  vista y la navegación completa sigue al alcance del teclado y del lector de
+  pantalla; en las demás páginas y en Coquimbo la barra no cambia.
+- CA-14 (nota 2026-11-28, `BR-125`, decisión del usuario): mientras el hero no se
+  asienta, la barra de navegación y la de progreso quedan escondidas arriba y el
+  fondo y las partículas llegan hasta el borde de la pantalla; la barra baja
+  cuando termina de llegar el título. El hero no tiene botones de agendar, como el
+  de Coquimbo: durante la introducción no hay ninguno a la vista (reemplaza «el
+  botón de agendar sigue a la vista»).
+- CA-15 (2026-11-28, `BR-126`, decisión del usuario): Given entro a `/la-serena`
+  y bajo con el scroll, When la marca ya se deshizo en partículas, Then el título
+  del hero entra desde abajo por partes, primero «Tu estilo,» y después «nuestra
+  pasión.»; cada parte sube en arco, crece hasta pasarse de su tamaño final al
+  llegar (overshoot) y se asienta a su tamaño real. Ajusta a CA-10 en el gesto
+  del título. (Una primera versión del mismo día pedía formarlo con las
+  partículas; el usuario la reemplazó por esta.)
 
 ### Reglas de negocio asociadas:
 

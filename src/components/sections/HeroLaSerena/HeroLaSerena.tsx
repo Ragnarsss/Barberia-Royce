@@ -9,8 +9,6 @@ import {
   type MotionStyle,
 } from "framer-motion";
 import { Gem, HeartHandshake, Pause, Play, Star } from "lucide-react";
-import { trackReserve } from "@/analytics/track";
-import { useBookingUrl } from "@/branch/useBookingUrl";
 import { HERO_SERENA_TIMELINE as T } from "@/config/animations.config";
 import { MEDIA } from "@/config/breakpoints";
 import { SITE } from "@/config/constants";
@@ -19,6 +17,7 @@ import { BrandLettering } from "@/components/common/BrandLettering/BrandLetterin
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { useBrandParticles } from "./useBrandParticles";
+import { useHeroIntroFlag } from "./heroIntroFlag";
 import styles from "./HeroLaSerena.module.css";
 
 const POINTS = [
@@ -50,7 +49,6 @@ const RAIL_LOOP = [...LA_SERENA_PHOTOS, ...LA_SERENA_PHOTOS];
  */
 export function HeroLaSerena() {
   const text = useSiteText();
-  const bookingUrl = useBookingUrl();
   const reducedMotion = useReducedMotion() ?? false;
   const desktop = useMediaQuery(MEDIA.desktop);
   const [paused, setPaused] = useState(false);
@@ -70,12 +68,16 @@ export function HeroLaSerena() {
   const brandRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 80px", "end end"] });
+  // La sección sube 80 px y empieza en el borde de la pantalla (BR-125): su avance cuenta desde ahí.
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   // Copia del avance en un MotionValue propio: framer-motion «acelera» con una línea de tiempo nativa la opacidad atada
   // directo a `useScroll`, y en esta sección alta calculaba mal el tramo (la marca y el título quedaban a medias). Así
   // todo se calcula en JavaScript, en el mismo cuadro, sin `setState`.
   const progress = useMotionValue(scrollYProgress.get());
   useMotionValueEvent(scrollYProgress, "change", (value) => progress.set(value));
+  // Mientras el hero no se asienta, las barras quedan escondidas y el hero lleva su propio botón de agendar (BR-125);
+  // sin secuencia, las barras se ven siempre.
+  useHeroIntroFlag(progress, !reducedMotion);
   const explode = useTransform(progress, [...T.explode], [0, 1]);
   const brandOpacity = useTransform(progress, [T.explode[0], T.explode[0] + 0.004], [1, 0]);
   const hintOpacity = useTransform(progress, [...T.hint], [1, 0]);
@@ -132,6 +134,10 @@ export function HeroLaSerena() {
       className={`${styles.hero} ${reducedMotion ? styles.static : ""}`}
       aria-labelledby="hero-la-serena-title"
     >
+      {/* Las partículas van en su propia capa fija, de pantalla completa (BR-125): suben hasta el borde de arriba, por la
+          zona de la barra, sin sacar el recorte del escenario (con `clip-path` lo que se movía fuera de él contaba como CLS). */}
+      {!reducedMotion && <canvas ref={canvasRef} className={styles.particles} aria-hidden="true" />}
+
       <div ref={stageRef} className={styles.stage}>
         <motion.div
           className={`${styles.rail} ${styles.railStart}`}
@@ -152,8 +158,6 @@ export function HeroLaSerena() {
           </span>
           <span className="sr-only"> en La Serena</span>
         </motion.h1>
-
-        {!reducedMotion && <canvas ref={canvasRef} className={styles.particles} aria-hidden="true" />}
 
         {!reducedMotion && (
           <motion.div className={styles.hint} style={{ opacity: hintOpacity }} aria-hidden="true">
@@ -211,17 +215,8 @@ export function HeroLaSerena() {
             ))}
           </ul>
           </div>
-
-          <motion.a
-            className={styles.cta}
-            href={bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={trackReserve("portada")}
-            style={animated({ opacity: card3.opacity })}
-          >
-            Agendar Sesión
-          </motion.a>
+          {/* Sin botón de agendar en el hero, como en Coquimbo (decisión del usuario, 2026-11-28, BR-125): reservar es la
+              barra, que baja cuando llega el título. */}
         </div>
 
         <motion.button

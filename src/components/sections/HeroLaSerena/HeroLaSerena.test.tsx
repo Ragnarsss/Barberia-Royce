@@ -163,20 +163,52 @@ describe("HeroLaSerena (BR-114)", () => {
     container.querySelectorAll("[class*='railTrack']").forEach((rail) => expect(rail.className).toMatch(/paused/));
   });
 
-  it("el botón de reserva abre AgendaPro de La Serena en otra pestaña", () => {
+  it("BR-125 (decisión del usuario, 2026-11-28): el hero no lleva botones de agendar, como el de Coquimbo", () => {
     renderWithProviders(<HeroLaSerena />);
 
-    const book = screen.getByRole("link", { name: "Agendar Sesión" });
-    expect(book).toHaveAttribute("target", "_blank");
-    expect(book).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.queryByRole("link", { name: /agendar/i })).toBeNull();
   });
 
   it("CLAUDE.md regla 6: nada escucha el evento de scroll ni lee window.lenis; el scroll llega como MotionValue", () => {
     const here = dirname(fileURLToPath(import.meta.url));
-    for (const file of ["HeroLaSerena.tsx", "useBrandParticles.ts"]) {
+    for (const file of ["HeroLaSerena.tsx", "useBrandParticles.ts", "heroIntroFlag.ts"]) {
       const source = readFileSync(resolve(here, file), "utf8");
       expect(source, file).not.toMatch(/addEventListener\(\s*["']scroll/);
       expect(source, file).not.toMatch(/window\.lenis/);
     }
+  });
+
+  it("BR-125, CA-14: en la introducción avisa a las barras, y al salir de la portada deja de avisar", () => {
+    const { unmount } = renderWithProviders(<HeroLaSerena />);
+    expect(document.documentElement.getAttribute("data-hero-intro")).toBe("on");
+
+    unmount();
+    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
+  });
+
+  it("BR-125: el fondo y las partículas suben a la zona de la barra, sin sacar el recorte del escenario", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(resolve(here, "HeroLaSerena.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+    // La sección empieza en el borde de la pantalla y las partículas son una capa fija de pantalla completa.
+    expect(css).toMatch(/\.hero\s*\{[^}]*margin-top:\s*-80px/);
+    expect(css).toMatch(/\.particles\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/);
+    // El escenario recorta con overflow: con clip-path, lo que se movía fuera de él sumaba ~0,03 de CLS en Lighthouse.
+    expect(css).toMatch(/\.stage\s*\{[^}]*overflow:\s*hidden/);
+    expect(css).not.toMatch(/clip-path:\s*inset\(-80px/);
+  });
+
+  it("BR-125: las partículas van fuera del escenario, en su propia capa", () => {
+    const { container } = renderWithProviders(<HeroLaSerena />);
+    const canvas = container.querySelector("canvas");
+
+    expect(canvas?.parentElement?.tagName).toBe("SECTION");
+  });
+
+  it("BR-125, RNF-A11Y-003: con «reducir movimiento» no avisa nada y las barras se ven siempre", () => {
+    state.reducedMotion = true;
+    renderWithProviders(<HeroLaSerena />);
+
+    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
   });
 });

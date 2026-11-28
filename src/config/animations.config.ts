@@ -380,7 +380,9 @@ export const HERO_SERENA_TIMELINE = {
         [0.67, 0.73],
     ],
     rails: [0.74, 0.885],
-} as const satisfies Record<string, readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
+    // Fin de la introducción: cuando termina de llegar el título (title[1]), la barra de navegación baja (BR-125)
+    navbar: 0.44,
+} as const satisfies Record<string, number | readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
 
 /**
  * La marca «Royce» del hero de La Serena al cargar (BR-114): el contorno se dibuja solo y después se rellena. Es lo único

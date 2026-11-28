@@ -5130,6 +5130,236 @@ Criterios de aceptación:
 4. El CLS de las portadas no sube (RNF-PERF-002) y Coquimbo no pide ningún archivo de fuente nuevo por la marca.
 5. Verificado en el preview de Vercel, no solo en `npm run dev` (DoD, `engineering-guidelines.md` §6).
 
+#### BR-124 — Productos de La Serena: tarjetas de taller en grilla en vez del panal
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-104, BR-113, BR-068
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-002 (CA-13, CA-07)
+- RF/RNF: `RF-SUC-012` (nuevo), `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`
+
+**Origen (2026-11-28):** el usuario pidió revisar la vista de productos de La Serena, que no tenía ticket. La revisión
+con la skill `diseno-visual` (capturas a 1440 y 390 px) encontró que `/productos` es la misma vista en las dos
+sucursales (`ProductsPage.tsx`, el panal de `BR-067` y `BR-068`):
+1. **El panal es el lenguaje de Coquimbo** (los hexágonos salen de las luces del techo de esa barbería). En La Serena
+   solo cambian los colores: siguen el borde espresso grueso, las sombras oscuras y los hexágonos grises de relleno, que
+   pesan sobre el hueso. La nota de `BR-104` ya lo dejaba pendiente («el panal de `/equipo` y `/productos`»), pero
+   `BR-107` solo cubrió el equipo.
+2. **En el celular no se ve el nombre ni el precio:** aparecen al pasar el cursor o al enfocar, así que en el móvil se
+   ven solo fotos.
+3. Los filtros son los chips grises con chaflán de Coquimbo.
+4. En la misma sucursal, `/equipo` ya usa tarjetas rectangulares con foto a sangre y nombre en Fraunces (`BR-107`).
+
+> **Decisión del usuario (2026-11-28):** de tres direcciones (A: tarjetas de taller en grilla; B: la misma grilla sobre
+> estantes de madera con el precio en una etiqueta kraft; C: carruseles por categoría, como el equipo), eligió la
+> **A**. Se descartó la B por el riesgo de verse recargada (en `BR-117` pidió quitar la franja de madera de las
+> tarjetas) y la C porque con 50 productos esconde casi todo y choca con el buscador y la carga progresiva.
+
+Alcance:
+1. **Variante de nivel 3 (`ADR-010`)**, como `BR-107`: `ProductsPage` elige la vista por sucursal. Coquimbo conserva
+   el panal; La Serena usa una grilla propia, cargada con `lazy()` para que su código no se descargue con Coquimbo.
+2. **Tarjeta:** rectangular, de esquinas rectas, de la misma familia que las del equipo. Foto en 4:3 sobre arena;
+   debajo, la categoría en café tierra, el nombre en Fraunces y el precio en verde hoja, **siempre visibles**. Con el
+   cursor o el foco, la foto se acerca apenas (`transform`) y aparece el borde fino de neón del equipo. Sin franja de
+   madera (decisión de `BR-117`).
+3. **Grilla mobile-first (ADR-009):** 2 columnas a 390 px, 3 desde 769 px y 4 desde 1280 px.
+4. **Filtros de La Serena:** pastillas rectas en verde hoja en lugar de los chips con chaflán; el buscador se mantiene.
+5. **Carga progresiva (`BR-068`):** el mismo lote, centinela, botón «Ver más productos» y aviso `aria-live`; el
+   relleno son tarjetas grises en vez de hexágonos. Se reutiliza la lógica del catálogo, sin copiarla.
+6. **Ficha:** la misma `ProductDialog` de las dos sucursales.
+7. Colores, tipografías y espacios desde los tokens del tema; ningún hex en los módulos (`ADR-002`).
+
+Criterios de aceptación:
+1. Con La Serena, `/productos` muestra tarjetas rectangulares con foto, categoría, nombre y precio visibles sin pasar el
+   cursor, a 390 px y en escritorio (HU-SUC-002 CA-13, `CP-SUC-012`).
+2. La grilla tiene 2 columnas a 390 px, 3 desde 769 px y 4 desde 1280 px, sin desbordes a 320 px.
+3. El buscador, los filtros, la carga progresiva (con el aviso para lectores de pantalla) y la ficha funcionan igual que
+   en Coquimbo; cada tarjeta es un botón con nombre accesible y se opera con teclado (`CP-A11Y-002`).
+4. Con Coquimbo, `/productos` sigue mostrando el panal y no descarga el código de la grilla (HU-SUC-002 CA-07).
+5. Con reducir movimiento no hay acercamiento de la foto ni transiciones (`CP-A11Y-003`); el texto de las tarjetas
+   cumple el contraste de `RNF-A11Y-004` (`contrast.e2e.test.ts`).
+6. Lighthouse móvil de `/productos` con La Serena, mediana de 3 contra la línea base de `master`: CLS no sube y LCP y TBT
+   no empeoran (`CP-PERF-001` a `CP-PERF-003`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-124).
+
+#### BR-125 — Barra de navegación en la portada de La Serena: que no compita con el lettering
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-114, BR-115
+- Estado: En curso (rama `feat/br-125-barra-la-serena`)
+- Historia de usuario: HU-SUC-002 (CA-14, CA-07)
+- RF/RNF: `RF-SUC-009`, `RF-SUC-003`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`, `RNF-PERF-003`
+
+**Origen (2026-11-28):** el usuario compartió una captura del hero de `/la-serena` (el lettering «Barbería Royce» solo,
+al centro, sobre el hueso) y preguntó si ahí debería verse la barra. Lectura estética:
+1. **Compite con la marca:** siete enlaces con separadores «|», el control de sucursal en una caja y el botón con borde
+   son lo más denso de la pantalla, justo cuando la protagonista es la marca.
+2. **La marca aparece dos veces:** el monograma BR de la barra repite lo que el lettering dice en grande.
+3. **La línea inferior** (`Navbar.module.css`, `.navbar { border-bottom }`) corta en dos un fondo que es un solo plano.
+4. **Es el estilo de Coquimbo:** mayúsculas finas con «|», la caja del control y el botón con borde, sin la calidez de
+   Fraunces y el verde de La Serena.
+No conviene esconderla del todo: el sitio es de captación y «Agendar Sesión» tiene que seguir a la vista. En el
+móvil pasa lo mismo: la marca en texto («ROYCE / BARBERÍA») queda justo encima del lettering, y el botón espresso con
+texto ámbar es un bloque oscuro que tira la vista hacia arriba.
+
+> **Decisión del usuario (2026-11-28):** de tres direcciones (A: la misma barra, más liviana; B: solo lo esencial
+> mientras está la marca; C: una píldora flotante con menú editorial a pantalla completa), eligió la **B**.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, tras verla en movimiento):** con la primera versión (barra con
+> el fondo del hero y solo «Agendar Sesión»), la franja de la barra **cortaba las partículas por arriba**: el escenario
+> del hero empieza bajo la barra (y = 80) y las partículas nunca subían a esos 80 px. Además, la barra completa
+> aparecía con un fundido en su lugar, y el usuario quiere que **baje** deslizándose. Eligió la opción A: (1) mientras
+> el hero no se asienta, **la barra entera queda escondida arriba**, fuera de la pantalla, junto con **la barra de
+> progreso del scroll**; (2) el lienzo de partículas y el fondo del hero **suben detrás de la zona de la barra**, para que
+> nada corte el hero; (3) mientras tanto, el hero muestra **su propio «Agendar Sesión»** abajo, junto a «Desliza para
+> descubrir», y cuando la barra baja ese botón se desvanece (nunca hay dos a la vez); (4) la barra **baja cuando
+> termina de llegar el título** «Tu estilo, nuestra pasión.» (`HERO_SERENA_TIMELINE.title[1]`), no al terminar la
+> explosión. Se descartó una píldora flotante con el botón sobre las partículas. Reemplaza los puntos 1 a 3 de abajo.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, al ver el botón de la introducción):** el botón le molesta en
+> el diseño y quiere que el hero de La Serena **no tenga botones de agendar, como el de Coquimbo**. Se quitan el botón
+> de la introducción (punto 3 del ajuste anterior) y el «Agendar Sesión» que aparecía al final, con las tarjetas
+> (`BR-114`). Reservar queda en la barra, que baja cuando llega el título. Queda aceptado que, durante la introducción,
+> no hay ningún botón de agendar a la vista. Reemplaza «"Agendar Sesión" siempre visible» del punto 5 y del criterio 1.
+
+Alcance:
+1. **Mientras el lettering está entero**, la barra queda transparente, sin línea inferior, y muestra solo «Agendar
+   Sesión» (y la hamburguesa en el móvil). **Cuando la marca termina de deshacerse en partículas**, entran con un
+   fundido corto el monograma (o la marca en texto en el móvil), los enlaces y el control de sucursal.
+2. El hero marca el cambio con un atributo en el DOM al cruzar el umbral de su línea de tiempo (una vez por cruce, en
+   los dos sentidos), no con `setState` por scroll; la barra lo lee con CSS.
+3. Los enlaces siguen en el DOM y en el orden de tabulación: si el foco llega a la barra, se muestra completa al tiro
+   (`:focus-within`).
+4. Solo en la portada de `/la-serena` mientras se ve el hero (BR-114). En las demás páginas y en Coquimbo, la barra
+   no cambia (HU-SUC-002 CA-07).
+5. «Agendar Sesión» siempre visible, y la navegación completa siempre al alcance del teclado y del lector de pantalla.
+6. Lo que dependa del scroll, con `MotionValue` (nunca `setState` por evento de scroll); con reducir movimiento, sin
+   animación.
+7. El layout no salta al cambiar la barra (CLS).
+
+Criterios de aceptación:
+1. En `/la-serena`, con el hero a la vista, la barra no repite el monograma ni corta el fondo, y «Agendar Sesión» se ve
+   (HU-SUC-002 CA-14).
+2. Con teclado, el primer Tab llega a la barra y todos sus enlaces y el control de sucursal son alcanzables y anunciados
+   (`CP-A11Y-002`).
+3. En las demás páginas, en `/coquimbo` y en el menú móvil, la barra se ve como hoy (HU-SUC-002 CA-07).
+4. Con reducir movimiento no hay transición de la barra (`CP-A11Y-003`).
+5. Lighthouse móvil de `/la-serena`, mediana de 3 contra `master`: CLS no sube y TBT no empeora (`CP-PERF-002`,
+   `CP-PERF-003`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-125).
+
+#### BR-126 — Hero de La Serena: el título entra por partes, en arco y con overshoot
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: BR-114
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-002 (CA-15, CA-10)
+- RF/RNF: `RF-SUC-009` (ajustado), `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-002`, `RNF-PERF-003`
+
+**Origen (2026-11-28):** pedido del usuario: en el hero de `/la-serena`, el título (`heroserena.titulo`) debería
+**componerse con las partículas** en lugar de aparecer subiendo. Hoy, con el scroll, la marca «Barbería Royce» se deshace
+en partículas que salen disparadas hacia afuera (`brandParticles.ts`, `HERO_SERENA_TIMELINE.explode`, del 0 al 0,3) y
+después el título sube desde abajo de la pantalla (`HeroLaSerena.tsx:84-85`, `titleY` y `titleScale`, del 0,34 al 0,44).
+Las partículas y el título son dos gestos separados; el usuario quiere que sean uno: la marca se deshace y sus
+partículas se reúnen en el título. Después pidió que se formara por partes: primero «Tu estilo,» y luego «nuestra
+pasión.».
+
+> **Alcance ajustado (2026-11-28, decisión del usuario):** se descarta componer el título con las partículas. Al
+> pensarlo mejor, al usuario le gusta que el título **venga desde abajo**, pero le falta dinamismo: quiere que suba
+> siguiendo un **arco** y que, mientras sube, **crezca** hasta pasarse de su tamaño final al llegar, para después
+> **achicarse** hasta su tamaño real (un *overshoot* de escala; en curvas de animación, *ease-out back*). Las dos ideas
+> no convivían: si el título sube y crece, las partículas no tienen dónde reunirse. De tres caminos (subida en arco en
+> lugar de las partículas; las dos a la vez; partículas en el título y el arco para otro texto), eligió el primero. Las
+> partículas siguen como hoy: solo deshacen la marca. Se conserva lo de **entrar por partes**. Esfuerzo de M a S.
+
+Alcance:
+1. **Por partes:** el título entra en dos tiempos, primero «Tu estilo,» y, cuando esa parte ya se asentó, «nuestra
+   pasión.». Las partes son las líneas del título en la hoja (hoy viene con un salto de línea tras la coma): así, si el
+   dueño lo cambia, el corte sigue al texto. Una parte por línea; con una sola línea, entra de una vez.
+2. **Trayectoria en arco:** cada parte sube desde abajo de la pantalla siguiendo una curva (desplazamiento vertical y
+   un leve desplazamiento lateral que vuelve a cero), no en línea recta.
+3. **Overshoot de escala:** mientras sube, la parte crece de más chica a más grande que su tamaño final (~1,15) justo al
+   llegar a su lugar, y luego se achica hasta 1. Reemplaza la escala actual, que solo achica (`titleScale`, de 1,25 a 1).
+4. Todo atado al scroll con `MotionValue` y `useTransform` con tres o más puntos por tramo, nunca `setState` por scroll.
+   Los tramos y los valores, en `HERO_SERENA_TIMELINE` (`animations.config.ts`). Solo `transform`.
+5. Con reducir movimiento, sin secuencia: el título completo y quieto, como hoy.
+
+Criterios de aceptación:
+1. Con el scroll, «Tu estilo,» sube en arco, se ve más grande que su tamaño final al llegar y se asienta a su tamaño
+   real; después hace lo mismo «nuestra pasión.» (HU-SUC-002 CA-15).
+2. Cada parte termina exactamente en su posición y su tamaño finales, sin saltos al terminar el tramo.
+3. El `<h2>` está siempre en el DOM con todo su texto (lectores de pantalla y SEO), y su texto final cumple el contraste
+   (`RNF-A11Y-004`).
+4. Si el dueño cambia el título en la hoja, las partes siguen a sus líneas sin cambiar código.
+5. Con reducir movimiento, el título aparece completo y quieto (`CP-A11Y-003`).
+6. CLS y TBT móviles de `/la-serena`, mediana de 3 contra `master`, no empeoran (`CP-PERF-002`, `CP-PERF-003`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-126).
+
+#### BR-127 — Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-114
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica: refactor sin cambio visible; el efecto lo cubre HU-SUC-002 a través de `BR-114`
+- RF/RNF: `RNF-PERF-006`, `RNF-PERF-003`, `RNF-MANT-002`, `RNF-MANT-003`
+
+**Origen (2026-11-28, decisión del usuario):** una auditoría de las partículas de la marca del hero de La Serena
+(`BR-114`) confirmó que no usan librería (Canvas 2D propio sobre un `MotionValue`) y que esa es la opción correcta para
+este efecto: tsParticles está pensada para fondos ambientales con su propio reloj, y three.js o PixiJS pesan de 100 a
+150 KB para un solo efecto. Pero el usuario encuentra el código «muy técnico y difícil de entender», y la auditoría dejó
+tres hallazgos:
+- **Costo por cuadro:** en escritorio se pintan hasta 20.000 `fillRect`, cada uno con su propio `globalAlpha`
+  (`useBrandParticles.ts:152-166`). En un equipo modesto puede pasar del presupuesto de un cuadro.
+- **Saltos al cambiar el tamaño:** cada cambio de tamaño del escenario vuelve a muestrear con `Math.random`
+  (`useBrandParticles.ts:122`, `:218`), así que en mitad de la explosión todas las partículas cambian de trayectoria de golpe.
+- **Código sobrante:** se vuelve a muestrear con `document.fonts.ready` (`useBrandParticles.ts:121`), pero la marca ya no
+  es texto sino el SVG de `BrandLettering`.
+
+El usuario pidió un solo ticket con legibilidad (buenas prácticas, DRY, KISS y, sobre todo, separar responsabilidades) y
+rendimiento.
+
+Alcance:
+1. **Separar responsabilidades.** Una pieza por tarea, cada una con un nombre que diga qué hace:
+   - **calcar la marca:** convertir los trazados del SVG en píxeles, en un lienzo fuera de pantalla con el mismo encaje
+     que el `viewBox`;
+   - **crear las partículas** a partir de esos píxeles: función pura;
+   - **mover una partícula** en el instante `t`: función pura;
+   - **pintar un cuadro** en el lienzo;
+   - **el hook**, que solo orquesta: cuándo muestrear, la suscripción al `MotionValue`, el cambio de tamaño y la limpieza.
+
+   La función `sample` actual, que hace todo eso junto en unas 50 líneas, desaparece.
+2. **Legibilidad.**
+   - Nombres descriptivos en lugar de `dx`, `sx`, `bow`, `eased`, `local`, `gap`, `ink` y `stride`.
+   - Cada constante con su unidad y su efecto.
+   - La matemática repetida (el ángulo y el vector de salida, el encaje del `viewBox`) en funciones con nombre.
+   - Un comentario de cabecera con la idea en pocos pasos: calcar, pinchar, dar destino, el scroll como línea de tiempo,
+     pintar.
+3. **Semilla fija.** El azar sale de un generador con semilla: el mismo que hoy está solo en `brandParticles.test.ts`,
+   llevado a un módulo compartido (DRY). Así, volver a muestrear por un cambio de tamaño reparte el mismo azar y las
+   trayectorias no saltan.
+4. **Pintar en lotes.** Redondear la opacidad a unos pocos niveles y agrupar por color y nivel, para cambiar `fillStyle`
+   y `globalAlpha` una vez por lote y no una vez por partícula. Antes, medir la línea base. Si los lotes no bastan,
+   bajar el tope de partículas de escritorio.
+5. **Quitar lo que sobra:** el muestreo con `document.fonts.ready` y los comentarios que hablan de la fuente Fraunces.
+6. **KISS:** sin dependencias nuevas ni WebGL. Se mantienen la API del hook hacia `HeroLaSerena.tsx`, el muestreo
+   diferido hasta que empieza la explosión y el respeto a reducir movimiento.
+
+Criterios de aceptación:
+1. El efecto se ve igual: comparadas lado a lado con `master` en `t` = 0,25, 0,5 y 0,75, en el móvil y en el escritorio,
+   no hay diferencia visible en forma, colores, remolino ni chispas.
+2. Cada pieza del alcance 1 vive en su propia función con nombre. El hook no tiene matemática de partículas ni de canvas:
+   solo orquesta.
+3. Con el escenario a mitad de la explosión, cambiar el tamaño de la ventana no hace saltar las trayectorias, y el mismo
+   tamaño con la misma semilla da las mismas partículas (test).
+4. En el escritorio, con la CPU 4x en el panel Performance, el pintado de un cuadro durante la explosión baja respecto de
+   la línea base medida al empezar (ambas cifras en el registro), y no hay tareas de más de 50 ms durante el scroll
+   (`CP-PERF-006`).
+5. Las funciones puras tienen tests (la creación, el movimiento, el generador con semilla y el agrupado en lotes), y la
+   cobertura no baja (`CP-MANT-002`). No queda código sin uso (`CP-MANT-003`).
+6. Con reducir movimiento no se monta el lienzo, como hoy (`CP-A11Y-003`).
+7. TBT móvil de `/la-serena`, mediana de 3 contra `master`, no empeora (`CP-PERF-003`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-127).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -5280,6 +5510,10 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Bloqueada | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | En curso | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | En curso | BR-054, BR-057 |
+| BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
+| BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
+| BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Propuesta | BR-114 |
+| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
