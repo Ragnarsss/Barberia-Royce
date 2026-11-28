@@ -1123,20 +1123,64 @@ Criterios de aceptación:
 
 #### BR-018 — Transiciones de página
 
-- Prioridad: P3 · Esfuerzo: S · Depende de: BR-017
-- Estado: Propuesta
-- Historia de usuario: HU-EXP-001
-- RF/RNF: no aplica — mejora visual sin requisito propio.
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-017, BR-123
+- Estado: En curso (rama `feat/br-018-cortina-rutas`)
+- Historia de usuario: HU-EXP-001, HU-EXP-004 (CA-43)
+- RF/RNF: `RNF-CONF-004`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-A11Y-005`, `RNF-PERF-002`, `RNF-PERF-003`
 
 **Origen (2026-10-12):** patrón de RadarOP (`AnimatePresence mode="wait"`
 por `pathname`, fundido corto, desactivado con reduced motion). Absorbe el
 ex `B010` (shared layout transitions).
 
+> **Alcance ajustado (2026-11-28, decisión del usuario):** tras ver el loader de `BR-123`, el usuario pidió una
+> transición entre rutas como las de otros sitios, que **enmascare cómo se monta la página**. Hoy, al navegar, quedan a la
+> vista el salto de scroll de `ScrollToTop`, el fallback `Loading` si la página aún se descarga y los elementos que montan
+> en `opacity: 0` antes de su entrada. De tres opciones (View Transitions con `<Link viewTransition>`, cortina de marca,
+> reusar el letrero de `index.html`), eligió la **cortina diagonal de marca**, hecha con una **capa de framer-motion** y no
+> con View Transitions: funciona en todos los navegadores y tapa también las descargas lentas. Pasa de P3/S a P2/M y
+> reemplaza al fundido de 150–200 ms. Se decidió ampliar este ticket en vez de abrir otro.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, tras verla en movimiento):** el panel que cruzaba la pantalla
+> de lado a lado **mareaba**, y mientras tapaba solo se veía una tijera, sin que se entendiera para qué. Eligió:
+> (1) **un fundido** (solo opacidad, ~200 ms al aparecer y ~250 ms al irse), sin desplazamiento ni inclinación;
+> (2) **el letrero de neón encendido sobre la pared de ladrillo**, una versión quieta del loader de `BR-123`, con los
+> trazados de `src/assets/neon-name.svg`. Reemplaza en los puntos 2 y 6 de abajo a «diagonal», «el ángulo de la
+> cortina de sucursal» y «la tijera de neón», y en el criterio 1 a «entra». Se descartaron el barrido diagonal con
+> recorte y un desplazamiento corto.
+>
+> **Alcance ajustado (2026-11-28, decisión del usuario, tras verla de nuevo):** (1) **dura al menos 1 s en total**
+> (200 ms de entrada, ~550 ms sostenida y 250 ms de salida; antes se iba en cuanto la página estaba lista, sobre ~450 ms);
+> (2) **una sola vez por ruta**: lleva cortina solo la primera vez que se abre una ruta en esa carga de página, que es
+> cuando se descarga; una vez pintada, volver a ella no la lleva. La lista de rutas pintadas vive en memoria, así que
+> al recargar el sitio se reinicia (la ruta de entrada la cubre el letrero de `BR-123`); (3) **en La Serena la pared no
+> es de ladrillo sino de tablones de madera con cuatro cañas de bambú**, tanto en la cortina como en el loader de entrada
+> de `index.html` (ajuste a `BR-123`, que sigue `En curso`, hecho aquí para que las dos escenas queden iguales). Reemplaza
+> en los criterios de abajo «cada navegación» por «la primera vez que se abre una ruta» y el máximo de ~600 ms por un
+> mínimo de 1 s.
+
 Alcance:
-1. Fundido de 150–200 ms entre rutas.
+1. ~~Fundido de 150–200 ms entre rutas.~~ Reemplazado por lo de abajo (2026-11-28).
+2. **Cortina diagonal de marca** al navegar entre rutas: entra en ~250 ms con el ángulo de la cortina de sucursal
+   (`withBranchTransition`, `BR-105`) para que las dos se lean como una sola, con la tijera de neón al centro. Debajo
+   ocurren el cambio de ruta y el salto de scroll.
+3. **Sale cuando la página nueva avisa que está pintada**, con la señal de `PageReady` de `BR-123`. Así tapa también la
+   descarga de una página `lazy()`. Con la página en caché, ~500 ms en total.
+4. **No corre en la primera carga** (la cubre el letrero de `BR-123`) ni en el cambio de sucursal, que ya tiene su cortina.
+   Tampoco al cambiar solo el hash o los parámetros de búsqueda.
+5. **Accesibilidad:** al terminar, el foco va al `<h1>` de la página nueva. La cortina es `aria-hidden` y no atrapa el
+   foco. Con reducir movimiento, un fundido corto sin desplazamiento.
+6. Solo anima `transform` y `opacity`; las variantes van en `src/config/animations.config.ts`.
 
 Criterios de aceptación:
-1. Con reduced motion no hay transición; CLS y TBT no empeoran.
+1. Al navegar entre dos rutas, la cortina entra, tapa el cambio de página y el salto de scroll, y sale con la página nueva
+   ya pintada; con la página en caché el ciclo completo dura como mucho ~600 ms (HU-EXP-004 CA-43).
+2. Al navegar a una página que todavía se descarga (CPU 4x y 4G lenta en el preview), no se ve el fallback genérico ni
+   una pantalla vacía: la cortina espera a la página (CP-CONF-004).
+3. En la primera carga y en el cambio de sucursal no aparece.
+4. Al terminar, el foco está en el `<h1>` de la página nueva y un lector de pantalla lo anuncia; la cortina no se anuncia
+   (CP-A11Y-002).
+5. Con reducir movimiento hay un fundido corto, sin desplazamiento ni destellos (CP-A11Y-003, CP-A11Y-005).
+6. CLS sigue en 0 y el TBT móvil de la home no empeora frente a la línea base (CP-PERF-002, CP-PERF-003).
 
 #### BR-049 — El smooth scroll no se percibe y su implementación tiene redundancias
 
@@ -5132,7 +5176,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-015 | Cero re-renders por scroll | E | P1 | M | En curso | BR-014 |
 | BR-016 | Parallax liviano y variantes | E | P1 | M | En curso | BR-015 |
 | BR-017 | Reduced motion en JS | E | P1 | S | En curso | — |
-| BR-018 | Transiciones de página | E | P3 | S | Propuesta | BR-017 |
+| BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | En curso | BR-017, BR-123 |
 | BR-019 | Error boundaries | C | P1 | S | Hecho | — |
 | BR-020 | Recuperación de chunks | C | P1 | S | Hecho | BR-019 |
 | BR-021 | Fuente única de tokens | D | P2 | M | Propuesta | — |
