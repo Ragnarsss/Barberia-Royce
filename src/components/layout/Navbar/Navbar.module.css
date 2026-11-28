@@ -372,3 +372,18 @@
     display: none;
   }
 }
+
+/*
+ * Portada de La Serena (BR-125, HU-SUC-002 CA-14): mientras el hero no se asienta, el hero pone data-hero-intro en
+ * <html> y la barra entera queda escondida arriba, fuera de la pantalla; el botón de agendar va en el hero. Cuando
+ * termina de llegar el título, el atributo se quita y la barra baja deslizándose (la transición de .navbar). Sigue en el
+ * DOM y en el orden de tabulación (nunca `display: none` ni `visibility: hidden`): si el foco del teclado llega a la
+ * barra, baja al tiro.
+ */
+:global(html[data-hero-intro]) .navbar:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+  box-shadow: none;
+  /* Se esconde en seco (al cargar la portada no se la ve subir); al quitar el atributo manda la transición de .navbar
+     y baja deslizándose. */
+  transition: none;
+}
