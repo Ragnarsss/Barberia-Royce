@@ -89,6 +89,11 @@
   /* Tinta: texto oscuro sobre una foto o un fondo claro. Es oscura en los dos temas (primary-900 pasa a ser una superficie clara en La Serena). */
   --color-ink: var(--color-primary-900);
 
+  /* Cortina entre rutas (BR-018): la pared de ladrillo del loader (BR-123) y la luz de su letrero, por sucursal. */
+  --color-curtain-glow: var(--color-ember);
+  --color-wall-brick: var(--color-brick);
+  --color-wall-mortar: var(--color-mortar);
+
   /* Contorno del foco del teclado (reset.css, global.css). En Coquimbo conserva el valor de siempre (BR-113 no lo toca). */
   --color-focus-ring: var(--color-primary-500);
 
@@ -123,12 +128,12 @@
   --color-leaf-deep: #283224; /* verde hoja oscuro: relleno de los botones en hover; 4,5:1 con el ámbar y 12:1 con el hueso */
   --color-neon: #eaf4ff; /* neón frío: solo luce sobre una banda oscura */
   --color-amber: #dc8018; /* ámbar del logo de las capas: 2,7:1 sobre el hueso, 5,3:1 sobre el espresso */
-  /* Pared de ladrillo del loader de neón (BR-123): solo decorativa, siempre en penumbra bajo el letrero. index.html
+  /* Pared del loader de neón (BR-123, BR-018): ladrillo en Coquimbo y tablones de madera con cañas de bambú en La Serena (decisión del usuario, 2026-11-28). Solo decorativa, siempre en penumbra bajo el letrero. Las cañas usan --color-leaf y --color-leaf-deep. index.html
      copia estos valores (se pinta antes que los tokens) y neonLoaderHtml.test.ts exige que existan aquí. */
   --color-brick: #2c1b18; /* Coquimbo: ladrillo */
   --color-mortar: #0f0c0b; /* Coquimbo: junta y viñeta */
-  --color-brick-serena: #3a2a20; /* La Serena: ladrillo */
-  --color-mortar-serena: #17110d; /* La Serena: junta y viñeta */
+  --color-plank-serena: #3a2a20; /* La Serena: tablón de madera */
+  --color-plank-gap-serena: #17110d; /* La Serena: junta entre tablones y viñeta */
 
   /* Gradients */
   --gradient-primary: linear-gradient(
@@ -205,6 +210,9 @@
   --color-detail: var(--color-leaf);
   --color-hover-text: var(--color-leaf-deep); /* el enlace ya es verde hoja: con el cursor encima se oscurece */
   --color-ink: var(--color-espresso);
+  --color-curtain-glow: var(--color-neon); /* neón frío, como el letrero de La Serena */
+  --color-wall-brick: var(--color-plank-serena);
+  --color-wall-mortar: var(--color-plank-gap-serena);
   --color-accent-on-inverse: var(--color-amber); /* ámbar sobre el relleno espresso: 5,3:1 */
   --color-accent-on-inverse-hover: var(--color-amber);
   --color-background-inverse: var(--color-sand); /* aviso de privacidad, 404 y pantallas de error: aquí son claros */

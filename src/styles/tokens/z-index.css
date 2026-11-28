@@ -12,6 +12,7 @@
 
   --z-index-base: 0; /* Contenido normal */
   --z-index-dropdown: 1000; /* Dropdowns, tooltips */
+  --z-index-curtain: 1050; /* Cortina entre rutas (BR-018): tapa la página, no la barra */
   --z-index-sticky: 1100; /* Elementos sticky (navbar) */
   --z-index-fixed: 1200; /* Elementos fixed */
   --z-index-overlay: 1300; /* Overlays (backdrop de modales) */

@@ -5,6 +5,7 @@ import { BranchContext } from "./BranchContext";
 import { readStoredBranch, writeStoredBranch } from "./branchStorage";
 import { branchFromPath, resolveBranch, swapBranchInPath } from "./resolveBranch";
 import { withBranchTransition } from "./withBranchTransition";
+import { BRANCH_SWITCH_STATE } from "@/transition/curtainState";
 
 /** Tope de espera de la sucursal nueva: si algo impidiera pintarla, la transición no se queda colgada. */
 const COMMIT_TIMEOUT_MS = 1000;
@@ -46,7 +47,8 @@ export function BranchProvider({ children }: { children: ReactNode }) {
           setTimeout(resolve, COMMIT_TIMEOUT_MS);
         });
         if (source === "url") {
-          navigate(swapBranchInPath(pathname, next));
+          // Marca la navegación: ya tiene su cortina, la de rutas no corre (BR-018).
+          navigate(swapBranchInPath(pathname, next), { state: BRANCH_SWITCH_STATE });
         } else {
           setStored(next);
           writeStoredBranch(next);

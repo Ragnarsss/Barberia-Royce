@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ROUTES } from "@/config/routes";
 import styles from "./Layout.module.css";
 import { Navbar } from "../Navbar/Navbar";
@@ -8,6 +8,8 @@ import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar/ScrollProgr
 import { SkipLink } from "@/components/common/SkipLink/SkipLink";
 import { RouteErrorBoundary } from "@/components/common/ErrorBoundary";
 import { PromoGate } from "@/promo/PromoGate";
+import { CurtainOutlet } from "@/transition/CurtainOutlet";
+import { RouteCurtain } from "@/transition/RouteCurtain";
 
 // Google Analytics y su aviso de consentimiento solo existen si hay un ID de medición (BR-037).
 // Con la variable ausente la condición es constante en el build: ni este código ni el de Google
@@ -33,10 +35,12 @@ export const Layout = () => {
       {!chooser && <Navbar />}
       <main id="main-content" role="main" tabIndex={-1} className={`${styles.main} ${chooser ? styles.bare : ""}`}>
         <RouteErrorBoundary>
-          <Outlet />
+          {/* Cortina diagonal entre rutas (BR-018): la página vieja queda a la vista hasta que la cortina tapa. */}
+          <CurtainOutlet />
         </RouteErrorBoundary>
       </main>
       <Footer />
+      <RouteCurtain />
       <PromoGate />
     </div>
   );
