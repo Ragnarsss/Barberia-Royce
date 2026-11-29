@@ -2256,3 +2256,16 @@ Ficha y estado de cada ticket: `BR-022`, `BR-104` y `BR-108` quedaron **Hecho** 
 - **Verificado:** tests (1.450 unitarios en verde), lint y build. En Chrome real (puppeteer contra `vite preview`), a 1440 y 390 px: primera visita con cortina y vuelta sin cortina aterrizan en la posición calculada (4.859 y 3.959 px), con la barra visible; el logo estando en `/la-serena` salta en el lugar; Coquimbo y reducir movimiento quedan arriba. CLS del salto: 0. Captura del aterrizaje con el hero completo.
 - **A tener en cuenta:** durante la introducción la barra está escondida (`BR-125`), así que el salto en el lugar ahí solo llega con el teclado. La marca queda en el historial: atrás, adelante o recargar esa entrada vuelve a aterrizar con el hero completo.
 - **Falta (DoD):** que el usuario vea el salto en movimiento, el preview de Vercel y el CI.
+
+<a id="br-126"></a>
+
+## BR-126 — Hero de La Serena: el título entra por partes, en arco y con overshoot
+
+**Notas de construcción (2026-11-29):**
+- Test primero: `titleParts.test.ts` (11 casos, en rojo antes de implementar): `splitTitle` (dos líneas, una sola, líneas vacías y saltos de Windows), `titlePartRanges` (una, dos y tres partes; la última termina donde baja la barra, `BR-125`) y `titlePartMotion` (puntos crecientes en dos tramos distintos, sube desde `100vh` y termina en `0vh`, arco que vuelve a cero, overshoot en la llegada y escala final 1). Después, dos casos en `HeroLaSerena.test.tsx` (una parte por línea con el `<h2>` completo; reducir movimiento sin transformaciones).
+- **`titleParts.ts`:** las partes son las líneas de `heroserena.titulo`; cada una tiene su tramo (el del título, repartido en partes iguales y seguidas) y su trayectoria (`y`, `x` y `scale` con cuatro puntos). Los valores viven en `HERO_SERENA_TITLE_ARC` (`rise`, `arrival`, `sideVw`, `startScale`, `peakScale` = 1,15).
+- **`HeroLaSerena.tsx`:** el `<h2>` pasa de `motion.h2` a `h2` con un `TitlePart` (`motion.span` en bloque) por línea; solo `transform`, atado al avance del hero. Con reducir movimiento no lleva estilos. El tramo total del título (0,34–0,44) no cambia, así que la barra de `BR-125` baja igual.
+- **Decisión al implementar:** se quitó `white-space: pre-line` del título. El test de `BR-042` (`textsLineBreaks.test.ts`) lo exigía; ahora comprueba que el componente parta el texto con `splitTitle`.
+- **Verificado:** tests (1.463 en verde), lint, tipos y build. Chrome real a 1440 y 390 px en seis puntos del scroll (0,34 a 0,44): cada parte llega más grande que su tamaño final, se asienta en 1 sin saltos y la segunda espera fuera de pantalla mientras entra la primera.
+- **Lighthouse móvil `/la-serena`** (mediana de 3, `master` frente a la rama; las de `master` no se alternaron): LCP 6906 → 6822 ms, TBT 349 → 384 ms (dentro del ruido: `master` 183–435, rama 347–446), CLS 0 → 0.
+- **Falta (DoD):** que el usuario vea el arco y el overshoot en movimiento, el preview de Vercel y el CI.
