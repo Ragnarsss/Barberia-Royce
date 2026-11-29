@@ -387,16 +387,17 @@ export const HERO_SERENA_TIMELINE = {
 } as const satisfies Record<string, number | readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
 
 /**
- * Cómo entra cada parte del título del hero de La Serena (BR-126): sube en arco desde abajo y crece hasta pasarse de su
- * tamaño final (overshoot) justo al llegar. `rise` y `arrival` son fracciones del tramo de la parte: el punto medio de la
- * subida y el de la llegada (el resto del tramo la parte se achica hasta 1); `sideVw`, el desvío lateral máximo del arco.
+ * Cómo entra cada parte del título del hero de La Serena (BR-126): sube en vertical y su tamaño dibuja el arco, como un
+ * objeto que se acerca y se aleja. Parte chica abajo (`startScale`), crece mientras sube hasta un máximo (`peakScale`) a
+ * `peakAt` (fracción del tramo de la parte, cuando aún le falta para llegar) y se achica hasta 1 al llegar a su lugar.
+ * `steps` es la cantidad de tramos entre los puntos de la curva (más puntos, curva más suave). Decisión del usuario,
+ * 2026-11-29: la primera versión (pico de 1,15 al llegar y desvío lateral) apenas se notaba.
  */
 export const HERO_SERENA_TITLE_ARC = {
-    rise: 0.35,
-    arrival: 0.7,
-    sideVw: 6,
-    startScale: 0.7,
-    peakScale: 1.15,
+    startScale: 0.3,
+    peakScale: 1.8,
+    peakAt: 0.6,
+    steps: 10,
 } as const;
 
 /**

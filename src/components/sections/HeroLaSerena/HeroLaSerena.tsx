@@ -248,7 +248,7 @@ export function HeroLaSerena() {
 }
 
 /**
- * Una línea del título: sube desde abajo en arco, crece hasta pasarse de su tamaño y se asienta (BR-126). Puntos y valores
+ * Una línea del título: sube en vertical y su tamaño dibuja el arco: crece hasta un máximo y se achica hasta asentarse (BR-126). Puntos y valores
  * en `titlePartMotion`; todo es `transform` atado al avance del hero, sin `setState`. Sin secuencia, queda en su lugar.
  */
 function TitlePart({
@@ -262,9 +262,8 @@ function TitlePart({
   animated: boolean;
   children: string;
 }) {
-  const { times, x, y, scale } = titlePartMotion(range);
+  const { times, y, scale } = titlePartMotion(range);
   const style = {
-    x: useTransform(progress, times, x),
     y: useTransform(progress, times, y),
     scale: useTransform(progress, times, scale),
   };

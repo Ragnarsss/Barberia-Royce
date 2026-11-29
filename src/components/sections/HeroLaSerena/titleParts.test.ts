@@ -42,39 +42,54 @@ describe("titlePartRanges: cada parte entra cuando la anterior se asentó (BR-12
   });
 });
 
-describe("titlePartMotion: arco y overshoot de una parte (BR-126 criterios 1 y 2)", () => {
-  it.each([
-    [[0.34, 0.39]],
-    [[0.5, 0.7]],
-  ] as const)("en el tramo %j: puntos crecientes que empiezan y terminan con el tramo", (range) => {
-    const { times } = titlePartMotion(range);
+describe("titlePartMotion: la trayectoria es vertical y el tamaño dibuja el arco (BR-126, 2026-11-29)", () => {
+  const ranges = [
+    [0.34, 0.39],
+    [0.5, 0.7],
+  ] as const;
+  const peakIndex = (scale: number[]) => scale.indexOf(Math.max(...scale));
+
+  it.each(ranges)("en el tramo %j: puntos crecientes que empiezan y terminan con el tramo", (...range) => {
+    const { times } = titlePartMotion(range as unknown as readonly [number, number]);
     expect(times[0]).toBe(range[0]);
     expect(times.at(-1)).toBe(range[1]);
     expect(times.length).toBeGreaterThanOrEqual(3);
     times.slice(1).forEach((time, index) => expect(time).toBeGreaterThan(times[index]));
   });
 
-  it("sube desde abajo de la pantalla y termina exactamente en su lugar", () => {
+  it("sube en vertical, siempre hacia arriba, desde abajo de la pantalla y termina exactamente en su lugar", () => {
     const { y } = titlePartMotion([0.34, 0.39]);
+    const values = y.map((value) => parseFloat(value));
     expect(y[0]).toBe("100vh");
     expect(y.at(-1)).toBe("0vh");
+    values.slice(1).forEach((value, index) => expect(value).toBeLessThan(values[index]));
   });
 
-  it("en arco: se desvía de lado al subir y vuelve a cero", () => {
-    const { x } = titlePartMotion([0.34, 0.39]);
-    expect(x[0]).toBe("0vw");
-    expect(x.some((value) => value !== "0vw")).toBe(true);
-    expect(x.at(-1)).toBe("0vw");
+  it("sin desvío lateral: el movimiento no lleva `x`", () => {
+    expect(titlePartMotion([0.34, 0.39])).not.toHaveProperty("x");
   });
 
-  it("overshoot: al llegar es más grande que su tamaño final y se asienta en 1", () => {
-    const { times, y, scale } = titlePartMotion([0.34, 0.39]);
-    const arrival = y.indexOf("0vh");
-    expect(scale[arrival]).toBe(HERO_SERENA_TITLE_ARC.peakScale);
-    expect(HERO_SERENA_TITLE_ARC.peakScale).toBeGreaterThan(1);
-    expect(scale[0]).toBeLessThan(1);
+  it("parte más chica que su tamaño real y termina exactamente en 1", () => {
+    const { scale } = titlePartMotion([0.34, 0.39]);
+    expect(scale[0]).toBe(HERO_SERENA_TITLE_ARC.startScale);
+    expect(scale[0]).toBeLessThan(0.5);
     expect(scale.at(-1)).toBe(1);
-    // Llega antes del final del tramo: queda un trecho para achicarse.
-    expect(times[arrival]).toBeLessThan(0.39);
+  });
+
+  it.each(ranges)("el pico es muy notorio (>= 1,5) y llega antes que la parte a su lugar: en el tramo %j", (...range) => {
+    const { times, scale } = titlePartMotion(range as unknown as readonly [number, number]);
+    const peak = peakIndex(scale);
+    expect(scale[peak]).toBe(HERO_SERENA_TITLE_ARC.peakScale);
+    expect(HERO_SERENA_TITLE_ARC.peakScale).toBeGreaterThanOrEqual(1.5);
+    // El pico cae a `peakAt` del tramo, con trecho por delante para achicarse hasta 1.
+    expect(times[peak]).toBeCloseTo(range[0] + HERO_SERENA_TITLE_ARC.peakAt * (range[1] - range[0]));
+    expect(peak).toBeLessThan(scale.length - 2);
+  });
+
+  it("crece hasta el pico y después solo se achica: una sola joroba", () => {
+    const { scale } = titlePartMotion([0.34, 0.39]);
+    const peak = peakIndex(scale);
+    scale.slice(1, peak + 1).forEach((value, index) => expect(value).toBeGreaterThan(scale[index]));
+    scale.slice(peak + 1).forEach((value, index) => expect(value).toBeLessThan(scale[peak + index]));
   });
 });
