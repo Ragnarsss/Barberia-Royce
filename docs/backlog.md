@@ -5406,6 +5406,42 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-128).
 
+#### BR-129 — Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8)
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-018
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica de rendimiento sin cambio visible para el visitante; protege `RNF-PERF-002`
+- RF/RNF: `RNF-PERF-002`
+
+**Origen (2026-11-29):** hallazgo del cierre de `BR-123`, `BR-018`, `BR-125`, `BR-126` y `BR-128`, medido en producción
+con Chrome real (1440 px, La Serena elegida) con un `PerformanceObserver` de `layout-shift`. Al navegar a otra ruta
+desde la mitad del hero de `/la-serena` (scroll en 1.500 y en 4.000 px), el CLS suma **~0,8** de una sola vez, y la única
+fuente del desplazamiento es el `<footer>`. Pasa con la cortina (primera visita a la ruta) y sin ella (visita repetida),
+así que `BR-018` no lo causa. Al entrar directo a `/servicios` el CLS es 0,001, y Lighthouse sobre la carga de
+`/la-serena` mide 0 (`BR-125`, `BR-126`): por eso `CP-PERF-002` no lo ve, porque solo mide la carga. Sí cuenta en la
+vida de la página abierta (CLS de campo).
+
+**Causa (hipótesis a confirmar):** el hero de La Serena es una sección de ~710 svh. Al cambiar de ruta, el documento
+pasa a ser mucho más corto mientras el scroll sigue donde estaba (miles de píxeles); el navegador lo ajusta y el pie,
+que queda a la vista, se mueve. El reinicio del scroll (`resetScroll`, `ScrollToTop` o `CurtainOutlet`) llega después del
+cambio de contenido, y los desplazamientos de más de 500 ms tras el clic no quedan excluidos del CLS.
+
+Alcance:
+1. Reproducir el desplazamiento con un `PerformanceObserver` de `layout-shift` en Chrome real y confirmar la causa:
+   desde la mitad del hero, y desde otra ruta larga, hacia una ruta corta.
+2. Que el scroll vuelva arriba en el mismo cuadro en que cambia el contenido (o antes), de modo que el pie no se vea
+   desplazado. Revisar el orden entre `resetScroll`, `ScrollToTop` y `CurtainOutlet`, y el caso sin cortina.
+3. Si el arreglo es un ajuste de orden, un test lo fija (el reinicio ocurre antes que el cambio de contenido, o en el
+   mismo efecto). Sin `setState` por scroll ni `window.lenis`.
+
+Criterios de aceptación:
+1. Navegando de `/la-serena` (scroll a mitad del hero) a `/productos`, y de vuelta, el CLS que suma cada navegación es
+   ≤ 0,1, con y sin cortina (`CP-PERF-002`).
+2. Ninguna otra navegación entre rutas, con la cortina y sin ella, suma más de 0,1.
+3. La cortina, el aterrizaje del logo (`BR-128`) y el reinicio del scroll al cambiar de ruta siguen funcionando como hoy.
+4. Lighthouse móvil de `/la-serena` y de `/servicios`, mediana de 3 contra `master`: CLS y TBT no empeoran
+   (`CP-PERF-002`, `CP-PERF-003`).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -5561,6 +5597,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Hecho | BR-114 |
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
+| BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
