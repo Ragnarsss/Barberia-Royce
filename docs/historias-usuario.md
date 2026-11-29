@@ -1518,10 +1518,12 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
 - CA-15 (2026-11-28, `BR-126`, decisión del usuario): Given entro a `/la-serena`
   y bajo con el scroll, When la marca ya se deshizo en partículas, Then el título
   del hero entra desde abajo por partes, primero «Tu estilo,» y después «nuestra
-  pasión.»; cada parte sube en arco, crece hasta pasarse de su tamaño final al
-  llegar (overshoot) y se asienta a su tamaño real. Ajusta a CA-10 en el gesto
-  del título. (Una primera versión del mismo día pedía formarlo con las
-  partículas; el usuario la reemplazó por esta.)
+  pasión.»; cada parte sube en vertical y su tamaño dibuja el arco: parte chica,
+  crece hasta un máximo claramente mayor que el final a media subida y se achica
+  hasta su tamaño real al llegar. Ajusta a CA-10 en el gesto del título. (Una
+  primera versión del mismo día pedía formarlo con las partículas, y una segunda,
+  con el pico de escala al llegar y un desvío lateral, casi no se notaba; el
+  usuario las reemplazó el 2026-11-29 por esta.)
 - CA-16 (2026-11-28, `BR-128`, decisión del usuario): Given elegí La Serena y
   estoy en cualquier página, When toco el logo de la barra, Then llego a
   `/la-serena` con el hero completo (título, subtítulo, tarjetas y fotos de los

@@ -27,22 +27,26 @@ export interface TitlePartMotion {
   /** Puntos del tramo del avance del scroll, crecientes: del inicio al fin del tramo. */
   times: number[];
   y: string[];
-  x: string[];
   scale: number[];
 }
 
 /**
- * Trayectoria de una parte en su tramo: sube desde abajo de la pantalla en arco (se desvía de lado y vuelve a cero) y
- * crece hasta pasarse de su tamaño (`peakScale`) justo al llegar a su lugar; en el resto del tramo se achica hasta 1.
- * Termina exactamente en su posición y su tamaño finales. Solo `transform`.
+ * Trayectoria de una parte en su tramo (BR-126): sube en vertical desde abajo de la pantalla y su tamaño dibuja el arco.
+ * Parte de `startScale`, crece hasta `peakScale` en `peakAt` del tramo (con la pendiente en cero en el pico) y se achica
+ * hasta 1 al llegar. Termina exactamente en su posición (`0vh`) y su tamaño (1) finales. Solo `transform`.
  */
 export function titlePartMotion([start, end]: Range): TitlePartMotion {
-  const span = end - start;
-  const { rise, arrival, sideVw, startScale, peakScale } = ARC;
-  return {
-    times: [start, start + span * rise, start + span * arrival, end],
-    y: ["100vh", `${Math.round((1 - rise) * 60)}vh`, "0vh", "0vh"],
-    x: ["0vw", `${sideVw}vw`, `${sideVw * 0.3}vw`, "0vw"],
-    scale: [startScale, (startScale + peakScale) / 2, peakScale, 1],
-  };
+  const { startScale, peakScale, peakAt, steps } = ARC;
+  const times: number[] = [];
+  const y: string[] = [];
+  const scale: number[] = [];
+  for (let step = 0; step <= steps; step++) {
+    const t = step / steps;
+    const last = step === steps;
+    times.push(last ? end : start + (end - start) * t);
+    y.push(last ? "0vh" : `${+(100 * (1 - t) ** 1.5).toFixed(2)}vh`);
+    if (t <= peakAt) scale.push(+(startScale + (peakScale - startScale) * Math.sin((Math.PI / 2) * (t / peakAt))).toFixed(4));
+    else scale.push(last ? 1 : +(1 + (peakScale - 1) * Math.cos((Math.PI / 2) * ((t - peakAt) / (1 - peakAt)))).toFixed(4));
+  }
+  return { times, y, scale };
 }
