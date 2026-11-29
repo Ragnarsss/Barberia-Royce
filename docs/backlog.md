@@ -5271,6 +5271,13 @@ pasión.».
 > lugar de las partículas; las dos a la vez; partículas en el título y el arco para otro texto), eligió el primero. Las
 > partículas siguen como hoy: solo deshacen la marca. Se conserva lo de **entrar por partes**. Esfuerzo de M a S.
 
+> **Alcance ajustado (2026-11-29, decisión del usuario, tras ver el primer resultado en el preview):** el arco y el
+> overshoot casi no se notaban (pico de ~1,15 recién al llegar y un desvío lateral). Con un dibujo, el usuario aclaró la
+> idea: la trayectoria es **vertical, sin desvío lateral**, y el arco lo dibuja el **tamaño**, como un objeto que se
+> acerca y se aleja: la frase parte chica abajo, **crece mientras sube hasta un máximo claramente mayor** (~1,8, a media
+> subida, antes de llegar) y **se achica hasta su tamaño real** mientras termina de llegar a su lugar. Cambian los puntos
+> 2 y 3 del alcance y los criterios 1 y 2: el pico ya no es al llegar ni de ~1,15, y no hay `x`.
+
 Alcance:
 1. **Por partes:** el título entra en dos tiempos, primero «Tu estilo,» y, cuando esa parte ya se asentó, «nuestra
    pasión.». Las partes son las líneas del título en la hoja (hoy viene con un salto de línea tras la coma): así, si el
@@ -5284,8 +5291,8 @@ Alcance:
 5. Con reducir movimiento, sin secuencia: el título completo y quieto, como hoy.
 
 Criterios de aceptación:
-1. Con el scroll, «Tu estilo,» sube en arco, se ve más grande que su tamaño final al llegar y se asienta a su tamaño
-   real; después hace lo mismo «nuestra pasión.» (HU-SUC-002 CA-15).
+1. Con el scroll, «Tu estilo,» sube en vertical: parte chica, crece hasta un máximo notorio (~1,8) a media subida y se
+   achica hasta su tamaño real al llegar; después hace lo mismo «nuestra pasión.» (HU-SUC-002 CA-15).
 2. Cada parte termina exactamente en su posición y su tamaño finales, sin saltos al terminar el tramo.
 3. El `<h2>` está siempre en el DOM con todo su texto (lectores de pantalla y SEO), y su texto final cumple el contraste
    (`RNF-A11Y-004`).

@@ -2269,3 +2269,10 @@ Ficha y estado de cada ticket: `BR-022`, `BR-104` y `BR-108` quedaron **Hecho** 
 - **Verificado:** tests (1.463 en verde), lint, tipos y build. Chrome real a 1440 y 390 px en seis puntos del scroll (0,34 a 0,44): cada parte llega más grande que su tamaño final, se asienta en 1 sin saltos y la segunda espera fuera de pantalla mientras entra la primera.
 - **Lighthouse móvil `/la-serena`** (mediana de 3, `master` frente a la rama; las de `master` no se alternaron): LCP 6906 → 6822 ms, TBT 349 → 384 ms (dentro del ruido: `master` 183–435, rama 347–446), CLS 0 → 0.
 - **Falta (DoD):** que el usuario vea el arco y el overshoot en movimiento, el preview de Vercel y el CI.
+
+**Rehecho el arco (2026-11-29, rama `feat/br-126-escala-en-arco`, decisión del usuario):**
+- Visto en el preview, el arco y el overshoot casi no se notaban. El usuario lo dibujó: la trayectoria es **vertical, sin desvío lateral**, y el tamaño dibuja el arco (parte chica abajo, crece al subir hasta un máximo claramente mayor a media subida y se achica hasta 1 al llegar). Ver el alcance ajustado de la ficha y `HU-SUC-002` CA-15.
+- **`HERO_SERENA_TITLE_ARC`** pasa a `startScale` 0,3, `peakScale` 1,8, `peakAt` 0,6 y `steps` 10 (se quitan `rise`, `arrival` y `sideVw`). **`titlePartMotion`** genera 11 puntos: `y` baja de `100vh` a `0vh` con una curva `(1 - t)^1,5`, y la escala sube con un seno hasta el pico en `peakAt` y baja con un coseno hasta 1 (pendiente cero en el pico, termina exactamente en `0vh` y 1). Ya no devuelve `x`.
+- Tests: se reescribió el bloque de `titlePartMotion` (vertical y siempre hacia arriba, sin `x`, parte < 0,5 y termina en 1, pico ≥ 1,5 a `peakAt` y antes de llegar, una sola joroba).
+- **Medido en Chrome real** (1440 px, ancho de la primera línea, final 657 px): 201 → 894 → 1.181 (pico, 1,8×) → 855 → 657; sin salto al terminar el tramo. En móvil (390 px) el pico (501 px) pasa un instante del ancho de la pantalla y el escenario lo recorta por los lados.
+- **Falta (DoD):** que el usuario vea el nuevo arco en movimiento (`peakScale`, `peakAt` y `startScale` se ajustan en una línea), el preview de Vercel y el CI.
