@@ -10,9 +10,12 @@ import { trackReserve } from "@/analytics/track";
 import { SITE } from "@/config/constants";
 import { MEDIA } from "@/config/breakpoints";
 import { BranchSwitch } from "@/components/layout/BranchSwitch/BranchSwitch";
+import { useBranch } from "@/branch/useBranch";
+import { logoTarget } from "./logoTarget";
 
 export const Navbar = () => {
   const bookingUrl = useBookingUrl();
+  const { branch, source } = useBranch();
   const { isScrolled } = useNavbarScroll();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
@@ -32,13 +35,16 @@ export const Navbar = () => {
     return () => desktop?.removeEventListener("change", handleChange);
   }, []);
 
+  // El logo lleva a la portada de la sucursal elegida; en La Serena, con el hero completo (BR-128).
+  const logo = logoTarget({ branch, source });
+
   function handleLogoClick(e: React.MouseEvent<HTMLAnchorElement>) {
     setIsMobileMenuOpen(false);
 
-    // Solo interceptar si ya estamos en "/" para hacer scroll suave al top.
-    // Si estamos en otra página, dejamos que Link navegue normalmente
-    // y ScrollToTop se encarga del scroll (sin race condition ni setTimeout).
-    if (location.pathname === "/") {
+    // Ya en una portada sin secuencia: scroll suave arriba, sin navegar. En La Serena el Link navega a la misma ruta con
+    // la marca (React Router reemplaza la entrada) y el hero salta a su final. En otra página, Link navega y
+    // ScrollToTop (o el hero) se encarga del scroll.
+    if (location.pathname === logo.to && !logo.state) {
       e.preventDefault();
       if (lenis) {
         lenis.scrollTo(0, { duration: 1.5 });
@@ -57,7 +63,7 @@ export const Navbar = () => {
       aria-label="Navegación principal"
     >
       <div className={styles.container}>
-        <Link to="/" className={styles.logo} onClick={handleLogoClick} aria-label="Ir a la página de inicio">
+        <Link to={logo.to} state={logo.state} className={styles.logo} onClick={handleLogoClick} aria-label="Ir a la página de inicio">
           <BrandMark title={SITE.name} className={styles.logoImage} />
           {/* En móvil la marca va en texto, en dos líneas, en vez del logo (BR-061) */}
           <span className={styles.logoWordmark} aria-hidden="true" data-wordmark>

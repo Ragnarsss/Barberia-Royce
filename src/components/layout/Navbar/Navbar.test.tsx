@@ -3,6 +3,9 @@ import { fireEvent, screen } from "@testing-library/react";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { LenisContext } from "@/contexts/lenisContextValue";
 import { SITE } from "@/config/constants";
+import { BranchContext } from "@/branch/BranchContext";
+import type { BranchSource } from "@/branch/resolveBranch";
+import type { Branch } from "@/config/branches";
 import { Navbar } from "./Navbar";
 
 const renderNavbar = () =>
@@ -66,5 +69,32 @@ describe("Navbar: el menú móvil tras elegir sucursal (BR-105)", () => {
     fireEvent.click(getMobileMenu()!.querySelector('[role="radio"][aria-checked="false"]')!);
 
     expect(getMobileMenu()).toHaveAttribute("inert");
+  });
+});
+
+describe("Navbar: adónde lleva el logo (BR-128, HU-SUC-002 CA-16)", () => {
+  const renderWithBranch = (branch: Branch, source: BranchSource) =>
+    renderWithProviders(
+      <BranchContext value={{ branch, source, setBranch: () => {} }}>
+        <LenisContext value={null}>
+          <Navbar />
+        </LenisContext>
+      </BranchContext>,
+    );
+  const logoHref = () => screen.getByRole("link", { name: "Ir a la página de inicio" }).getAttribute("href");
+
+  it("con La Serena elegida, a su portada (sin pasar por la redirección de /)", () => {
+    renderWithBranch("la-serena", "stored");
+    expect(logoHref()).toBe("/la-serena");
+  });
+
+  it("con Coquimbo elegida, a su portada", () => {
+    renderWithBranch("coquimbo", "url");
+    expect(logoHref()).toBe("/coquimbo");
+  });
+
+  it("sin sucursal elegida, a / para elegir", () => {
+    renderWithBranch("coquimbo", "default");
+    expect(logoHref()).toBe("/");
   });
 });
