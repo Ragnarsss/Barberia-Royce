@@ -129,6 +129,7 @@ Salvo que el CP diga otra cosa:
 | RF-SUC-010 | SUC | Con La Serena activa, mostrar Beneficios como una franja horizontal de fotos que empieza a avanzar sola cuando la sección encaja en el espacio visible, y sigue girando después, con el título, el texto y las tarjetas encima, pausable; con Coquimbo, la sección actual. | Media | **CP-SUC-010:** con La Serena, Beneficios muestra la franja en movimiento y las tarjetas encima; se pausa con el botón (el cursor encima no la pausa: la sección llena la ventana); con `prefers-reduced-motion` queda quieta; con Coquimbo se ve la sección de siempre y no se descarga el código de la variante. | HU-SUC-002 | — | Propuesto (`BR-117`) |
 | RF-SUC-011 | SUC | Mostrar la marca «Barbería Royce» como el lettering del dueño dibujado en vector, en el hero de Coquimbo y en el pie de las dos sucursales, con el color de marca de cada sucursal; con `prefers-reduced-motion` aparece completo. | Media | **CP-SUC-011:** en el hero de Coquimbo y en el pie de ambas sucursales hay un SVG decorativo (`aria-hidden`) con un trazado por letra y el texto «Barbería Royce» queda accesible para lectores de pantalla; el pie no parte la marca en dos líneas en el celular; la marca no se pide como fuente (sin archivos `woff2` de la marca en la carga de Coquimbo). | HU-SUC-002 | — | Propuesto (`BR-122`) |
 | RF-SUC-012 | SUC | Con La Serena activa, mostrar el catálogo de `/productos` en una grilla de tarjetas rectangulares con la foto, la categoría, el nombre y el precio siempre visibles, con el mismo buscador, filtros, carga progresiva y ficha; con Coquimbo, el panal actual. | Media | **CP-SUC-012:** con La Serena, `/productos` muestra tarjetas con nombre y precio visibles sin interacción, 2 columnas a 390 px y más desde 769 px, y los filtros, la carga progresiva y la ficha funcionan igual; con Coquimbo, el panal; el código de la grilla no se descarga con Coquimbo. | HU-SUC-002 | — | Propuesto (`BR-124`) |
+| RF-SUC-013 | SUC | El logo de la barra lleva a la portada de la sucursal elegida (a `/` si no hay ninguna) y, en La Serena, aterriza con el hero completo, sin repetir su secuencia; si ya se está en esa portada, salta al mismo punto. | Media | **CP-SUC-013:** con La Serena elegida, el logo desde `/servicios` y desde lo alto de `/la-serena` deja a la vista el título, el subtítulo, las tarjetas y las fotos de los costados, con la barra abajo; con Coquimbo, `/coquimbo` arriba; sin sucursal, `/`; un test cubre el cálculo de la posición. | HU-SUC-002 | — | Propuesto (`BR-128`) |
 
 ### 2.2 Notas de trazabilidad
 
@@ -241,7 +242,7 @@ Salvo que el CP diga otra cosa:
 | HU-CNT-002 | RF-CNT-005, RF-CNT-010 | RNF-CONF-003, RNF-DATOS-002 |
 | HU-CNT-003 | RF-CNT-007, RF-CNT-009 | RNF-DATOS-001, RNF-CONF-003, RNF-SEG-004 |
 | HU-SUC-001 | RF-SUC-001 .. RF-SUC-004 | RNF-PERF-008, RNF-SEG-005, RNF-A11Y-002, RNF-A11Y-003, RNF-SEO-001, RNF-CONF-001 |
-| HU-SUC-002 | RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-010, RF-SUC-011, RF-SUC-012 | RNF-PERF-001 .. RNF-PERF-003, RNF-PERF-005, RNF-A11Y-003 .. RNF-A11Y-005, RNF-MANT-004 |
+| HU-SUC-002 | RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-010, RF-SUC-011, RF-SUC-012, RF-SUC-013 | RNF-PERF-001 .. RNF-PERF-003, RNF-PERF-005, RNF-A11Y-003 .. RNF-A11Y-005, RNF-MANT-004 |
 
 ## 5. Documentos relacionados
 

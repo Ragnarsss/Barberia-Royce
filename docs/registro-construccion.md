@@ -2240,3 +2240,19 @@ Ficha y estado de cada ticket: `BR-022`, `BR-104` y `BR-108` quedaron **Hecho** 
   - **Sin botones de agendar en el hero:** se probó uno propio en la introducción, junto a «Desliza para descubrir», y el usuario lo descartó; se quitó también el «Agendar Sesión» de las tarjetas (`BR-114`), para que el hero sea como el de Coquimbo. Se quitó del tipo `ClickSection` la sección `"portada"`, que quedó sin uso.
   - **Lighthouse móvil `/la-serena`** (alternando con `master`, mediana de 3): LCP 6705 → 6585 ms, TBT 421 → 327 ms, CLS 0,0002 → 0.
   - Capturas en Chrome real a 1440 y 390 px: arriba del todo (la marca sola, sin barras), en plena explosión (partículas hasta el borde, sin barras) y con el título llegado (barra abajo, barra de progreso visible).
+
+<a id="br-128"></a>
+
+## BR-128 — El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo
+
+**Notas de construcción (2026-11-28):**
+- Test primero: `logoTarget.test.ts` (adónde lleva el logo según la sucursal y su origen) y `heroComplete.test.ts` (la marca, el punto de aterrizaje y la posición, triangulada con tres geometrías), en rojo antes de implementar. Después, tres casos en `Navbar.test.tsx` (el `href` del logo) y tres en `HeroLaSerena.test.tsx` (el salto con un Lenis falso).
+- **`heroComplete.ts`:** `HERO_COMPLETE_STATE` (`{ heroComplete: true }`) va en el estado de la navegación; `heroCompleteScrollY` da el inicio de la sección más `HERO_SERENA_TIMELINE.complete` (0,885 = `rails[1]`) de su recorrido; `useHeroCompleteJump` salta en seco con Lenis (`immediate`, `force`) al montar o con cada entrada nueva del historial (`location.key`).
+- **`logoTarget.ts` y `Navbar.tsx`:** el logo va directo a `/<sucursal>` (sin pasar por la redirección de `/`), con la marca solo en La Serena; sin sucursal elegida, a `/`. Ya en una portada sin secuencia, sigue el scroll suave arriba; en `/la-serena`, el `Link` navega a la misma ruta (React Router reemplaza la entrada) y el hero salta.
+- **Con la marca, el scroll lo pone el hero:** `ScrollToTop` y `CurtainOutlet` no lo tocan. La cortina hacía falta porque su efecto corre después del del hero (el padre después del hijo) y lo devolvía arriba.
+- **Fallos que solo se vieron en Chrome real (corregidos):**
+  - Desde otra página el salto quedaba en el alto de la página vieja: Lenis recorta el destino con su `limit` medido antes. Se llama a `lenis.resize()` antes de saltar.
+  - Con reducir movimiento la página quedaba a media altura (la cortina ya no reseteaba y el hero no saltaba): con la marca y sin secuencia, el hero lleva la página arriba.
+- **Verificado:** tests (1.450 unitarios en verde), lint y build. En Chrome real (puppeteer contra `vite preview`), a 1440 y 390 px: primera visita con cortina y vuelta sin cortina aterrizan en la posición calculada (4.859 y 3.959 px), con la barra visible; el logo estando en `/la-serena` salta en el lugar; Coquimbo y reducir movimiento quedan arriba. CLS del salto: 0. Captura del aterrizaje con el hero completo.
+- **A tener en cuenta:** durante la introducción la barra está escondida (`BR-125`), así que el salto en el lugar ahí solo llega con el teclado. La marca queda en el historial: atrás, adelante o recargar esa entrada vuelve a aterrizar con el hero completo.
+- **Falta (DoD):** que el usuario vea el salto en movimiento, el preview de Vercel y el CI.

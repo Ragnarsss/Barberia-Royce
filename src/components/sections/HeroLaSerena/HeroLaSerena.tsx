@@ -18,6 +18,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { useBrandParticles } from "./useBrandParticles";
 import { useHeroIntroFlag } from "./heroIntroFlag";
+import { useHeroCompleteJump } from "./heroComplete";
 import styles from "./HeroLaSerena.module.css";
 
 const POINTS = [
@@ -78,6 +79,8 @@ export function HeroLaSerena() {
   // Mientras el hero no se asienta, las barras quedan escondidas y el hero lleva su propio botón de agendar (BR-125);
   // sin secuencia, las barras se ven siempre.
   useHeroIntroFlag(progress, !reducedMotion);
+  // Con el logo de la barra, el hero aparece completo: salta al final de la secuencia (BR-128).
+  useHeroCompleteJump(trackRef, !reducedMotion);
   const explode = useTransform(progress, [...T.explode], [0, 1]);
   const brandOpacity = useTransform(progress, [T.explode[0], T.explode[0] + 0.004], [1, 0]);
   const hintOpacity = useTransform(progress, [...T.hint], [1, 0]);

@@ -382,6 +382,8 @@ export const HERO_SERENA_TIMELINE = {
     rails: [0.74, 0.885],
     // Fin de la introducción: cuando termina de llegar el título (title[1]), la barra de navegación baja (BR-125)
     navbar: 0.44,
+    // Hero completo: donde aterriza el logo de la barra (BR-128), cuando los carruseles terminan de cerrar (rails[1])
+    complete: 0.885,
 } as const satisfies Record<string, number | readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
 
 /**
