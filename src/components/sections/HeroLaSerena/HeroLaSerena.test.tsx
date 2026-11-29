@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import type Lenis from "lenis";
+import { LenisContext } from "@/contexts/lenisContextValue";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SITE } from "@/config/constants";
 import { TEXTS } from "@/content/texts";
@@ -16,6 +20,29 @@ vi.mock("framer-motion", async (importOriginal) => ({
 }));
 
 import { HeroLaSerena } from "./HeroLaSerena";
+import { HERO_COMPLETE_STATE } from "./heroComplete";
+
+const renderHero = () =>
+  renderWithProviders(
+    <LenisContext value={null}>
+      <HeroLaSerena />
+    </LenisContext>,
+  );
+
+/** El hero con un Lenis falso, llegando a `/la-serena` con el estado de navegación dado. */
+function renderHeroWithState(navState: unknown) {
+  const lenis = { scrollTo: vi.fn(), resize: vi.fn() } as unknown as Lenis;
+  render(
+    <HelmetProvider context={{}}>
+      <MemoryRouter initialEntries={[{ pathname: "/la-serena", state: navState }]}>
+        <LenisContext value={lenis}>
+          <HeroLaSerena />
+        </LenisContext>
+      </MemoryRouter>
+    </HelmetProvider>,
+  );
+  return vi.mocked(lenis.scrollTo);
+}
 
 /** Lo que oye un lector de pantalla: el texto sin los nodos `aria-hidden`. */
 function audible(container: HTMLElement): string {
@@ -57,7 +84,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("CP-SUC-009: la marca de SITE.brand es el único h1, y nombra la sucursal", () => {
-    renderWithProviders(<HeroLaSerena />);
+    renderHero();
 
     const [h1, ...others] = screen.getAllByRole("heading", { level: 1 });
     expect(others).toHaveLength(0);
@@ -65,7 +92,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("la marca grande es el lettering del dueño dibujado (SVG decorativo, un trazado por letra) y dice lo mismo que SITE.brand; el h1 la nombra en texto", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     expect(LETTERING_PREFIX_TEXT).toBe(SITE.brand.prefix);
     expect(LETTERING_NAME_TEXT).toBe(SITE.brand.name);
@@ -80,7 +107,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("CA-10: el neón del techo, abajo y detrás de las tarjetas, es decorativo: cuatro rectángulos y su copia encendida", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     const neon = container.querySelector("svg[class*='neonField']");
     expect(neon).toHaveAttribute("aria-hidden", "true");
@@ -88,14 +115,14 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("cada tarjeta lleva su número (decorativo: el lector oye solo el texto)", () => {
-    renderWithProviders(<HeroLaSerena />);
+    renderHero();
 
     const numbers = screen.getAllByRole("listitem").map((item) => item.querySelector("[aria-hidden='true']")?.textContent);
     expect(numbers).toEqual(["01", "02", "03"]);
   });
 
   it("CA-10: el título, el subtítulo y las tres tarjetas salen de los textos editables (RNF-DATOS-002)", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(TEXTS["heroserena.titulo"].default);
     const spoken = audible(container);
@@ -104,7 +131,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("CA-10: el subtítulo arranca sin letras escritas, pero el lector de pantalla lo oye entero una sola vez", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
     const subtitle = TEXTS["heroserena.subtitulo"].default;
 
     expect(audible(container).split(subtitle)).toHaveLength(2);
@@ -113,7 +140,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("CA-10: con movimiento hay lienzo de partículas e indicador de scroll, ambos decorativos", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     expect(container.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("svg rect")?.closest("[aria-hidden='true']")).not.toBeNull();
@@ -121,7 +148,7 @@ describe("HeroLaSerena (BR-114)", () => {
 
   it("CA-10, RNF-A11Y-003: con «reducir movimiento» no hay partículas ni indicador, y el subtítulo está completo", () => {
     state.reducedMotion = true;
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     expect(container.querySelector("canvas")).toBeNull();
     expect(screen.queryByText("Desliza para descubrir")).toBeNull();
@@ -130,7 +157,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("los dos carruseles se montan cuando el navegador queda libre, son decorativos y repiten las fotos para dar la vuelta sin salto", async () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
 
     // Se montan después de la carga (TBT): al principio no están.
     expect(container.querySelectorAll("[class*='railTrack']")).toHaveLength(0);
@@ -146,7 +173,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("CA-10: los carruseles entran quietos: sin el aviso de que la zona blanca terminó de estrecharse, el CSS los deja en pausa", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
     const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "HeroLaSerena.module.css"), "utf8");
 
     expect(container.querySelector("[class*='stage']")).not.toHaveAttribute("data-rails-settled", "1");
@@ -154,7 +181,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("RNF-A11Y-003: un botón pausa y reanuda las fotos", async () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
     await waitFor(() => expect(container.querySelectorAll("[class*='railTrack']")).toHaveLength(2), { timeout: 3000 });
 
     const button = screen.getByRole("button", { name: "Pausar las fotos" });
@@ -164,7 +191,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("BR-125 (decisión del usuario, 2026-11-28): el hero no lleva botones de agendar, como el de Coquimbo", () => {
-    renderWithProviders(<HeroLaSerena />);
+    renderHero();
 
     expect(screen.queryByRole("link", { name: /agendar/i })).toBeNull();
   });
@@ -179,7 +206,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("BR-125, CA-14: en la introducción avisa a las barras, y al salir de la portada deja de avisar", () => {
-    const { unmount } = renderWithProviders(<HeroLaSerena />);
+    const { unmount } = renderHero();
     expect(document.documentElement.getAttribute("data-hero-intro")).toBe("on");
 
     unmount();
@@ -199,7 +226,7 @@ describe("HeroLaSerena (BR-114)", () => {
   });
 
   it("BR-125: las partículas van fuera del escenario, en su propia capa", () => {
-    const { container } = renderWithProviders(<HeroLaSerena />);
+    const { container } = renderHero();
     const canvas = container.querySelector("canvas");
 
     expect(canvas?.parentElement?.tagName).toBe("SECTION");
@@ -207,8 +234,26 @@ describe("HeroLaSerena (BR-114)", () => {
 
   it("BR-125, RNF-A11Y-003: con «reducir movimiento» no avisa nada y las barras se ven siempre", () => {
     state.reducedMotion = true;
-    renderWithProviders(<HeroLaSerena />);
+    renderHero();
 
     expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
+  });
+
+  it("BR-128, CA-16: con la marca del logo, salta en seco al final de la secuencia", () => {
+    const scrollTo = renderHeroWithState(HERO_COMPLETE_STATE);
+
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith(expect.any(Number), { immediate: true, force: true });
+  });
+
+  it("BR-128: sin la marca (otra navegación o la carga), no salta", () => {
+    expect(renderHeroWithState(undefined)).not.toHaveBeenCalled();
+    expect(renderHeroWithState({ branchSwitch: true })).not.toHaveBeenCalled();
+  });
+
+  it("BR-128, RNF-A11Y-003: con «reducir movimiento» no hay secuencia que saltar: va arriba (la cortina no lo hace)", () => {
+    state.reducedMotion = true;
+
+    expect(renderHeroWithState(HERO_COMPLETE_STATE)).toHaveBeenCalledWith(0, { immediate: true, force: true });
   });
 });

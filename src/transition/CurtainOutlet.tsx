@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useOutlet, type Location } from "react-router-dom";
 import { useLenisInstance } from "@/hooks/useLenisContext";
 import { resetScroll } from "@/utils/resetScroll";
+import { wantsHeroComplete } from "@/components/sections/HeroLaSerena/heroComplete";
 import { dispatchCurtain, getVisitedRoutes, notifyPageReady, shouldCoverNavigation, useCurtainState } from "./curtainState";
 
 /**
@@ -49,10 +50,13 @@ export function CurtainOutlet() {
   }, [current.pending, current.location]);
 
   // La cortina ya tapa: el salto de scroll y el montaje de la página nueva quedan detrás.
+  // Si el logo pide el hero de La Serena completo, el scroll lo pone el hero (BR-128): este efecto corre después del
+  // suyo (el padre después del hijo) y lo devolvería arriba.
   const swapped = !current.pending && phase === "covered";
+  const heroComplete = wantsHeroComplete(location.state);
   useEffect(() => {
-    if (swapped) return resetScroll(lenis);
-  }, [swapped, lenis]);
+    if (swapped && !heroComplete) return resetScroll(lenis);
+  }, [swapped, heroComplete, lenis]);
 
   return (
     <>

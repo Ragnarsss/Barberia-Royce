@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import type Lenis from "lenis";
 import { resetScroll } from "@/utils/resetScroll";
 import { useLenisInstance } from "@/hooks/useLenisContext";
+import { wantsHeroComplete } from "@/components/sections/HeroLaSerena/heroComplete";
 import { getVisitedRoutes, shouldCoverNavigation, type CurtainLocation } from "@/transition/curtainState";
 
 /**
@@ -20,6 +21,8 @@ export const ScrollToTop = () => {
         // Solo cuenta un cambio de ruta (o la llegada de Lenis): el hash o los parámetros no mueven el scroll.
         if (from && from.location.pathname === location.pathname && from.lenis === lenis) return;
         if (shouldCoverNavigation(from?.location ?? null, location, getVisitedRoutes())) return;
+        // El logo pide el hero de La Serena completo: el hero pone el scroll, no lo devolvemos arriba (BR-128).
+        if (wantsHeroComplete(location.state)) return;
         return resetScroll(lenis);
     }, [location, lenis]);
 
