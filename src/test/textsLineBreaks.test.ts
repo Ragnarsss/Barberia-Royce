@@ -15,14 +15,25 @@ const MULTILINE: Partial<Record<TextKey, string>> = {
   "cta1.titulo": "components/sections/CTA1/CTA1.module.css",
   "socialproof2.titulo": "components/sections/SocialProof2/SocialProof2.module.css",
   "promo.titulo": "promo/WelcomePromo.module.css",
-  "heroserena.titulo": "components/sections/HeroLaSerena/HeroLaSerena.module.css",
+};
+
+// Desde BR-126 el título del hero de La Serena no usa `pre-line`: el componente parte el texto por sus líneas
+// (`splitTitle`) y cada una es un bloque que entra por su cuenta.
+const SPLIT_BY_COMPONENT: Partial<Record<TextKey, string>> = {
+  "heroserena.titulo": "components/sections/HeroLaSerena/HeroLaSerena.tsx",
 };
 
 describe("títulos de varias líneas (BR-042)", () => {
   it("todo texto por defecto con salto de línea está en la lista de abajo (y solo esos)", () => {
     const withBreak = (Object.keys(TEXTS) as TextKey[]).filter((key) => TEXTS[key].default.includes("\n"));
 
-    expect(withBreak.sort()).toEqual(Object.keys(MULTILINE).sort());
+    expect(withBreak.sort()).toEqual([...Object.keys(MULTILINE), ...Object.keys(SPLIT_BY_COMPONENT)].sort());
+  });
+
+  it.each(Object.entries(SPLIT_BY_COMPONENT))("%s: su componente parte el texto por líneas (BR-126)", (key, file) => {
+    const source = readFileSync(resolve(srcDir, file as string), "utf8");
+
+    expect(source).toContain(`splitTitle(text("${key}"))`);
   });
 
   it.each(Object.entries(MULTILINE))("%s: su `.title` lleva white-space: pre-line", (_key, file) => {

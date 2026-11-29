@@ -387,6 +387,19 @@ export const HERO_SERENA_TIMELINE = {
 } as const satisfies Record<string, number | readonly [number, number] | ReadonlyArray<readonly [number, number]>>;
 
 /**
+ * Cómo entra cada parte del título del hero de La Serena (BR-126): sube en arco desde abajo y crece hasta pasarse de su
+ * tamaño final (overshoot) justo al llegar. `rise` y `arrival` son fracciones del tramo de la parte: el punto medio de la
+ * subida y el de la llegada (el resto del tramo la parte se achica hasta 1); `sideVw`, el desvío lateral máximo del arco.
+ */
+export const HERO_SERENA_TITLE_ARC = {
+    rise: 0.35,
+    arrival: 0.7,
+    sideVw: 6,
+    startScale: 0.7,
+    peakScale: 1.15,
+} as const;
+
+/**
  * La marca «Royce» del hero de La Serena al cargar (BR-114): el contorno se dibuja solo y después se rellena. Es lo único
  * del hero que no depende del scroll, para que la marca se vea sin bajar. Con «reducir movimiento» aparece completa.
  */

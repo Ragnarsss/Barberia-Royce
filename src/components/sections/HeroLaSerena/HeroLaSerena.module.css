@@ -185,8 +185,13 @@
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.02em;
-  white-space: pre-line;
   color: var(--color-brand-white);
+}
+
+/* Una línea del título (BR-126): un bloque propio, para que suba y crezca sola. Solo `transform`, desde su centro. */
+.titlePart {
+  display: block;
+  will-change: transform;
 }
 
 .subtitle {
