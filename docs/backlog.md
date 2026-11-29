@@ -5251,7 +5251,7 @@ Criterios de aceptación:
 #### BR-126 — Hero de La Serena: el título entra por partes, en arco y con overshoot
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114
-- Estado: Propuesta
+- Estado: En curso (rama `feat/br-126-titulo-en-arco`)
 - Historia de usuario: HU-SUC-002 (CA-15, CA-10)
 - RF/RNF: `RF-SUC-009` (ajustado), `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-002`, `RNF-PERF-003`
 
@@ -5551,7 +5551,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | En curso | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
-| BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Propuesta | BR-114 |
+| BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | En curso | BR-114 |
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | En curso | BR-114, BR-125 |
 

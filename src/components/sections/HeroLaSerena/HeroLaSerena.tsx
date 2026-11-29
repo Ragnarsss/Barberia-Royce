@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -7,6 +7,7 @@ import {
   useScroll,
   useTransform,
   type MotionStyle,
+  type MotionValue,
 } from "framer-motion";
 import { Gem, HeartHandshake, Pause, Play, Star } from "lucide-react";
 import { HERO_SERENA_TIMELINE as T } from "@/config/animations.config";
@@ -19,6 +20,7 @@ import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { useBrandParticles } from "./useBrandParticles";
 import { useHeroIntroFlag } from "./heroIntroFlag";
 import { useHeroCompleteJump } from "./heroComplete";
+import { splitTitle, titlePartMotion, titlePartRanges } from "./titleParts";
 import styles from "./HeroLaSerena.module.css";
 
 const POINTS = [
@@ -85,9 +87,9 @@ export function HeroLaSerena() {
   const brandOpacity = useTransform(progress, [T.explode[0], T.explode[0] + 0.004], [1, 0]);
   const hintOpacity = useTransform(progress, [...T.hint], [1, 0]);
 
-  // El título sube desde fuera de la pantalla (el escenario recorta lo que queda abajo): sin desvanecimiento, solo movimiento.
-  const titleY = useTransform(progress, [...T.title], ["100vh", "0vh"]);
-  const titleScale = useTransform(progress, [...T.title], [1.25, 1]);
+  // El título entra por partes (una por línea), cada una en arco y con overshoot de escala (BR-126, ver `TitlePart`).
+  const titleParts = splitTitle(text("heroserena.titulo"));
+  const titleRanges = titlePartRanges(T.title, titleParts.length);
 
   // El neón del techo: se dibuja mientras entran las tarjetas y se enciende (un brillo) cuando terminan.
   const neonDraw = useTransform(progress, [...T.neon], [0, 1]);
@@ -173,9 +175,17 @@ export function HeroLaSerena() {
         )}
 
         <div className={styles.content}>
-          <motion.h2 className={styles.title} style={animated({ y: titleY, scale: titleScale })}>
-            {text("heroserena.titulo")}
-          </motion.h2>
+          {/* El <h2> lleva todo el texto siempre; cada línea es un bloque que entra por su cuenta. */}
+          <h2 className={styles.title}>
+            {titleParts.map((part, index) => (
+              <Fragment key={part}>
+                {index > 0 && " "}
+                <TitlePart progress={progress} range={titleRanges[index]} animated={!reducedMotion}>
+                  {part}
+                </TitlePart>
+              </Fragment>
+            ))}
+          </h2>
 
           {reducedMotion ? (
             <p className={styles.subtitle}>{subtitle}</p>
@@ -234,6 +244,34 @@ export function HeroLaSerena() {
         </motion.button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Una línea del título: sube desde abajo en arco, crece hasta pasarse de su tamaño y se asienta (BR-126). Puntos y valores
+ * en `titlePartMotion`; todo es `transform` atado al avance del hero, sin `setState`. Sin secuencia, queda en su lugar.
+ */
+function TitlePart({
+  progress,
+  range,
+  animated,
+  children,
+}: {
+  progress: MotionValue<number>;
+  range: readonly [number, number];
+  animated: boolean;
+  children: string;
+}) {
+  const { times, x, y, scale } = titlePartMotion(range);
+  const style = {
+    x: useTransform(progress, times, x),
+    y: useTransform(progress, times, y),
+    scale: useTransform(progress, times, scale),
+  };
+  return (
+    <motion.span className={styles.titlePart} style={animated ? style : undefined}>
+      {children}
+    </motion.span>
   );
 }
 

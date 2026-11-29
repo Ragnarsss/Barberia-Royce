@@ -124,7 +124,7 @@ describe("HeroLaSerena (BR-114)", () => {
   it("CA-10: el título, el subtítulo y las tres tarjetas salen de los textos editables (RNF-DATOS-002)", () => {
     const { container } = renderHero();
 
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(TEXTS["heroserena.titulo"].default);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(TEXTS["heroserena.titulo"].default.replace("\n", " "));
     const spoken = audible(container);
     for (const key of ["heroserena.punto1", "heroserena.punto2", "heroserena.punto3"] as const) expect(spoken).toContain(TEXTS[key].default);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
@@ -237,6 +237,25 @@ describe("HeroLaSerena (BR-114)", () => {
     renderHero();
 
     expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
+  });
+
+  it("BR-126, CA-15: el título entra por partes, una por línea de la hoja, y el <h2> las trae todas", () => {
+    renderHero();
+    const h2 = screen.getByRole("heading", { level: 2 });
+    const parts = TEXTS["heroserena.titulo"].default.split("\n");
+
+    expect(Array.from(h2.children).map((part) => part.textContent)).toEqual(parts);
+    // Con la secuencia, cada parte lleva sus transformaciones atadas al scroll.
+    expect((h2.children[0] as HTMLElement).style.transform).toMatch(/scale/);
+  });
+
+  it("BR-126, CP-A11Y-003: con «reducir movimiento» el título queda completo y quieto, sin transformaciones", () => {
+    state.reducedMotion = true;
+    renderHero();
+    const h2 = screen.getByRole("heading", { level: 2 });
+
+    expect(h2.textContent).toBe(TEXTS["heroserena.titulo"].default.replace("\n", " "));
+    Array.from(h2.children).forEach((part) => expect((part as HTMLElement).style.transform).toBe(""));
   });
 
   it("BR-128, CA-16: con la marca del logo, salta en seco al final de la secuencia", () => {
