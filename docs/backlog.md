@@ -5363,7 +5363,7 @@ Criterios de aceptación:
 #### BR-128 — El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-125
-- Estado: Propuesta
+- Estado: En curso (rama `feat/br-128-logo-hero-completo`)
 - Historia de usuario: HU-SUC-002 (CA-16)
 - RF/RNF: `RF-SUC-013` (nuevo), `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`
 
@@ -5553,7 +5553,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Propuesta | BR-114 |
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
-| BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Propuesta | BR-114, BR-125 |
+| BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | En curso | BR-114, BR-125 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
