@@ -2276,3 +2276,12 @@ Ficha y estado de cada ticket: `BR-022`, `BR-104` y `BR-108` quedaron **Hecho** 
 - Tests: se reescribió el bloque de `titlePartMotion` (vertical y siempre hacia arriba, sin `x`, parte < 0,5 y termina en 1, pico ≥ 1,5 a `peakAt` y antes de llegar, una sola joroba).
 - **Medido en Chrome real** (1440 px, ancho de la primera línea, final 657 px): 201 → 894 → 1.181 (pico, 1,8×) → 855 → 657; sin salto al terminar el tramo. En móvil (390 px) el pico (501 px) pasa un instante del ancho de la pantalla y el escenario lo recorta por los lados.
 - **Falta (DoD):** que el usuario vea el nuevo arco en movimiento (`peakScale`, `peakAt` y `startScale` se ajustan en una línea), el preview de Vercel y el CI.
+
+## Cierre de BR-123, BR-018, BR-125, BR-126 y BR-128 (2026-11-29)
+
+Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview las animaciones de `BR-123` y `BR-126`. Las ramas se integraron con los PR #77, #78, #79, #80, #81 y #82, y producción (`barber-royce.vercel.app`) sirve el último `master` (`c8f5ebf`).
+
+- **Verificado en producción** (Chrome real, 1440 y 390 px, La Serena elegida): el letrero de neón está al cargar y sale con la página pintada (`BR-123`); la primera visita a `/servicios` lleva cortina (`BR-018`); en la introducción de `/la-serena` la barra está escondida y baja al llegar el título, sin «Agendar Sesión» en el hero (`BR-125`); el título entra en dos partes y su ancho dibuja el arco, 1.181 px en el pico frente a 657 px en reposo en escritorio (`BR-126`); el logo desde `/servicios` aterriza en 4.859 px (escritorio) y 3.959 px (móvil), igual al cálculo (`BR-128`). Todas las rutas responden 200.
+- **Requisitos:** `RF-SUC-013` pasa a `Verificado`; `RNF-CONF-004` queda `Implementado` (falta medir `CP-CONF-004` con CPU 4x y 4G lenta en el panel Performance); `RF-SUC-009` recoge el título por partes.
+- **Dependencias no cerradas:** `BR-114` (faltan las fotos del dueño y recuperar el rendimiento), `BR-115` y `BR-017` siguen `En curso`. Se cerraron igual, por decisión del usuario; su alcance propio no cambia.
+- **Hallazgo, fuera de alcance:** al navegar a otra ruta desde la mitad del hero de La Serena (con o sin cortina) el CLS suma ~0,8 (el documento cambia de alto al salir del hero alto). Al entrar directo a `/servicios` el CLS es 0,001 y Lighthouse de la carga de `/la-serena` mide 0, así que ningún `CP-PERF` falla. Conviene un ticket aparte.

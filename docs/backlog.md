@@ -1124,7 +1124,7 @@ Criterios de aceptación:
 #### BR-018 — Transiciones de página
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-017, BR-123
-- Estado: En curso (rama `feat/br-018-cortina-rutas`)
+- Estado: Hecho (2026-11-29, rama `feat/br-018-cortina-rutas` → master, PR #78)
 - Historia de usuario: HU-EXP-001, HU-EXP-004 (CA-43)
 - RF/RNF: `RNF-CONF-004`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-A11Y-005`, `RNF-PERF-002`, `RNF-PERF-003`
 
@@ -4297,7 +4297,7 @@ Criterios de aceptación: los de HU-RES-004 más el ADR aprobado antes de escrib
 #### BR-123 — Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-054, BR-057
-- Estado: En curso (rama `feat/br-123-loader-ladrillo`)
+- Estado: Hecho (2026-11-29, rama `feat/br-123-loader-ladrillo` → master, PR #77)
 - Historia de usuario: HU-EXP-004 (CA-06 con la nota del 2026-11-28, CA-07, CA-41, CA-42)
 - RF/RNF: `RNF-CONF-004` (nuevo), `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-A11Y-003`, `RNF-A11Y-005`
 
@@ -5185,7 +5185,7 @@ Criterios de aceptación:
 #### BR-125 — Barra de navegación en la portada de La Serena: que no compita con el lettering
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-114, BR-115
-- Estado: En curso (rama `feat/br-125-barra-la-serena`)
+- Estado: Hecho (2026-11-29, rama `feat/br-125-barra-la-serena` → master, PR #79)
 - Historia de usuario: HU-SUC-002 (CA-14, CA-07)
 - RF/RNF: `RF-SUC-009`, `RF-SUC-003`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`, `RNF-PERF-003`
 
@@ -5251,7 +5251,7 @@ Criterios de aceptación:
 #### BR-126 — Hero de La Serena: el título entra por partes, en arco y con overshoot
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114
-- Estado: En curso (rama `feat/br-126-titulo-en-arco`)
+- Estado: Hecho (2026-11-29, ramas `feat/br-126-titulo-en-arco` y `feat/br-126-escala-en-arco` → master, PR #81 y #82)
 - Historia de usuario: HU-SUC-002 (CA-15, CA-10)
 - RF/RNF: `RF-SUC-009` (ajustado), `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-002`, `RNF-PERF-003`
 
@@ -5370,7 +5370,7 @@ Criterios de aceptación:
 #### BR-128 — El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-125
-- Estado: En curso (rama `feat/br-128-logo-hero-completo`)
+- Estado: Hecho (2026-11-29, rama `feat/br-128-logo-hero-completo` → master, PR #80)
 - Historia de usuario: HU-SUC-002 (CA-16)
 - RF/RNF: `RF-SUC-013` (nuevo), `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-PERF-002`
 
@@ -5452,7 +5452,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-015 | Cero re-renders por scroll | E | P1 | M | En curso | BR-014 |
 | BR-016 | Parallax liviano y variantes | E | P1 | M | En curso | BR-015 |
 | BR-017 | Reduced motion en JS | E | P1 | S | En curso | — |
-| BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | En curso | BR-017, BR-123 |
+| BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | Hecho | BR-017, BR-123 |
 | BR-019 | Error boundaries | C | P1 | S | Hecho | — |
 | BR-020 | Recuperación de chunks | C | P1 | S | Hecho | BR-019 |
 | BR-021 | Fuente única de tokens | D | P2 | M | Propuesta | — |
@@ -5555,12 +5555,12 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
 | BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Bloqueada | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | En curso | BR-114 |
-| BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | En curso | BR-054, BR-057 |
+| BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
-| BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | En curso | BR-114, BR-115 |
-| BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | En curso | BR-114 |
+| BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Hecho | BR-114, BR-115 |
+| BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Hecho | BR-114 |
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
-| BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | En curso | BR-114, BR-125 |
+| BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
