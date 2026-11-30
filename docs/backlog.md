@@ -5388,6 +5388,11 @@ Criterios de aceptación:
 > 10. El primer cuadro de scroll de la explosión no tiene tareas de más de 50 ms atribuibles al muestreo, y el muestreo
 >     adelantado no aparece como tarea larga en la carga: TBT no empeora (`CP-PERF-006`, `CP-PERF-003`).
 
+> **Mediciones omitidas (2026-11-30, decisión del usuario):** el usuario decidió no medir el costo por cuadro ni el TBT de
+> `/la-serena` contra `master`. Los criterios 4 y 10 quedan **sin medir**: el pintado en lotes y el cálculo adelantado se
+> entregan por diseño, sin una cifra que los respalde. Si luego el scroll se traba en escritorio, o el TBT empeora, se
+> retoma aquí.
+
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-127).
 
 #### BR-128 — El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo
