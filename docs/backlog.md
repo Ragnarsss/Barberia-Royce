@@ -511,6 +511,48 @@ Criterios de aceptación:
 
 ---
 
+#### BR-130 — Migrar la URL del sitio a `https://barberiaroyce.cl`
+
+- Prioridad: P0 · Esfuerzo: S · Depende de: BR-002, BR-006
+- Estado: En curso (rama `fix/br-130-url-dominio-propio`)
+- Historia de usuario: HU-SEO-001
+- RF/RNF: `RF-SEO-003`, `RNF-DATOS-001`, `RNF-SEO-001`
+
+> **Decisiones del usuario (2026-11-30):** prioridad P0 confirmada; los correos (`barberroyce.com`) **se dejan como están**.
+
+**Origen (2026-11-30):** el dominio propio `barberiaroyce.cl` quedó activo en Vercel con HTTPS (`www` redirige con 308 a
+la raíz; HSTS con `preload` en la raíz). El código sigue declarando `https://roycebarber.com`, un dominio que no es del
+negocio: `SITE.domain` en `src/config/constants.ts:73` (de ahí salen el `canonical`, el `og:url` y el JSON-LD de
+`SEOHelmet.tsx:50` y `structuredData.ts:138-141`), `public/sitemap.xml` (9 ocurrencias), `public/robots.txt:8` e
+`index.html:54` y `index.html:72` (`og:image` y `twitter:image`). Hoy cada página le dice a Google que su versión
+canónica vive en otro sitio, y el sitemap lista URLs que no son nuestras. `README.md:3` apunta a `barber-royce.vercel.app`.
+
+Alcance:
+1. **Fuente única:** `SITE.domain` pasa a `https://barberiaroyce.cl`; el resto lo deriva de ahí (`canonical`, `og:url`,
+   `og:image`, JSON-LD).
+2. **Estáticos:** `public/sitemap.xml`, `public/robots.txt` y las dos metaetiquetas de imagen de `index.html` usan el
+   dominio nuevo, y un test las compara con `SITE.domain` (hoy el de `seoStatic.test.ts` cubre el sitemap y `robots.txt`,
+   no `index.html`; `RNF-DATOS-001`).
+3. **Documentación:** `README.md` con la URL nueva. Los registros históricos (`registro-construccion.md`, el handoff de la
+   épica M) **no** se reescriben: cuentan lo que pasó en su fecha (regla 10).
+4. **Vercel (fuera del repo, a mano):** `barber-royce.vercel.app` redirige con 308 a `barberiaroyce.cl` una vez
+   verificado el despliegue, para no tener dos copias indexables.
+5. **Google (fuera del repo):** Search Console con propiedad de dominio, sitemap enviado y, si se usa GA4, la URL del flujo
+   de datos actualizada.
+6. Correr la skill `verificar-despliegue` sobre el dominio propio (rutas profundas, 404, cabeceras, SEO, Lighthouse móvil).
+
+**Fuera de alcance, por decidir:** el dominio de los **correos** (`info@barberroyce.com`, `centro@` y `norte@` en
+`constants.ts` y `locationsData.ts`; ver `BR-005`, ajuste del 2026-11-23, punto 3). Es un dato del negocio que depende de
+un buzón real, no de la URL del sitio; no se cambia sin decisión del usuario.
+
+Criterios de aceptación:
+1. Ningún archivo de `src/`, `public/` ni `index.html` contiene `roycebarber.com` ni `barber-royce.vercel.app` (`CP-DATOS-001`).
+2. El `canonical` y el `og:url` de cada ruta, el JSON-LD, el sitemap y `robots.txt` usan `https://barberiaroyce.cl`
+   (`CP-SEO-003`); un test los ata a `SITE.domain`, incluidas las metaetiquetas de `index.html`.
+3. En producción, `curl -I` a `barber-royce.vercel.app` responde 308 a `https://barberiaroyce.cl`, y `www` también.
+4. Lighthouse SEO ≥ 95 en las 7 rutas del dominio propio (`CP-SEO-001-N`).
+5. Search Console acepta el sitemap sin errores.
+
 ### Épica C — Robustez y errores
 
 #### BR-019 — Error boundaries con `react-error-boundary` y `PageError`
@@ -5626,6 +5668,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Hecho | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
+| BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | En curso | BR-002, BR-006 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

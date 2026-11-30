@@ -1,6 +1,6 @@
 # Barber Royce
 
-Sitio web de **Royce Barbería** (La Serena y Coquimbo, Chile). Presenta servicios, equipo, productos, sucursales y preguntas frecuentes, y deriva las reservas a **AgendaPro**. Es una SPA estática, sin backend propio, desplegada en **Vercel**: https://barber-royce.vercel.app
+Sitio web de **Royce Barbería** (La Serena y Coquimbo, Chile). Presenta servicios, equipo, productos, sucursales y preguntas frecuentes, y deriva las reservas a **AgendaPro**. Es una SPA estática, sin backend propio, desplegada en **Vercel**: https://barberiaroyce.cl
 
 ## Stack
 

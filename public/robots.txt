@@ -5,7 +5,7 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://roycebarber.com/sitemap.xml
+Sitemap: https://barberiaroyce.cl/sitemap.xml
 
 # Opcional: Bloquear directorios no públicos si los hubiera
 # Disallow: /admin/

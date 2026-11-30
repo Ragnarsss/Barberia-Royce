@@ -70,7 +70,7 @@ export const SITE = {
     name: "Royce Barbería",
     // El hero dibuja la marca en dos partes (BR-050); no se edita desde la hoja.
     brand: { prefix: "Barbería", name: "Royce" },
-    domain: "https://roycebarber.com",
+    domain: "https://barberiaroyce.cl",
     // Idioma y país de `og:locale` (BR-006): el sitio es de Chile, no de España (`es_ES`).
     locale: "es_CL",
     description: "Barbería premium en Coquimbo. Cortes clásicos y modernos, afeitado tradicional, tratamientos capilares de calidad.",
