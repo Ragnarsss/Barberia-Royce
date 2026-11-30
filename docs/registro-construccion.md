@@ -2285,3 +2285,19 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Requisitos:** `RF-SUC-013` pasa a `Verificado`; `RNF-CONF-004` queda `Implementado` (falta medir `CP-CONF-004` con CPU 4x y 4G lenta en el panel Performance); `RF-SUC-009` recoge el título por partes.
 - **Dependencias no cerradas:** `BR-114` (faltan las fotos del dueño y recuperar el rendimiento), `BR-115` y `BR-017` siguen `En curso`. Se cerraron igual, por decisión del usuario; su alcance propio no cambia.
 - **Hallazgo, fuera de alcance:** al navegar a otra ruta desde la mitad del hero de La Serena (con o sin cortina) el CLS suma ~0,8 (el documento cambia de alto al salir del hero alto). Al entrar directo a `/servicios` el CLS es 0,001 y Lighthouse de la carga de `/la-serena` mide 0, así que ningún `CP-PERF` falla. Conviene un ticket aparte.
+
+<a id="br-127"></a>
+
+## BR-127 — Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro
+
+**Notas de construcción (2026-11-29, rama `refactor/br-127-particulas-hero-ordenar`):**
+- **Primero se fijó el efecto:** `brandParticles.characterization.test.ts` guarda, con una semilla fija, las partículas y su posición y opacidad en `t` = 0,25, 0,5 y 0,75 (CA-1). Se escribió contra el código anterior y sigue en verde tras el refactor: el efecto no cambió.
+- **Estructura (carpeta `HeroLaSerena/particles/`):** `brandParticles.ts` (puro: `createParticles` y `particleAt`, con nombres que se leen: `travelX`, `swirlX`, `startDelay`, `isSpark`), `traceBrand.ts` (calca el SVG; `fitViewBox` es la matemática del encaje, ahora con nombre y test), `paintParticles.ts` (pinta un cuadro) y `useBrandParticles.ts`, que solo coordina. La función `sample` de 50 líneas desapareció.
+- **Compartido (DRY):** `src/utils/seededRandom.ts` (el generador con semilla que estaba copiado en el test) y `src/utils/whenIdle.ts` (`runWhenIdle`, que el hero repetía a mano para los carruseles).
+- **Rendimiento:** `paintParticles` redondea la opacidad a 16 escalones y rellena un solo trazo por color y escalón: como mucho 64 `fill` por cuadro, en vez de hasta 20.000 `fillRect` con su `globalAlpha`. La semilla fija (`RANDOM_SEED`) evita que un cambio de tamaño haga saltar las trayectorias.
+- **Alcance ajustado (2026-11-29):** no se calcula con `t ≥ 1` (llegar desde el logo con `BR-128`); el calculado se adelanta a un momento libre (`runWhenIdle`) si la explosión no empezó; se observa el lienzo y solo se recalcula si cambió su tamaño (antes también corría al observar por primera vez). El supuesto del lienzo y el escenario fijos a la vez quedó escrito en el hook y se comprueba en `HeroLaSerena.test.tsx`.
+- **Se quitó** el nuevo cálculo con `document.fonts.ready` y los comentarios sobre Fraunces.
+- **Verificado:** lint, tipos, build y tests (1.530; el `BranchVines` de `BR-108` falló una vez por tiempo con la suite completa y pasa solo).
+- **Sin test en rojo previo:** `whenIdle.ts` se escribió junto con su test; el resto de las piezas puras se escribieron con el test primero.
+- **Mediciones omitidas (2026-11-30, decisión del usuario):** no se midió el costo por cuadro (CA-4) ni el TBT móvil de `/la-serena` contra `master` (CA-10); quedan sin cifra. El riesgo de que el cálculo adelantado, en una sola tarea, pase de 50 ms en un equipo lento sigue sin descartarse.
+- **Falta (DoD):** comparar el efecto lado a lado con `master` (CA-1) en el preview de Vercel y el CI. Riesgo a vigilar: el cálculo adelantado se hace en una sola tarea y podría pasar de 50 ms en un equipo lento; si aparece como tarea larga en la carga, hay que repartirlo.

@@ -5305,7 +5305,7 @@ Criterios de aceptación:
 #### BR-127 — Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-114
-- Estado: Propuesta
+- Estado: En curso (rama `refactor/br-127-particulas-hero-ordenar`)
 - Historia de usuario: no aplica — deuda técnica: refactor sin cambio visible; el efecto lo cubre HU-SUC-002 a través de `BR-114`
 - RF/RNF: `RNF-PERF-006`, `RNF-PERF-003`, `RNF-MANT-002`, `RNF-MANT-003`
 
@@ -5364,6 +5364,34 @@ Criterios de aceptación:
    cobertura no baja (`CP-MANT-002`). No queda código sin uso (`CP-MANT-003`).
 6. Con reducir movimiento no se monta el lienzo, como hoy (`CP-A11Y-003`).
 7. TBT móvil de `/la-serena`, mediana de 3 contra `master`, no empeora (`CP-PERF-003`).
+
+> **Alcance ajustado (2026-11-29, decisión del usuario):** una segunda auditoría, hecha después de `BR-125` y `BR-128`,
+> sumó tres puntos. El usuario pidió que el foco del ticket sea **ordenar el código** (refactor), y que el rendimiento
+> acompañe sin cambiar el efecto.
+> 7. **No muestrear fuera de la explosión.** `onProgress` muestrea con cualquier `t > 0`, incluso `t >= 1`
+>    (`useBrandParticles.ts:126`). Con `BR-128`, el logo de la barra salta al hero completo (`complete: 0.885`) y paga
+>    el muestreo (lectura de píxeles y hasta 20.000 partículas) para un efecto que ya terminó. Solo se muestrea con
+>    `0 < t < 1`.
+> 8. **Vigilar lo que se mide.** El `ResizeObserver` observa el escenario (`useBrandParticles.ts:124`), pero desde
+>    `BR-125` las medidas salen del lienzo, que ahora es una capa `sticky` de pantalla completa. Se observa el lienzo.
+>    El supuesto del que depende la posición de las partículas (el lienzo fijo arriba en 0 y el escenario fijo a 80 px
+>    dejan de quedar fijos a la vez, porque terminan a la misma altura) queda escrito junto al código y cubierto por un
+>    test.
+> 9. **Muestrear antes del primer scroll.** Con `explode: [0, 0.3]`, el muestreo cae justo con el primer movimiento del
+>    scroll. Se adelanta a un momento libre (`requestIdleCallback` con respaldo, como `railsReady` en `HeroLaSerena.tsx`),
+>    sin sumar tareas largas en la carga.
+>
+> Criterios que se suman:
+> 8. Llegar desde el logo al hero completo, o volver atrás con la página desplazada más allá de la explosión, no
+>    muestrea (test con un `progress` ≥ 1 y un espía sobre el muestreo).
+> 9. El lienzo es el elemento observado. Si cambia su tamaño, las partículas vuelven a salir de la marca (test).
+> 10. El primer cuadro de scroll de la explosión no tiene tareas de más de 50 ms atribuibles al muestreo, y el muestreo
+>     adelantado no aparece como tarea larga en la carga: TBT no empeora (`CP-PERF-006`, `CP-PERF-003`).
+
+> **Mediciones omitidas (2026-11-30, decisión del usuario):** el usuario decidió no medir el costo por cuadro ni el TBT de
+> `/la-serena` contra `master`. Los criterios 4 y 10 quedan **sin medir**: el pintado en lotes y el cálculo adelantado se
+> entregan por diseño, sin una cifra que los respalde. Si luego el scroll se traba en escritorio, o el TBT empeora, se
+> retoma aquí.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-127).
 
@@ -5595,7 +5623,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Hecho | BR-114, BR-115 |
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Hecho | BR-114 |
-| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Propuesta | BR-114 |
+| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | En curso | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
 

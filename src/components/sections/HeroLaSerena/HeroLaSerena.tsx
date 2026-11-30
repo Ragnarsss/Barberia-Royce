@@ -17,7 +17,8 @@ import { useSiteText } from "@/content/useSiteContent";
 import { BrandLettering } from "@/components/common/BrandLettering/BrandLettering";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
-import { useBrandParticles } from "./useBrandParticles";
+import { useBrandParticles } from "./particles/useBrandParticles";
+import { runWhenIdle } from "@/utils/whenIdle";
 import { useHeroIntroFlag } from "./heroIntroFlag";
 import { useHeroCompleteJump } from "./heroComplete";
 import { splitTitle, titlePartMotion, titlePartRanges } from "./titleParts";
@@ -57,14 +58,7 @@ export function HeroLaSerena() {
   const [paused, setPaused] = useState(false);
   // Los carruseles se ven recién al final del scroll: se montan cuando el navegador queda libre, no en la carga (TBT).
   const [railsReady, setRailsReady] = useState(false);
-  useEffect(() => {
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(() => setRailsReady(true), { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(() => setRailsReady(true), 1500);
-    return () => window.clearTimeout(id);
-  }, []);
+  useEffect(() => runWhenIdle(() => setRailsReady(true)), []);
 
   const trackRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -128,7 +122,7 @@ export function HeroLaSerena() {
     if (stage && stage.dataset.railsSettled !== next) stage.dataset.railsSettled = next;
   });
 
-  useBrandParticles({ stageRef, brandRef, canvasRef, progress: explode, enabled: !reducedMotion, desktop });
+  useBrandParticles({ brandRef, canvasRef, progress: explode, enabled: !reducedMotion, desktop });
 
   /** Con «reducir movimiento», ningún estilo atado al scroll: cada elemento queda en su estado final. */
   const animated = (style: MotionStyle): MotionStyle | undefined => (reducedMotion ? undefined : style);

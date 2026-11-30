@@ -1,0 +1,115 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.5, cada partícula está donde siempre 1`] = `
+{
+  "alpha": 130.673,
+  "x": 15469.997,
+  "y": 10960.705,
+}
+`;
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.5, cada partícula está donde siempre 2`] = `
+[
+  {
+    "alpha": 0.588,
+    "x": 9.866,
+    "y": -121.125,
+  },
+  {
+    "alpha": 0.416,
+    "x": -77.418,
+    "y": -127.883,
+  },
+  {
+    "alpha": 0.429,
+    "x": 22.494,
+    "y": -80.254,
+  },
+  {
+    "alpha": 0.59,
+    "x": 31.129,
+    "y": -168.092,
+  },
+  {
+    "alpha": 0.424,
+    "x": -3.405,
+    "y": -176.546,
+  },
+]
+`;
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.25, cada partícula está donde siempre 1`] = `
+{
+  "alpha": 222.726,
+  "x": 15899.397,
+  "y": 12946.726,
+}
+`;
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.25, cada partícula está donde siempre 2`] = `
+[
+  {
+    "alpha": 0.813,
+    "x": 3.274,
+    "y": -63.418,
+  },
+  {
+    "alpha": 0.735,
+    "x": -43.45,
+    "y": -46.553,
+  },
+  {
+    "alpha": 0.757,
+    "x": 16.6,
+    "y": -29.886,
+  },
+  {
+    "alpha": 0.816,
+    "x": 12.278,
+    "y": -85.368,
+  },
+  {
+    "alpha": 0.748,
+    "x": -3.149,
+    "y": -74.712,
+  },
+]
+`;
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.75, cada partícula está donde siempre 1`] = `
+{
+  "alpha": 53.516,
+  "x": 15450.554,
+  "y": 10106.808,
+}
+`;
+
+exports[`caracterización de las partículas (BR-127, CA-1) > en t = 0.75, cada partícula está donde siempre 2`] = `
+[
+  {
+    "alpha": 0.338,
+    "x": 15.451,
+    "y": -143.804,
+  },
+  {
+    "alpha": 0.158,
+    "x": -86.319,
+    "y": -164.622,
+  },
+  {
+    "alpha": 0.163,
+    "x": 28.336,
+    "y": -100.527,
+  },
+  {
+    "alpha": 0.339,
+    "x": 44.002,
+    "y": -202.045,
+  },
+  {
+    "alpha": 0.161,
+    "x": 3.679,
+    "y": -219.624,
+  },
+]
+`;
