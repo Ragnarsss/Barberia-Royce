@@ -5305,7 +5305,7 @@ Criterios de aceptación:
 #### BR-127 — Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-114
-- Estado: En curso (rama `refactor/br-127-particulas-hero-ordenar`)
+- Estado: Hecho (2026-11-30, rama `refactor/br-127-particulas-hero-ordenar` → master, PR #85; cerrado con CA-1, CA-4 y CA-10 sin verificar por decisión del usuario)
 - Historia de usuario: no aplica — deuda técnica: refactor sin cambio visible; el efecto lo cubre HU-SUC-002 a través de `BR-114`
 - RF/RNF: `RNF-PERF-006`, `RNF-PERF-003`, `RNF-MANT-002`, `RNF-MANT-003`
 
@@ -5623,7 +5623,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Hecho | BR-114, BR-115 |
 | BR-126 | Hero de La Serena: el título entra por partes, en arco y con overshoot | M | P2 | S | Hecho | BR-114 |
-| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | En curso | BR-114 |
+| BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Hecho | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
 
