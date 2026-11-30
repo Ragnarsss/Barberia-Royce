@@ -198,7 +198,7 @@ describe("HeroLaSerena (BR-114)", () => {
 
   it("CLAUDE.md regla 6: nada escucha el evento de scroll ni lee window.lenis; el scroll llega como MotionValue", () => {
     const here = dirname(fileURLToPath(import.meta.url));
-    for (const file of ["HeroLaSerena.tsx", "useBrandParticles.ts", "heroIntroFlag.ts"]) {
+    for (const file of ["HeroLaSerena.tsx", "particles/useBrandParticles.ts", "heroIntroFlag.ts"]) {
       const source = readFileSync(resolve(here, file), "utf8");
       expect(source, file).not.toMatch(/addEventListener\(\s*["']scroll/);
       expect(source, file).not.toMatch(/window\.lenis/);
@@ -220,6 +220,9 @@ describe("HeroLaSerena (BR-114)", () => {
     // La sección empieza en el borde de la pantalla y las partículas son una capa fija de pantalla completa.
     expect(css).toMatch(/\.hero\s*\{[^}]*margin-top:\s*-80px/);
     expect(css).toMatch(/\.particles\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/);
+    // BR-127: `useBrandParticles` supone que lienzo y escenario quedan fijos a la vez (sticky), a 0 y a 80 px: así la
+    // distancia entre ellos es la misma en reposo que en mitad de la explosión.
+    expect(css).toMatch(/\.stage\s*\{[^}]*position:\s*sticky[^}]*top:\s*80px/);
     // El escenario recorta con overflow: con clip-path, lo que se movía fuera de él sumaba ~0,03 de CLS en Lighthouse.
     expect(css).toMatch(/\.stage\s*\{[^}]*overflow:\s*hidden/);
     expect(css).not.toMatch(/clip-path:\s*inset\(-80px/);
