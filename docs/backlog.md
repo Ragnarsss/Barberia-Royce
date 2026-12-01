@@ -514,7 +514,7 @@ Criterios de aceptación:
 #### BR-130 — Migrar la URL del sitio a `https://barberiaroyce.cl`
 
 - Prioridad: P0 · Esfuerzo: S · Depende de: BR-002, BR-006
-- Estado: En curso (rama `fix/br-130-url-dominio-propio`)
+- Estado: Hecho (2026-11-30, rama `fix/br-130-url-dominio-propio` → master, PR #87)
 - Historia de usuario: HU-SEO-001
 - RF/RNF: `RF-SEO-003`, `RNF-DATOS-001`, `RNF-SEO-001`
 
@@ -552,6 +552,8 @@ Criterios de aceptación:
 3. En producción, `curl -I` a `barber-royce.vercel.app` responde 308 a `https://barberiaroyce.cl`, y `www` también.
 4. Lighthouse SEO ≥ 95 en las 7 rutas del dominio propio (`CP-SEO-001-N`).
 5. Search Console acepta el sitemap sin errores.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-130).
 
 ### Épica C — Robustez y errores
 
@@ -5668,7 +5670,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-127 | Partículas del hero de La Serena: separar responsabilidades, legibilidad y costo por cuadro | M | P2 | M | Hecho | BR-114 |
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
-| BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | En curso | BR-002, BR-006 |
+| BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | Hecho | BR-002, BR-006 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
