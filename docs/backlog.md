@@ -1486,6 +1486,38 @@ Criterios de aceptación:
 
 ---
 
+#### BR-131 — Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1)
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: BR-061
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-002
+- RF/RNF: `RNF-A11Y-004`
+
+**Origen (2026-11-30):** Lighthouse móvil sobre producción (`https://barberiaroyce.cl/servicios`, 3 corridas): accesibilidad
+95 (en la home da 100) y la auditoría `color-contrast` falla en `span._logoPrefix`, el texto «Barbería» de la marca en texto
+del `Navbar` (`Navbar.tsx:71`): `#d52323` sobre `#000000`, **4,09:1**, 20 px en peso normal; el mínimo es 4,5:1 (`CP-A11Y-004`).
+Ningún ticket lo cubre: `BR-115` trata el monograma SVG y `BR-116` solo SocialProof1 y CTA1 de La Serena.
+
+**Causa (a confirmar):** `.logoPrefix` usa `color: var(--color-brand-primary)` con `font-weight: var(--font-weight-regular)`
+(`Navbar.module.css:106-110`), y `--color-brand-primary` es `#d52323` (`colors.css:52`). Con ese rojo, 20 px en peso normal
+cuentan como texto normal (4,5:1) y no como texto grande (3:1). La marca en texto solo se ve en móvil (`BR-061`) y la
+home no lo reporta, porque cae en la portada de la sucursal elegida (otro fondo y otro color de marca): hay que medir también
+La Serena, donde `--color-brand-primary` es otro.
+
+**Arreglo (a decidir al implementar, la opción visual es del usuario):**
+1. Texto grande: peso `bold` desde 18,66 px o tamaño ≥ 24 px (umbral de 3:1, ya se cumple con 4,09:1), sin cambiar el rojo.
+2. Un token de marca más claro que pase 4,5:1 sobre el fondo de la barra, **ya existente** en `src/styles/tokens/` (nada de
+   hex en el módulo, ADR-002).
+
+Criterios de aceptación:
+1. El texto «Barbería» de la marca en texto tiene contraste ≥ 4,5:1 (o ≥ 3:1 si cuenta como texto grande) contra el fondo de la
+   barra en Coquimbo y en La Serena (`RNF-A11Y-004`, `CP-A11Y-004`).
+2. `contrast.e2e.test.ts` cubre ese texto con las dos sucursales activas y falla con el estilo anterior.
+3. Lighthouse móvil de `/servicios` (mediana de 3): `color-contrast` pasa y accesibilidad ≥ 95; la home no baja de 100.
+
+> **Fuera de alcance (2026-11-30, decisión del usuario):** `heading-order` también falla en `/servicios` (el `h3` de cada
+> servicio, `_serviceName`, salta el nivel `h2`). No entra aquí; pendiente de decidir si lleva ticket propio.
+
 ### Épica H — Calidad y CI
 
 #### BR-025 — Eliminar código muerto y dependencias sin uso
@@ -5827,6 +5859,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
 | BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | Hecho | BR-002, BR-006 |
+| BR-131 | Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1) | G | P2 | XS | Propuesta | BR-061 |
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
