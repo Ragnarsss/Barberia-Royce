@@ -1287,6 +1287,55 @@ Criterios de aceptación:
 
 ---
 
+#### BR-135 — Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento)
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-018
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica sin cambio visible (el comportamiento sigue siendo el de `HU-EXP-004 CA-43`).
+- RF/RNF: `RNF-MANT-002` (la cobertura de `src/transition/` no baja)
+
+**Origen (2026-12-01):** revisión de la cortina de `BR-018` con el usuario. La secuencia (tapar → cambiar la página
+detrás → esperar a que la nueva se pinte y a que pase el mínimo → destapar → poner el foco) no está escrita en ningún
+lugar: está repartida entre un store global del módulo (`curtainState.ts`: `useSyncExternalStore`, listeners y dos
+timers), un reducer con 4 fases, 2 banderas y 6 eventos, `CurtainOutlet.tsx` (con `setState` en el render para congelar
+la página vieja) y `RouteCurtain.tsx`, que devuelve eventos al store desde `onAnimationComplete`. `ScrollToTop.tsx:23`
+repite `shouldCoverNavigation` solo para no pisar el scroll de la cortina, y `Layout.tsx:40` todavía dice «Cortina
+diagonal». **Decisión del usuario (2026-12-01):** simplificarla y hacer el código más declarativo.
+
+Alcance:
+1. Un solo componente `CurtainOutlet` (outlet y cortina), con la lógica en un hook `useRouteCurtain()`. Se quitan el
+   store del módulo, `useSyncExternalStore`, `dispatchCurtain` y `curtainReducer`.
+2. El estado de cada navegación con cortina vive en un objeto (`key`, página vieja, `covered`, `ready`, `minElapsed`):
+   una navegación nueva lo reemplaza entero, sin timers ni banderas que reiniciar a mano.
+3. La visibilidad se deriva y no se guarda: `covering = navegando && !(covered && ready && minElapsed)`.
+4. `RouteCurtain` pasa a ser presentacional (props `show`, `onCovered`, `onHidden`), en un portal, con
+   `<AnimatePresence>` e `initial`/`animate`/`exit`; el foco va en `onExitComplete`.
+5. Los timers (mínimo y salvavidas `MAX_COVERED_MS`) con un hook declarativo `useTimeout(fn, ms, activo)`.
+6. El scroll sigue a la página que se muestra, no a la URL: una sola regla para la navegación con cortina y sin ella, y
+   `ScrollToTop` deja de importar `shouldCoverNavigation`. Se respeta la excepción del hero completo (`BR-128`).
+7. Se conservan `shouldCoverNavigation`, `CURTAIN_TIMING`, el letrero (`neonSign.ts`, `RouteCurtain.module.css`) y
+   `PageMounted` como señal de «ya se pintó» dentro del `Suspense`. Se corrige el comentario de `Layout.tsx:40`.
+
+Criterios de aceptación:
+1. Los tests de comportamiento de `CurtainOutlet.test.tsx` pasan sin cambiar sus aserciones (tapa con la página vieja a
+   la vista, espera una página `lazy()`, dura al menos 1 s, foco en el `<h1>`, una vez por ruta, sin cortina en la
+   primera carga ni en el cambio de sucursal) (`HU-EXP-004 CA-43`). Solo se ajusta el montaje si deja de hacer falta
+   `vi.resetModules()`.
+2. `src/transition/` no tiene estado global del módulo ni `useSyncExternalStore`, y ningún `setTimeout` fuera de
+   `useTimeout`.
+3. `ScrollToTop` no importa nada de `src/transition/`; el scroll sube con la página tapada en la navegación con cortina y
+   al instante sin ella, y el logo sigue aterrizando en el hero completo (`BR-128`).
+4. Con reducir movimiento, el fundido es el corto de `CURTAIN_TIMING.REDUCED_MS` (`CP-A11Y-003`).
+5. Verificado en el preview de Vercel: navegación a una ruta nueva, a una ya vista y cambio de sucursal, en móvil y
+   escritorio, igual que antes.
+
+> **Relación con `BR-129`:** ese bug revisa el orden entre `resetScroll`, `ScrollToTop` y `CurtainOutlet`. Este refactor
+> cambia ese orden: si `BR-129` se hace después, parte de la regla única del punto 6 del alcance.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-135).
+
+---
+
 ### Épica F — Rendimiento e imágenes
 
 #### BR-011 — Ruta crítica del LCP
@@ -5863,6 +5912,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
+| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Propuesta | BR-018 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
