@@ -5917,6 +5917,89 @@ Criterios de aceptación:
 6. En el móvil, el logo de la barra desde `/servicios` deja `/la-serena` arriba. En escritorio sigue aterrizando con el
    hero completo (HU-SUC-002 CA-16).
 
+#### BR-139 — Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-126, BR-127
+- Estado: En curso (rama `fix/br-139-hueco-hero-la-serena`; hecho en local, falta confirmar en el preview)
+- Historia de usuario: HU-SUC-002 (CA-18, CA-10, CA-15)
+- RF/RNF: `RF-SUC-018`, `RF-SUC-009`
+
+**Origen (2026-12-06):** el usuario ve que, en `/la-serena` en escritorio, después de que la marca explota en partículas
+hay unas 3 o 4 vueltas de rueda con la pantalla en blanco antes de que suba la primera línea del título. Es un hueco de
+UX: el scroll no da ninguna señal de que algo viene.
+
+**Causa (confirmada con Chrome real, ver «Medición»):** `HERO_SERENA_TIMELINE`
+(`animations.config.ts:368`) reparte el avance de la sección (710 svh en escritorio, unos 610 svh de recorrido):
+- `explode: [0, 0,30]` y `title: [0,34, 0,44]`: entre el fin de la explosión y el inicio del título hay **0,04** sin
+  ningún movimiento;
+- las partículas se apagan antes del fin de su tramo: `particleAt` (`brandParticles.ts:114`) les da opacidad
+  `(1 − t)^1,4` al polvo y `(1 − t)^0,8` a las chispas, así que el polvo baja del 10 % hacia `0,24` y la chispa hacia
+  `0,28`; de ahí a `0,30` no se ve nada;
+- la primera parte del título (`titlePartMotion`) nace 100 vh abajo y a escala 0,3, y recién asoma un poco después de
+  `0,34`.
+
+Con 0,10 de avance sobre 610 svh, el tramo en blanco ronda los 60 svh: unos 500 a 600 px en una pantalla de 900 px de
+alto. Viene de cuando se alargó la explosión de 70 a 190 svh (comentario en `animations.config.ts:370`) sin correr la
+entrada del título.
+
+**Medición (2026-12-06, Chrome real, `src/test/heroSerenaGap.e2e.test.ts`):** se baja por la sección en pasos de 0,002 de
+avance; «última partícula» es el último punto con un píxel del lienzo con opacidad ≥ 10 %, y «título» el primero en que la
+primera línea asoma por el borde de abajo. Recorrido de 610 svh en las dos pantallas.
+
+| `title` | Pantalla | Última partícula | Título asoma | En blanco | Vueltas de rueda (100 px) |
+|---|---|---|---|---|---|
+| `[0,34, 0,44]` (hoy) | 1440x900 | 0,250 | 0,346 | 58,6 svh | 5,3 |
+| `[0,34, 0,44]` (hoy) | 1280x720 | 0,258 | 0,348 | 54,9 svh | 4,0 |
+| `[0,26, 0,44]` | 1440x900 | 0,250 | 0,272 | 13,4 svh | 1,2 |
+| `[0,26, 0,44]` | 1280x720 | 0,258 | 0,274 | 9,8 svh | 0,7 |
+| `[0,24, 0,44]` | 1440x900 | 0,250 | 0,252 | 1,2 svh | 0,1 |
+| `[0,24, 0,44]` | 1280x720 | 0,258 | 0,254 | −2,4 svh | −0,2 |
+
+Las partículas dejan de verse hacia 0,25 (antes del 0,30 en que termina su tramo) y el título asoma unos 0,015 a 0,02
+después de su inicio, porque nace 100 vh abajo. Por eso `0,26` no alcanza a 1440x900 y `0,24` sí.
+
+**Cuánto queda de las partículas** (2026-12-06, a pedido del usuario: que el texto entre «cuando queden pocas partículas»).
+La cantidad de partículas visibles (píxeles del lienzo con opacidad ≥ 10 %, como % del máximo, que está hacia 0,03) cae
+rápido: quedan ≤ 50 % hacia 0,07, ≤ 25 % hacia 0,10, ≤ 10 % hacia 0,13 y ≤ 5 % hacia 0,15; de 0,15 a 0,25 solo queda la cola
+de chispas. Con `0,24` el título asomaba cuando ya no quedaba ninguna.
+
+| `title` | Asoma en | Partículas que quedan (1440x900 / 1280x720) |
+|---|---|---|
+| `[0,24, 0,44]` | 0,252 / 0,254 | 0 % / 0 % |
+| `[0,16, 0,44]` | 0,176 / 0,180 | 3 % / 2 % |
+| `[0,14, 0,44]` | 0,158 / 0,162 | 5 % / 3 % |
+| `[0,12, 0,44]` | 0,140 / 0,144 | 8 % / 5 % |
+
+**Arreglo (decisión del usuario, 2026-12-06):** que el título entre cuando quedan pocas partículas, con
+`title: [0,14, 0,44]` (asoma con el 3 a 5 % de las partículas a la vista; `0,12` deja 5 a 8 % si se quiere más temprano).
+Cada línea del título dura más (0,15 de avance, unos 90 svh, contra los 61 de antes). El fin del tramo no cambia, así que `subtitle`, `cards`, `neon`, `rails`, `navbar` (`0,44`) y
+`complete` (`0,885`) quedan donde están. Cada línea del título dura más y el arco se ve más suave. Alternativas si la
+medición no alcanza: acortar `explode` a `[0, 0,26]` (es lo que el usuario alargó antes) o bajar la altura de la sección.
+
+Alcance:
+1. **Línea base:** hecha (tabla de «Medición»). El test e2e `heroSerenaGap.e2e.test.ts` mide a 1440x900 y 1280x720 el
+   scroll en que el lienzo deja de tener un píxel con opacidad ≥ 10 % y el scroll en que la primera línea del título entra
+   en pantalla, y falla con más de 10 svh en blanco. Hoy falla (58,6 y 54,9 svh): queda en rojo hasta el ajuste.
+2. **Ajuste** de `HERO_SERENA_TIMELINE.title` (y, si hace falta, de `explode`), de a un valor y volviendo a medir.
+3. **Test** que fije la relación entre tramos: el título arranca antes del fin visible de las partículas, y `subtitle`,
+   `cards`, `rails`, `navbar` y `complete` no cambian.
+4. **Con reducir movimiento** no hay secuencia: no cambia nada.
+
+Fuera de alcance: el móvil (`BR-138` lo deja sin secuencia) y el tamaño o la duración de la explosión, que son decisión del
+usuario. Si `BR-138` entra antes, su captura «como hoy» a 1280 px se compara con la secuencia ya ajustada.
+
+Criterios de aceptación:
+1. En escritorio, entre la última partícula visible y la primera línea del título hay como máximo 10 svh de scroll, y
+   cuando asoma el título queda como máximo el 15 % de las partículas, medido con Chrome real a 1440x900 y 1280x720
+   (HU-SUC-002 CA-18, `CP-SUC-018`). Los dos topes son decisión del usuario (2026-12-06): el de 10 svh, confirmado; el de
+   15 %, su «cuando queden pocas partículas».
+2. El título termina de entrar en el mismo punto que hoy (`0,44`), y el subtítulo, las tarjetas, la barra, los carruseles y
+   el aterrizaje del logo (`BR-128`) no se mueven (test de la línea de tiempo y capturas a 1280 px) (HU-SUC-002 CA-10,
+   CA-15, CA-16).
+3. Con `prefers-reduced-motion` el hero se ve completo y quieto, como hoy (HU-SUC-002 CA-10).
+4. Lighthouse móvil y de escritorio de `/la-serena` (mediana de 3): sin cambios en TBT ni CLS frente a `master`
+   (`CP-PERF-002`, `CP-PERF-003`).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -6082,6 +6165,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
+| BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
