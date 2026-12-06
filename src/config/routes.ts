@@ -18,7 +18,7 @@ export interface RouteConfig {
     requiresAnalytics?: boolean;
 }
 
-export const ROUTES: Record<string, RouteConfig> = {
+const ROUTE_TABLE = {
     home: {
         path: "/",
         label: "INICIO",
@@ -96,7 +96,12 @@ export const ROUTES: Record<string, RouteConfig> = {
         showInNav: true,
         showInFooter: true,
     },
-} as const;
+} satisfies Record<string, RouteConfig>;
+
+/** Las claves de `ROUTES`, derivadas de la tabla: un nombre mal escrito (`ROUTES.servicioz`) no compila (BR-140). */
+export type RouteKey = keyof typeof ROUTE_TABLE;
+
+export const ROUTES: Record<RouteKey, RouteConfig> = ROUTE_TABLE;
 
 // Helpers para obtener rutas filtradas
 export const getNavRoutes = () =>

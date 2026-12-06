@@ -4,6 +4,8 @@ import { createServer, loadEnv, type Plugin, type ResolvedConfig } from "vite";
 import type { SiteContent, TabReport } from "../src/content/types";
 import { fetchSheet, sheetSourceFromEnv, type SheetCsv, type SheetEnv, type SheetSource } from "../src/content/sheetSource";
 
+//TODO: Mejorar legibilidad del codigo
+
 // Forma de lo que se usa de `src/content/resolveContent.ts`. No se importa su tipo: eso arrastraría el
 // código de la app (con alias `@/`) al proyecto de TypeScript de Node.
 interface ResolverModule {
