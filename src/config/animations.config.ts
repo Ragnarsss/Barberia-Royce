@@ -445,8 +445,8 @@ export const BENEFITS_SERENA_TIMELINE = {
  */
 export const ROUTE_CURTAIN_EASE = [0.65, 0, 0.35, 1] as const;
 
-export const routeCurtain: Variants = {
+/** `hidden` al entrar y al salir (`<AnimatePresence>`), `visible` mientras tapa (BR-135). */
+export const routeCurtain = {
     hidden: { opacity: 0 },
-    covering: { opacity: 1 },
-    revealing: { opacity: 0 },
-};
+    visible: { opacity: 1 },
+} as const satisfies Variants;

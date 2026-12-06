@@ -387,7 +387,8 @@ No hay gestor de estado global (ADR-004).
 ### ADR-010 — Multi-sucursal: sucursal activa por ruta y tema por sucursal
 
 > **Estado: decidido por el usuario el 2026-11-23** (`HU-SUC-001`,
-> `HU-SUC-002`; tickets `BR-103` a `BR-108`).
+> `HU-SUC-002`; tickets `BR-103` a `BR-108`). Enmendado el 2026-11-30
+> (`/` es la portada de Coquimbo; `BR-133`, `BR-134`).
 
 - **Contexto:** el sitio tiene la identidad de Coquimbo (rojo y negro,
   hexágonos). La Serena tiene otra estética (blanco, café tierra, madera,
@@ -457,6 +458,34 @@ No hay gestor de estado global (ADR-004).
   `[data-branch="la-serena"]`) y los radios de botones y tarjetas, siempre
   por token (nivel 1). Su color de marca pasa a ser el verde hoja, con el
   café tierra de apoyo.
+- **Enmienda (2026-11-30, `BR-133` y `BR-134`, decisión del usuario):**
+  Coquimbo es la sucursal principal. Cambian los puntos 1 y 3:
+  - **Punto 1:** `/` deja de ser una portada partida y es la portada de
+    Coquimbo. `/coquimbo` redirige con un 301 a `/` (`redirects` de
+    `vercel.json`, antes del rewrite de la SPA), así hay una sola URL por
+    portada. `/la-serena` sigue igual. Las portadas son `/` y `/la-serena`,
+    y el nivel 4 del punto 5 (composición de página) aplica a esas dos.
+  - **Punto 2:** la regla se mantiene. `/` no es un prefijo: con La Serena
+    guardada, la sucursal activa en `/` es La Serena, y la página `/` lleva
+    a `/la-serena` antes de pintar la portada de Coquimbo. Por eso el
+    script de arranque no cambia y no hay destello.
+  - **Punto 3:** `setBranch` desde `/la-serena` hacia Coquimbo guarda la
+    elección y navega a `/`. Si no la guardara, `/` devolvería al visitante
+    a `/la-serena`.
+  - **Control:** el control con los dos nombres a la vista se reemplaza por
+    un botón que abre el selector (las dos mitades) en un `<dialog>` modal.
+    El modal nunca se abre solo: un modal que tapa el contenido al llegar
+    desde un buscador cuenta como interstitial intrusivo.
+  - **Por qué:** `/` es la URL que concentra la búsqueda de marca y los
+    enlaces externos. Como portada partida tenía muy poco texto. Como portada
+    de Coquimbo, esa autoridad va a la sucursal principal y el visitante ve
+    la barbería sin un clic previo. El preload del hero de `index.html`, que
+    es el de Coquimbo, pasa a ser el correcto para `/`.
+  - **Costo aceptado:** la búsqueda de marca aterriza en Coquimbo; La
+    Serena posiciona con `/la-serena` y su ficha de Google Business Profile.
+  - **Alternativa descartada (2026-11-30):** mantener la portada partida y
+    sumarle texto debajo (`BR-132`). Era más justa con las dos sucursales,
+    pero dejaba la home sin contenido arriba y con un clic de más.
 - **Alternativas descartadas (2026-11-23):**
   - Todo con prefijo (`/:sucursal/*`) y `canonical` en las páginas comunes:
     duplica URLs y obliga a redirigir las actuales. Se revisa si el

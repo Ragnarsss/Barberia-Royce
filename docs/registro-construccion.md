@@ -2320,6 +2320,23 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 
 **Cierre (2026-11-30):** PR #87 integrado con el CI en verde y el preview desplegado; producción sirve el dominio propio. Pendiente del dueño, fuera del repo: decidir el dominio de los correos.
 
+<a id="br-135"></a>
+
+## BR-135 — Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento)
+
+**Notas de construcción (2026-12-01, rama `refactor/br-135-cortina-declarativa`, apilada sobre `docs/cierre-br-130` por decisión del usuario):**
+- **Red de seguridad:** los 7 tests de comportamiento de `CurtainOutlet.test.tsx` pasaban antes del cambio y siguen pasando sin tocar sus aserciones. Solo cambió el montaje: sin store del módulo ya no hace falta `vi.resetModules()`, el selector pasó de `data-phase` a `data-route-curtain` y el espía de `scrollTo` se crea después del montaje, porque ahora la primera carga también sube el scroll desde `RouteTransition`.
+- **Hallazgo de diseño:** la cortina tiene que quedar fuera del `Suspense` de las páginas, porque si no, cuando la página nueva se suspende, React la ocultaría con el resto. Por eso el estado vive en un componente con `children`, `<RouteTransition>`, que envuelve el `<main>` del `Layout` y dibuja la cortina como hermana. `CurtainOutlet`, dentro del `Suspense`, lee ese estado por contexto (`RouteCurtainContext`). No hizo falta un portal.
+- **Estructura:** `curtainState.ts` quedó puro (`shouldCoverNavigation`, `CURTAIN_TIMING`, `isCurtainShown`, `isOldPageShown` y `startNavigation`). `useRouteCurtain.ts` guarda un solo estado: la última ruta vista y la navegación con cortina en curso (`key`, página y ruta vieja, `covered`, `ready`, `minElapsed`). Una navegación nueva la reemplaza entera, y de ella se derivan `covering` y la página en pantalla (`shown`: `page`, `pathname`, `isCurrent`). `RouteCurtain.tsx` es presentacional (`show`, `onCovered`, `onHidden`) con `<AnimatePresence>`. El foco se pone en `onExitComplete`. Se eliminaron el store, `useSyncExternalStore`, el reducer de 4 fases y 6 eventos, y los `setTimeout` sueltos.
+- **Timers:** `src/hooks/useTimeout.ts` (`delay` en `null` lo apaga y `resetKey` lo reinicia), con `useEffectEvent` de React 19.2. Se escribió con el test primero (5 casos, en rojo antes de implementar).
+- **Scroll:** `ScrollToTop` salió de `App.tsx`. Lo monta `RouteTransition` con la ruta de la página que se ve, así que la misma regla sirve con cortina y sin ella, y ya no importa nada de `src/transition/`. La excepción del hero completo (`BR-128`) se resuelve con `useEffectEvent`, para que un cambio de estado sin cambio de ruta no devuelva el scroll arriba. Tests nuevos: el scroll sube al instante sin cortina, y no se mueve con el logo.
+- **Diferencia menor de comportamiento:** si se navega a una ruta ya vista mientras la cortina todavía aparece, la página vieja sigue a la vista hasta que la cortina tapa. Antes se cambiaba en ese mismo momento, con la cortina a medio aparecer. Si se navega de nuevo con la pantalla ya tapada, la cortina sigue y no espera otro fundido (`startNavigation`).
+- **Verificado en local:** lint, tipos y build en verde, y 1.508 tests en verde. Fallan en Windows `analytics.build`, `contrast.e2e` y `fixedShapes.e2e` (`vite:html-inline-proxy`, ya conocido y ajeno al cambio). Cobertura del 100 % de líneas en `src/transition/`, `useTimeout.ts` y `ScrollToTop.tsx` (este último antes no tenía tests).
+- **Verificado en el preview de Vercel (2026-12-06, revisión del usuario):** CA-4 (reducir movimiento) y CA-5 (ruta nueva, ruta ya vista y cambio de sucursal, en móvil y escritorio).
+- **Requisitos:** `RNF-MANT-002` no cambia de estado; la cobertura de los archivos tocados quedó en el 100 % de líneas. No aplica Lighthouse, porque no hay cambio visible.
+
+**Cierre (2026-12-06):** PR #89 contra `master`, con el preview de Vercel. Su primer CI falló solo en la auditoría de dependencias, lo que dio origen a `BR-136`; con `master` ya integrado en la rama, vuelve a correr. El PR también lleva el cierre de BR-130 (#88) y las fichas de BR-131, BR-133 y BR-134, porque la rama está apilada sobre `docs/cierre-br-130`.
+
 <a id="br-136"></a>
 
 ## BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
@@ -2328,4 +2345,6 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Origen:** el CI del PR #89 (`BR-135`) falló solo en la auditoría de dependencias por `GHSA-2rq8-3rm6-2w8f` y `GHSA-qhgm-jj2j-75wj` (`react-router` de la 7.0.0 a la 7.18.4). Las dos afectan al SSR y a `turbo-stream`, que este sitio no usa, pero el check es obligatorio en `master`. Por eso el ticket va en una rama aparte, que se integra antes que #89 (decisión del usuario, 2026-12-06).
 - **Cambio:** `npm update react-router-dom react-router` deja los dos en 7.18.7. Solo cambia el `package-lock.json`; `package.json` mantiene `^7.13.0`. Sin test nuevo: la verificación es `CP-SEG-003` y los tests de navegación que ya existen.
 - **Verificado en local:** `npm audit --omit=dev --audit-level=high` encuentra 0 vulnerabilidades; lint sin warnings, tipos y build en verde, y 1.503 tests en verde. Fallan en Windows `analytics.build`, `contrast.e2e` y `fixedShapes.e2e` (`vite:html-inline-proxy`, ya conocido y ajeno al cambio).
-- **Falta (DoD):** el CI del PR y el criterio 3 en el preview de Vercel (navegación, cambio de sucursal y 404).
+- **Verificado:** el CI del PR #90 en verde (lint, tipos, tests, build y auditoría) y el criterio 3 en el preview de Vercel (navegación, cambio de sucursal y 404), revisado por el usuario.
+
+**Cierre (2026-12-06):** PR #90 integrado con merge commit (`9415d33`) y su rama borrada. El despliegue de producción de ese commit terminó bien, y en `https://barberiaroyce.cl` la home, `/servicios` y `/la-serena` responden 200.

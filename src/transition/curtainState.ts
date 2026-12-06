@@ -1,16 +1,15 @@
-import { useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 
 /**
- * Cortina entre rutas (BR-018, HU-EXP-004 CA-43).
+ * Cortina entre rutas (BR-018, HU-EXP-004 CA-43): reglas puras, sin estado ni React.
  *
  * Al navegar a una ruta que se abre por primera vez, una cortina (el letrero de neón sobre la pared, que aparece con un
- * fundido) tapa la página vieja; debajo cambia la ruta y sube el scroll, y la cortina se desvanece cuando la página
- * nueva avisa que está pintada (`notifyPageReady`, desde `CurtainOutlet`). Así tapa también la descarga de una página
- * `lazy()`. Dura al menos `MIN_TOTAL_MS` para que se lea. Una vez pintada una ruta, volver a ella no lleva cortina
- * (decisión del usuario, 2026-11-28): la lista de rutas pintadas vive en memoria, por carga de página. No corre en la
- * primera carga (la tapa el letrero de BR-123) ni en el cambio de sucursal (BR-105 tiene su propia cortina).
+ * fundido) tapa la página vieja; debajo cambia la página y sube el scroll, y la cortina se desvanece cuando la nueva
+ * está pintada y pasó el mínimo. Así tapa también la descarga de una página `lazy()`. Una vez pintada una ruta, volver
+ * a ella no lleva cortina (decisión del usuario, 2026-11-28). No corre en la primera carga (la tapa el letrero de
+ * BR-123) ni en el cambio de sucursal (BR-105 tiene su propia cortina).
  *
- * Este módulo es la lógica (pura y con test) y un store mínimo que comparten la cortina y el outlet.
+ * El estado vive en `useRouteCurtain` (BR-135); aquí está lo que decide, con test.
  */
 
 /** Estado de navegación que marca un cambio de sucursal: `BranchProvider` lo pasa a `navigate()`. */
@@ -56,94 +55,44 @@ export function shouldCoverNavigation(from: CurtainLocation | null, to: CurtainL
   return !isBranchSwitch(to.state);
 }
 
-export type CurtainPhase = "idle" | "covering" | "covered" | "revealing";
-
-export interface CurtainState {
-  phase: CurtainPhase;
-  /** La página nueva ya avisó que está pintada. */
+/** Una navegación con cortina, de principio a fin. Una navegación nueva la reemplaza entera. */
+export interface CurtainNavigation {
+  /** `location.key` de la navegación. */
+  key: string;
+  /** La página que sigue a la vista mientras la cortina tapa, y su ruta. */
+  oldPage: ReactNode;
+  oldPathname: string;
+  /** La cortina ya tapa: la página nueva puede montarse detrás. */
+  covered: boolean;
+  /** La página nueva avisó que está pintada (o venció `MAX_COVERED_MS`). */
   ready: boolean;
-  /** Todavía no pasó el tiempo mínimo: aunque la página esté lista, la cortina se sostiene. */
-  held: boolean;
+  /** Pasó `HOLD_MS`: la cortina ya se vio el tiempo mínimo. */
+  minElapsed: boolean;
 }
 
-export type CurtainEvent =
-  | { type: "navigate"; cover: boolean }
-  | { type: "covered" }
-  | { type: "pageReady" }
-  | { type: "minElapsed" }
-  | { type: "timeout" }
-  | { type: "revealed" };
+/** La cortina se ve mientras hay una navegación sin terminar: tapada, con la página lista y el mínimo cumplido. */
+export const isCurtainShown = (nav: CurtainNavigation | null): boolean =>
+  nav !== null && !(nav.covered && nav.ready && nav.minElapsed);
 
-export const CURTAIN_IDLE: CurtainState = { phase: "idle", ready: false, held: false };
-const REVEALING: CurtainState = { phase: "revealing", ready: false, held: false };
-
-/** Con la pantalla tapada, la página lista y el mínimo cumplido, empieza a desvanecerse. */
-const settle = (state: CurtainState): CurtainState => (state.phase === "covered" && state.ready && !state.held ? REVEALING : state);
-
-export function curtainReducer(state: CurtainState, event: CurtainEvent): CurtainState {
-  const active = state.phase === "covering" || state.phase === "covered";
-  switch (event.type) {
-    case "navigate":
-      return event.cover ? { phase: "covering", ready: false, held: true } : state;
-    case "covered":
-      return state.phase === "covering" ? settle({ ...state, phase: "covered" }) : state;
-    case "pageReady":
-      return active ? settle({ ...state, ready: true }) : state;
-    case "minElapsed":
-      return active ? settle({ ...state, held: false }) : state;
-    case "timeout":
-      return state.phase === "covered" ? REVEALING : state;
-    case "revealed":
-      return state.phase === "revealing" ? CURTAIN_IDLE : state;
-  }
-}
-
-// --- Store -----------------------------------------------------------------------------------------------------
-
-let current: CurtainState = CURTAIN_IDLE;
-let timeoutId: ReturnType<typeof setTimeout> | undefined;
-let holdId: ReturnType<typeof setTimeout> | undefined;
-const listeners = new Set<() => void>();
-const visitedRoutes = new Set<string>();
-
-/** Las rutas que ya se pintaron en esta carga de página. */
-export const getVisitedRoutes = (): ReadonlySet<string> => visitedRoutes;
-
-export function dispatchCurtain(event: CurtainEvent): void {
-  const next = curtainReducer(current, event);
-  if (next === current) return;
-  const started = event.type === "navigate" && next.phase === "covering";
-  current = next;
-  clearTimeout(timeoutId);
-  if (started) {
-    clearTimeout(holdId);
-    holdId = setTimeout(() => dispatchCurtain({ type: "minElapsed" }), CURTAIN_TIMING.HOLD_MS);
-  }
-  if (next.phase === "covered") {
-    timeoutId = setTimeout(() => dispatchCurtain({ type: "timeout" }), CURTAIN_TIMING.MAX_COVERED_MS);
-  }
-  if (next.phase === "idle") clearTimeout(holdId);
-  for (const listener of listeners) listener();
-}
+/** Mientras la cortina no tapa, se ve la página vieja; desde que tapa, la nueva. */
+export const isOldPageShown = (nav: CurtainNavigation | null): nav is CurtainNavigation => nav !== null && !nav.covered;
 
 /**
- * La página de esta ruta ya está pintada (lo llama `CurtainOutlet` al montarla): la ruta queda como vista, y si hay
- * una cortina en curso, avisa para que se desvanezca.
+ * Empieza una navegación con cortina. Si la anterior todavía tapa la pantalla (se navegó de nuevo con la cortina
+ * puesta), la nueva arranca tapada: no hay fundido que esperar.
  */
-export function notifyPageReady(pathname: string): void {
-  visitedRoutes.add(pathname);
-  dispatchCurtain({ type: "pageReady" });
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+export function startNavigation(
+  key: string,
+  onScreen: { page: ReactNode; pathname: string },
+  previous: CurtainNavigation | null,
+): CurtainNavigation {
+  const alreadyCovered = previous !== null && previous.covered && isCurtainShown(previous);
+  return {
+    key,
+    oldPage: onScreen.page,
+    oldPathname: onScreen.pathname,
+    covered: alreadyCovered,
+    ready: false,
+    minElapsed: false,
   };
-}
-
-const getSnapshot = () => current;
-
-export function useCurtainState(): CurtainState {
-  return useSyncExternalStore(subscribe, getSnapshot, () => CURTAIN_IDLE);
 }

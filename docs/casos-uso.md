@@ -304,7 +304,47 @@ con contenido incompleto.
 - Historia de usuario relacionada: HU-SUC-001, HU-SUC-002, HU-RES-001
 - Precondición: el cliente abre cualquier URL del sitio.
 
-### Flujo principal
+> **Actualizado (2026-11-30, decisión del usuario, `BR-133`, `BR-134`):** Coquimbo es la sucursal principal. `/` es su
+> portada (`/coquimbo` redirige con un 301 a `/`) y el control de sucursal es un botón que abre el selector en un modal.
+> El flujo vigente es el de abajo; el del 2026-11-23 queda después, como historia.
+
+### Flujo principal (desde 2026-11-30)
+
+1. El cliente entra a `/` (por ejemplo, desde Google).
+2. El sistema muestra la portada de Coquimbo con su tema.
+3. El cliente toca el botón de sucursal de la barra.
+4. El sistema abre el modal con las dos mitades del selector y la sucursal
+   activa marcada.
+5. El cliente elige La Serena.
+6. El sistema cierra el modal, navega a `/la-serena` con la cortina en
+   diagonal, aplica su tema y guarda la elección.
+7. El cliente abre una página común (por ejemplo, `/servicios`); el sistema
+   la muestra con el tema de La Serena.
+
+### Flujos alternativos (desde 2026-11-30)
+
+- 1a. El cliente entra a `/` con La Serena guardada: el sistema lo lleva
+  directo a `/la-serena`, sin pintar la portada de Coquimbo; sigue en el
+  paso 7.
+- 1b. El cliente entra a `/coquimbo` (un enlace antiguo): el servidor
+  responde con un 301 a `/`; sigue en el paso 2.
+- 1c. El cliente entra por `/la-serena`: La Serena pasa a ser la activa y la
+  guardada; sigue en el paso 7.
+- 1d. El cliente entra por una página común: aplica la guardada o, sin
+  guardada, Coquimbo (como 1a y 1b del flujo anterior).
+- 4a. El cliente cierra el modal con Escape, con el botón de cerrar o
+  tocando fuera: no cambia nada y el foco vuelve al botón.
+- 5a. El cliente elige la sucursal que ya está activa: el modal se cierra
+  sin cambios.
+- 5b. El cliente está en una página común: el sistema cambia el tema sin
+  cambiar la URL ni el scroll, y guarda la elección.
+- 5c. El cliente está en `/la-serena` y elige Coquimbo: el sistema guarda
+  Coquimbo y navega a `/`.
+- 6a. Con reducir movimiento o sin soporte de la transición, el cambio es
+  inmediato.
+- 6b. El navegador bloquea `localStorage`: aplica la sucursal sin guardarla.
+
+### Flujo principal (2026-11-23, reemplazado el 2026-11-30)
 
 1. El cliente entra a `/`.
 2. El sistema muestra la portada partida: una mitad por sucursal.
@@ -317,7 +357,7 @@ con contenido incompleto.
 7. El sistema cambia el tema con la transición en diagonal, sin cambiar la
    URL, y guarda la nueva elección.
 
-### Flujos alternativos
+### Flujos alternativos (2026-11-23, reemplazados el 2026-11-30)
 
 - 1a. El cliente entra directo por una página común (enlace guardado, Google)
   y tiene una elección guardada: el sistema la aplica desde el primer cuadro

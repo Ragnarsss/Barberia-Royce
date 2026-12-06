@@ -4,43 +4,46 @@ import userEvent from "@testing-library/user-event";
 import { lazy, Suspense, type ReactElement } from "react";
 import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { LenisContext } from "@/contexts/lenisContextValue";
+import { HERO_COMPLETE_STATE } from "@/components/sections/HeroLaSerena/heroComplete";
+import { CurtainOutlet } from "./CurtainOutlet";
+import { RouteTransition } from "./RouteTransition";
+import { BRANCH_SWITCH_STATE } from "./curtainState";
 
-// BR-018 (HU-EXP-004 CA-43): la cortina tapa el cambio de página y se retira con la página nueva pintada. Cada test
-// importa los módulos de nuevo: el estado de la cortina es un store del módulo.
+// BR-018 (HU-EXP-004 CA-43): la cortina tapa el cambio de página y se retira con la página nueva pintada.
+// BR-135: el estado vive en <RouteTransition>, así cada render empieza de cero (sin store del módulo).
 
-const curtain = () => document.querySelector('[aria-hidden="true"][data-phase]');
+const curtain = () => document.querySelector('[aria-hidden="true"][data-route-curtain]');
 
-async function renderSite(pages: Record<string, ReactElement>) {
-  vi.resetModules();
-  const { CurtainOutlet } = await import("./CurtainOutlet");
-  const { RouteCurtain } = await import("./RouteCurtain");
-  const { BRANCH_SWITCH_STATE } = await import("./curtainState");
-  const { LenisContext } = await import("@/contexts/lenisContextValue");
+function BranchButton() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate("/b", { state: BRANCH_SWITCH_STATE })}>Cambiar sucursal</button>;
+}
 
-  function BranchButton() {
-    const navigate = useNavigate();
-    return <button onClick={() => navigate("/b", { state: BRANCH_SWITCH_STATE })}>Cambiar sucursal</button>;
-  }
-
-  function Shell() {
-    return (
-      <>
-        <nav>
-          <Link to="/a">Ir a A</Link>
-          <Link to="/b">Ir a B</Link>
-          <BranchButton />
-        </nav>
+function Shell() {
+  return (
+    <>
+      <nav>
+        <Link to="/a">Ir a A</Link>
+        <Link to="/b">Ir a B</Link>
+        <Link to="/b" state={HERO_COMPLETE_STATE}>
+          Logo a B
+        </Link>
+        <BranchButton />
+      </nav>
+      <RouteTransition>
         <main id="main-content" tabIndex={-1}>
           {/* Como RouteErrorBoundary: el Suspense de las páginas está por encima del outlet. */}
           <Suspense fallback={<p>Cargando…</p>}>
             <CurtainOutlet />
           </Suspense>
         </main>
-        <RouteCurtain />
-      </>
-    );
-  }
+      </RouteTransition>
+    </>
+  );
+}
 
+async function renderSite(pages: Record<string, ReactElement>) {
   return renderWithProviders(
     <LenisContext value={null}>
       <Routes>
@@ -55,7 +58,7 @@ async function renderSite(pages: Record<string, ReactElement>) {
   );
 }
 
-// Margen amplio: cada test vuelve a importar framer (vi.resetModules) y con la suite completa eso tarda varios segundos.
+// Margen amplio: cada test espera el ciclo real de la cortina (≥ 1 s) y con la suite completa eso tarda varios segundos.
 describe("CurtainOutlet y RouteCurtain (BR-018)", { timeout: 20_000 }, () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -69,8 +72,9 @@ describe("CurtainOutlet y RouteCurtain (BR-018)", { timeout: 20_000 }, () => {
   });
 
   it("CA-43: al navegar, la cortina tapa con la página vieja a la vista y se retira con la nueva ya pintada", async () => {
-    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     await renderSite({ "/a": <h1>Página A</h1>, "/b": <h1>Página B</h1> });
+    // Después del montaje: la primera carga también sube el scroll (BR-135, ScrollToTop dentro de RouteTransition).
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
     await userEvent.click(screen.getByRole("link", { name: "Ir a B" }));
 
@@ -146,5 +150,28 @@ describe("CurtainOutlet y RouteCurtain (BR-018)", { timeout: 20_000 }, () => {
 
     expect(screen.getByRole("heading", { name: "Página B" })).toBeInTheDocument();
     expect(curtain()).toBeNull();
+  });
+
+  it("BR-135: sin cortina (ruta ya vista), el scroll sube al instante", async () => {
+    await renderSite({ "/a": <h1>Página A</h1>, "/b": <h1>Página B</h1> });
+    await userEvent.click(screen.getByRole("link", { name: "Ir a B" }));
+    await waitFor(() => expect(curtain()).toBeNull(), { timeout: 3000 });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+    await userEvent.click(screen.getByRole("link", { name: "Ir a A" }));
+
+    expect(curtain()).toBeNull();
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+
+  it("BR-135 (BR-128): con el hero completo pedido por el logo, el scroll no vuelve arriba", async () => {
+    await renderSite({ "/a": <h1>Página A</h1>, "/b": <h1>Página B</h1> });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+    await userEvent.click(screen.getByRole("link", { name: "Logo a B" }));
+    await waitFor(() => expect(curtain()).toBeNull(), { timeout: 3000 });
+
+    expect(screen.getByRole("heading", { name: "Página B" })).toBeInTheDocument();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

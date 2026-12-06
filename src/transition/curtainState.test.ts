@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { BRANCH_SWITCH_STATE, CURTAIN_IDLE, CURTAIN_TIMING, curtainReducer, shouldCoverNavigation, type CurtainState } from "./curtainState";
+import {
+  BRANCH_SWITCH_STATE,
+  CURTAIN_TIMING,
+  isCurtainShown,
+  isOldPageShown,
+  shouldCoverNavigation,
+  startNavigation,
+  type CurtainNavigation,
+} from "./curtainState";
 
-// BR-018 (HU-EXP-004 CA-43): cortina entre rutas. La decisión de cubrir y las fases son lógica pura; el componente
-// solo traduce las fases a animaciones. Decisión del usuario (2026-11-28): una sola vez por ruta (la primera vez que
+// BR-018 (HU-EXP-004 CA-43): cortina entre rutas. La decisión de cubrir y qué se ve en cada momento son lógica pura
+// (BR-135: sin fases ni reducer, se derivan de la navegación en curso). Decisión del usuario (2026-11-28): una sola vez por ruta (la primera vez que
 // se abre, que es cuando se descarga) y con una duración total de al menos 1 s.
 
 const at = (pathname: string, extra: { search?: string; hash?: string; state?: unknown } = {}) => ({
@@ -56,54 +64,46 @@ describe("tiempos de la cortina (BR-018)", () => {
   });
 });
 
-describe("curtainReducer: fases de la cortina (BR-018)", () => {
-  const covering: CurtainState = { phase: "covering", ready: false, held: true };
-  const revealing: CurtainState = { phase: "revealing", ready: false, held: false };
-
-  it("una navegación cubierta hace entrar la cortina; sin cortina, no cambia nada", () => {
-    expect(curtainReducer(CURTAIN_IDLE, { type: "navigate", cover: true })).toEqual(covering);
-    expect(curtainReducer(CURTAIN_IDLE, { type: "navigate", cover: false })).toEqual(CURTAIN_IDLE);
+describe("navegación con cortina: qué se ve en cada momento (BR-018, BR-135)", () => {
+  const onScreen = { page: "página vieja", pathname: "/servicios" };
+  const nav = (steps: Partial<CurtainNavigation> = {}): CurtainNavigation => ({
+    ...startNavigation("k1", onScreen, null),
+    ...steps,
   });
 
-  it("CA-43: aunque la página esté lista, la cortina se sostiene hasta cumplir el mínimo", () => {
-    const covered = curtainReducer(covering, { type: "covered" });
-    expect(covered).toEqual({ phase: "covered", ready: false, held: true });
+  it("al empezar, la cortina se ve y la página vieja sigue a la vista", () => {
+    const started = nav();
 
-    const readyEarly = curtainReducer(covered, { type: "pageReady" });
-    expect(readyEarly).toEqual({ phase: "covered", ready: true, held: true });
-
-    expect(curtainReducer(readyEarly, { type: "minElapsed" })).toEqual(revealing);
+    expect(started).toMatchObject({ key: "k1", oldPage: "página vieja", oldPathname: "/servicios", covered: false });
+    expect(isCurtainShown(started)).toBe(true);
+    expect(isOldPageShown(started)).toBe(true);
   });
 
-  it("si el mínimo se cumple antes de que la página esté lista, espera a la página", () => {
-    const covered = curtainReducer(covering, { type: "covered" });
-    const minDone = curtainReducer(covered, { type: "minElapsed" });
-    expect(minDone).toEqual({ phase: "covered", ready: false, held: false });
+  it("desde que tapa se ve la página nueva, pero la cortina sigue", () => {
+    const covered = nav({ covered: true });
 
-    expect(curtainReducer(minDone, { type: "pageReady" })).toEqual(revealing);
+    expect(isOldPageShown(covered)).toBe(false);
+    expect(isCurtainShown(covered)).toBe(true);
   });
 
-  it("si la página avisa y el mínimo pasa mientras todavía tapa, se retira en cuanto termina de tapar", () => {
-    const ready = curtainReducer(curtainReducer(covering, { type: "pageReady" }), { type: "minElapsed" });
-    expect(ready).toEqual({ phase: "covering", ready: true, held: false });
-
-    expect(curtainReducer(ready, { type: "covered" })).toEqual(revealing);
+  it("CA-43: se retira solo con la pantalla tapada, la página lista y el mínimo cumplido", () => {
+    expect(isCurtainShown(nav({ covered: true, ready: true }))).toBe(true);
+    expect(isCurtainShown(nav({ covered: true, minElapsed: true }))).toBe(true);
+    expect(isCurtainShown(nav({ ready: true, minElapsed: true }))).toBe(true);
+    expect(isCurtainShown(nav({ covered: true, ready: true, minElapsed: true }))).toBe(false);
   });
 
-  it("si la página nunca avisa, se retira igual al vencer el máximo: nunca tapa el sitio para siempre", () => {
-    expect(curtainReducer({ phase: "covered", ready: false, held: false }, { type: "timeout" })).toEqual(revealing);
+  it("sin navegación en curso no hay cortina y se ve la página de la ruta", () => {
+    expect(isCurtainShown(null)).toBe(false);
+    expect(isOldPageShown(null)).toBe(false);
   });
 
-  it("al terminar de retirarse vuelve al reposo", () => {
-    expect(curtainReducer(revealing, { type: "revealed" })).toEqual(CURTAIN_IDLE);
-  });
+  it("si se navega de nuevo con la pantalla tapada, la nueva arranca tapada; si no, vuelve a tapar", () => {
+    const covering = nav({ covered: true });
+    const finished = nav({ covered: true, ready: true, minElapsed: true });
 
-  it("una navegación nueva mientras se retira vuelve a tapar", () => {
-    expect(curtainReducer(revealing, { type: "navigate", cover: true })).toEqual(covering);
-  });
-
-  it("los avisos sin cortina en curso no hacen nada", () => {
-    expect(curtainReducer(CURTAIN_IDLE, { type: "pageReady" })).toEqual(CURTAIN_IDLE);
-    expect(curtainReducer(CURTAIN_IDLE, { type: "minElapsed" })).toEqual(CURTAIN_IDLE);
+    expect(startNavigation("k2", onScreen, covering)).toMatchObject({ key: "k2", covered: true, ready: false, minElapsed: false });
+    expect(startNavigation("k2", onScreen, nav()).covered).toBe(false);
+    expect(startNavigation("k2", onScreen, finished).covered).toBe(false);
   });
 });

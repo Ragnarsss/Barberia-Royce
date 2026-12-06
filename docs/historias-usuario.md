@@ -1349,7 +1349,26 @@ barbería a la que voy a ir y reservar en ella sin buscar otro sitio.
     interruptor mudo) y se anima con una cortina en diagonal; su indicador
     pasa de hexágono a cuadrado.
   - Arquitectura en `ADR-010`.
-- RF relacionados: RF-SUC-001, RF-SUC-002, RF-SUC-003, RF-SUC-004.
+- Decisiones cerradas (2026-11-30, decisión del usuario, auditoría SEO del
+  selector; `BR-133`, `BR-134`):
+  - **Coquimbo es la sucursal principal.** `/` deja de ser la portada
+    partida y pasa a ser la portada de Coquimbo, para que la URL con más
+    autoridad tenga contenido y sea la que Google indexa en la búsqueda de
+    marca. `/coquimbo` redirige con un 301 a `/`. `/la-serena` no cambia.
+  - Quien eligió La Serena y entra a `/` sigue pasando directo a
+    `/la-serena`.
+  - El control para cambiar de sucursal pasa a ser un botón que abre el
+    selector (las dos mitades con la foto de cada local) en una ventana
+    modal. El modal **nunca se abre solo**: un modal que tapa el contenido
+    al llegar desde Google cuenta como interstitial intrusivo.
+  - Reemplaza la decisión del 2026-11-23 de que `/` sea una portada partida
+    y la del control con los dos nombres a la vista.
+  - (2026-12-01, decisión del usuario) El botón muestra la figura de la
+    sucursal activa (hexágono o cuadrado, interpolada al cambiar) junto a su
+    nombre. No hay aviso para visitantes nuevos: el único camino para
+    cambiar de sucursal es el botón.
+- RF relacionados: RF-SUC-001, RF-SUC-002, RF-SUC-003 (reemplazado),
+  RF-SUC-004 (reemplazado), RF-SUC-014 (retirado), RF-SUC-015, RF-SUC-016.
 - RNF impactados: RNF-PERF-008, RNF-SEG-005, RNF-A11Y-002, RNF-A11Y-003,
   RNF-SEO-001, RNF-CONF-001.
 - Casos de uso relacionados: CU-SUC-001.
@@ -1363,6 +1382,8 @@ barbería a la que voy a ir y reservar en ella sin buscar otro sitio.
   > sucursal (o entré por una portada), When entro a `/`, Then paso directo a su portada y cambio de sucursal con el
   > control del menú. Las dos mitades las ven quienes nunca eligieron y los buscadores. Cada mitad muestra solo el nombre
   > de la sucursal sobre la foto de su local, en escala de grises hasta que el cursor o el foco la iluminan.
+  > **Reemplazado el 2026-11-30 por CA-12 y CA-13** (decisión del usuario, `BR-133`): `/` ya no es la portada
+  > partida. Las dos mitades se ven en el modal de CA-14.
 - CA-02: Given entré por `/la-serena`, When abro Servicios desde el menú,
   Then la URL es `/servicios` y la página se ve con el tema de La Serena.
 - CA-03: Given elegí La Serena en una visita anterior, When vuelvo a entrar
@@ -1375,9 +1396,13 @@ barbería a la que voy a ir y reservar en ella sin buscar otro sitio.
   del scroll, y la elección queda guardada.
 - CA-06: Given estoy en `/coquimbo`, When cambio a La Serena, Then el sitio
   navega a `/la-serena`.
-- CA-07: Given uso teclado o lector de pantalla, When llego al control, Then
+  > Actualizada (2026-11-30, decisión del usuario, `BR-133`): la portada de Coquimbo es `/`. Given estoy en `/`, When
+  > cambio a La Serena, Then el sitio navega a `/la-serena`; y Given estoy en `/la-serena`, When cambio a Coquimbo, Then
+  > el sitio navega a `/` y Coquimbo queda como la elección guardada.
+- CA-07: ~~Given uso teclado o lector de pantalla, When llego al control, Then
   se anuncia como un grupo de opciones con los nombres de las dos sucursales
-  y la activa marcada, y lo opero con el teclado.
+  y la activa marcada, y lo opero con el teclado.~~
+  **Reemplazado el 2026-11-30 por CA-14** (decisión del usuario, `BR-134`).
 - CA-08: Given tengo activado reducir movimiento o mi navegador no soporta la
   transición, When cambio de sucursal, Then el cambio es inmediato y sin
   animación.
@@ -1385,6 +1410,33 @@ barbería a la que voy a ir y reservar en ella sin buscar otro sitio.
   Then el sitio funciona igual, solo que no recuerda la elección.
 - CA-10: Given escribo `/la-serena-x` o cualquier slug que no es una
   sucursal, When carga, Then veo la página «no encontrada».
+- CA-11: ~~(2026-11-30, decisión del usuario, auditoría SEO del selector,
+  `BR-132`): Given nunca elegí sucursal (o soy un buscador), When entro a
+  `/` y bajo de la primera pantalla, Then encuentro un bloque de texto con
+  una introducción breve de Royce y, por sucursal, su dirección, su horario
+  y un enlace a su portada. La primera pantalla, con las dos mitades, no
+  cambia.~~
+  **Retirado el 2026-11-30** (decisión del usuario, el mismo día): `/` pasa a
+  ser la portada de Coquimbo y ya tiene contenido (CA-12); `BR-132` queda
+  descartado.
+- CA-12 (2026-11-30, decisión del usuario, `BR-133`): Given nunca elegí
+  sucursal (o soy un buscador), When entro a `/`, Then veo la portada de
+  Coquimbo, con su título, su descripción y su canonical a `/`; y Given
+  entro a `/coquimbo`, When carga, Then el servidor responde con un 301 a
+  `/`.
+- CA-13 (2026-11-30, decisión del usuario, `BR-133`): Given elegí La Serena
+  en una visita anterior, When entro a `/`, Then paso directo a
+  `/la-serena`, sin ver la portada de Coquimbo ni un destello de su tema.
+- CA-14 (2026-11-30, decisión del usuario, `BR-134`): Given estoy en
+  cualquier página, When toco el botón de sucursal de la barra (escritorio o
+  menú móvil), Then se abre un modal con las dos mitades del selector, la
+  sucursal activa marcada; al elegir una, el modal se cierra y la sucursal
+  cambia como en CA-05 y CA-06, con la cortina en diagonal. El botón muestra
+  la figura y el nombre de la sucursal activa (2026-12-01, decisión del
+  usuario) y se anuncia como un botón que abre un diálogo;
+  el modal atrapa el foco, se cierra con Escape, con su botón de cerrar y al
+  tocar fuera, y al cerrarse el foco vuelve al botón. Ninguna página abre el
+  modal sin que yo toque el botón.
 
 ### Reglas de negocio asociadas:
 

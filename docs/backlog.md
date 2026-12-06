@@ -1287,6 +1287,60 @@ Criterios de aceptación:
 
 ---
 
+#### BR-135 — Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento)
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-018
+- Estado: Hecho (2026-12-06, rama `refactor/br-135-cortina-declarativa` → master, PR #89)
+- Historia de usuario: no aplica — deuda técnica sin cambio visible (el comportamiento sigue siendo el de `HU-EXP-004 CA-43`).
+- RF/RNF: `RNF-MANT-002` (la cobertura de `src/transition/` no baja)
+
+**Origen (2026-12-01):** revisión de la cortina de `BR-018` con el usuario. La secuencia (tapar → cambiar la página
+detrás → esperar a que la nueva se pinte y a que pase el mínimo → destapar → poner el foco) no está escrita en ningún
+lugar: está repartida entre un store global del módulo (`curtainState.ts`: `useSyncExternalStore`, listeners y dos
+timers), un reducer con 4 fases, 2 banderas y 6 eventos, `CurtainOutlet.tsx` (con `setState` en el render para congelar
+la página vieja) y `RouteCurtain.tsx`, que devuelve eventos al store desde `onAnimationComplete`. `ScrollToTop.tsx:23`
+repite `shouldCoverNavigation` solo para no pisar el scroll de la cortina, y `Layout.tsx:40` todavía dice «Cortina
+diagonal». **Decisión del usuario (2026-12-01):** simplificarla y hacer el código más declarativo.
+
+Alcance:
+1. Un solo componente `CurtainOutlet` (outlet y cortina), con la lógica en un hook `useRouteCurtain()`. Se quitan el
+   store del módulo, `useSyncExternalStore`, `dispatchCurtain` y `curtainReducer`.
+2. El estado de cada navegación con cortina vive en un objeto (`key`, página vieja, `covered`, `ready`, `minElapsed`):
+   una navegación nueva lo reemplaza entero, sin timers ni banderas que reiniciar a mano.
+3. La visibilidad se deriva y no se guarda: `covering = navegando && !(covered && ready && minElapsed)`.
+4. `RouteCurtain` pasa a ser presentacional (props `show`, `onCovered`, `onHidden`), en un portal, con
+   `<AnimatePresence>` e `initial`/`animate`/`exit`; el foco va en `onExitComplete`.
+5. Los timers (mínimo y salvavidas `MAX_COVERED_MS`) con un hook declarativo `useTimeout(fn, ms, activo)`.
+6. El scroll sigue a la página que se muestra, no a la URL: una sola regla para la navegación con cortina y sin ella, y
+   `ScrollToTop` deja de importar `shouldCoverNavigation`. Se respeta la excepción del hero completo (`BR-128`).
+7. Se conservan `shouldCoverNavigation`, `CURTAIN_TIMING`, el letrero (`neonSign.ts`, `RouteCurtain.module.css`) y
+   `PageMounted` como señal de «ya se pintó» dentro del `Suspense`. Se corrige el comentario de `Layout.tsx:40`.
+
+Criterios de aceptación:
+1. Los tests de comportamiento de `CurtainOutlet.test.tsx` pasan sin cambiar sus aserciones (tapa con la página vieja a
+   la vista, espera una página `lazy()`, dura al menos 1 s, foco en el `<h1>`, una vez por ruta, sin cortina en la
+   primera carga ni en el cambio de sucursal) (`HU-EXP-004 CA-43`). Solo se ajusta el montaje si deja de hacer falta
+   `vi.resetModules()`.
+2. `src/transition/` no tiene estado global del módulo ni `useSyncExternalStore`, y ningún `setTimeout` fuera de
+   `useTimeout`.
+3. `ScrollToTop` no importa nada de `src/transition/`; el scroll sube con la página tapada en la navegación con cortina y
+   al instante sin ella, y el logo sigue aterrizando en el hero completo (`BR-128`).
+4. Con reducir movimiento, el fundido es el corto de `CURTAIN_TIMING.REDUCED_MS` (`CP-A11Y-003`).
+5. Verificado en el preview de Vercel: navegación a una ruta nueva, a una ya vista y cambio de sucursal, en móvil y
+   escritorio, igual que antes.
+
+> **Alcance ajustado (2026-12-01, al implementar):** la cortina no puede vivir dentro del `Suspense` de las páginas,
+> porque se ocultaría cuando una página se suspende. El estado va en `<RouteTransition>`, un componente con `children`
+> que envuelve el `<main>` y dibuja la cortina como hermana. `CurtainOutlet` lo lee por contexto. Con eso el portal del
+> punto 4 sobra. `ScrollToTop` lo monta `RouteTransition` en lugar de `App.tsx`.
+
+> **Relación con `BR-129`:** ese bug revisa el orden entre `resetScroll`, `ScrollToTop` y `CurtainOutlet`. Este refactor
+> cambia ese orden: si `BR-129` se hace después, parte de la regla única del punto 6 del alcance.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-135).
+
+---
+
 ### Épica F — Rendimiento e imágenes
 
 #### BR-011 — Ruta crítica del LCP
@@ -1485,6 +1539,38 @@ Criterios de aceptación:
    implementación.
 
 ---
+
+#### BR-131 — Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1)
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: BR-061
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-002
+- RF/RNF: `RNF-A11Y-004`
+
+**Origen (2026-11-30):** Lighthouse móvil sobre producción (`https://barberiaroyce.cl/servicios`, 3 corridas): accesibilidad
+95 (en la home da 100) y la auditoría `color-contrast` falla en `span._logoPrefix`, el texto «Barbería» de la marca en texto
+del `Navbar` (`Navbar.tsx:71`): `#d52323` sobre `#000000`, **4,09:1**, 20 px en peso normal; el mínimo es 4,5:1 (`CP-A11Y-004`).
+Ningún ticket lo cubre: `BR-115` trata el monograma SVG y `BR-116` solo SocialProof1 y CTA1 de La Serena.
+
+**Causa (a confirmar):** `.logoPrefix` usa `color: var(--color-brand-primary)` con `font-weight: var(--font-weight-regular)`
+(`Navbar.module.css:106-110`), y `--color-brand-primary` es `#d52323` (`colors.css:52`). Con ese rojo, 20 px en peso normal
+cuentan como texto normal (4,5:1) y no como texto grande (3:1). La marca en texto solo se ve en móvil (`BR-061`) y la
+home no lo reporta, porque cae en la portada de la sucursal elegida (otro fondo y otro color de marca): hay que medir también
+La Serena, donde `--color-brand-primary` es otro.
+
+**Arreglo (a decidir al implementar, la opción visual es del usuario):**
+1. Texto grande: peso `bold` desde 18,66 px o tamaño ≥ 24 px (umbral de 3:1, ya se cumple con 4,09:1), sin cambiar el rojo.
+2. Un token de marca más claro que pase 4,5:1 sobre el fondo de la barra, **ya existente** en `src/styles/tokens/` (nada de
+   hex en el módulo, ADR-002).
+
+Criterios de aceptación:
+1. El texto «Barbería» de la marca en texto tiene contraste ≥ 4,5:1 (o ≥ 3:1 si cuenta como texto grande) contra el fondo de la
+   barra en Coquimbo y en La Serena (`RNF-A11Y-004`, `CP-A11Y-004`).
+2. `contrast.e2e.test.ts` cubre ese texto con las dos sucursales activas y falla con el estilo anterior.
+3. Lighthouse móvil de `/servicios` (mediana de 3): `color-contrast` pasa y accesibilidad ≥ 95; la home no baja de 100.
+
+> **Fuera de alcance (2026-11-30, decisión del usuario):** `heading-order` también falla en `/servicios` (el `h3` de cada
+> servicio, `_serviceName`, salta el nivel `h2`). No entra aquí; pendiente de decidir si lleva ticket propio.
 
 ### Épica H — Calidad y CI
 
@@ -1687,7 +1773,7 @@ Criterios de aceptación:
 #### BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: BR-029
-- Estado: En curso
+- Estado: Hecho (2026-12-06, rama `chore/br-136-react-router-seguridad` → master, PR #90)
 - Historia de usuario: HU-OPS-001 (CA-01)
 - RF/RNF: `RNF-SEG-003`
 
@@ -4851,7 +4937,7 @@ Criterios de aceptación:
 
 #### BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
 
-- Prioridad: P2 · Esfuerzo: M · Depende de: BR-106
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-106, BR-133 (desde 2026-11-30)
 - Estado: Propuesta
 - Historia de usuario: no aplica — deuda técnica de rendimiento y SEO.
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-SEO-001`, `RNF-SEO-002`
@@ -4869,6 +4955,26 @@ Alcance (cada punto con su medición antes y después, y de a uno):
 5. `url` y `@id` del `HairSalon` de cada sucursal en `structuredData.ts`: apuntan siempre a `/ubicacion`; usar la ruta de cada portada
    o documentar que `/ubicacion` es la ficha canónica.
 6. Menores: `srcset` en las fotos del selector, y un test que compare los precios del `ItemList` de `index.html` con los servicios.
+
+> **Alcance ajustado (2026-11-30, decisión del usuario, auditoría SEO del selector):** el punto 1 suma, en `/`, precargar
+> las fotos del selector (`branch_coquimbo_697w`, `branch_la_serena_874w`), que son el LCP de esa ruta, en lugar del hero
+> de Coquimbo. Solo en `/` y para quien no tiene sucursal guardada (quien la tiene pasa a su portada, punto 3). Si el preload
+> se inyecta desde el script de arranque, aplica la misma nota del punto 1 sobre el hash de la CSP. Se adopta solo si la
+> medición mejora el LCP de `/` sin empeorar el de `/coquimbo` ni el de `/la-serena`. Criterio extra: en `/` sin sucursal
+> guardada, las dos fotos del selector se piden con prioridad alta antes que el JS de la app (pestaña Network en el preview),
+> y el LCP de `/` (mediana de 3) no empeora frente a la línea base de `BR-106` (`RNF-PERF-001`).
+>
+> **Alcance ajustado (2026-11-30, decisión del usuario, después de la nota anterior):** `/` pasa a ser la portada de
+> Coquimbo (`BR-133`), así que:
+> - **Punto 1:** en `/` el preload del hero de Coquimbo pasa a ser el correcto y se mantiene. Solo queda quitarlo de
+>   `/la-serena`. La nota anterior (precargar las fotos del selector en `/`) queda **retirada**: el selector solo se ve
+>   en el modal de `BR-134`, que se abre con un clic y no es el LCP de ninguna ruta.
+> - **Punto 2:** `HomePage` es la portada de `/` y sigue cargándose sin `lazy`. Queda solo que `/la-serena` no baje el
+>   hero ni CTA1 de Coquimbo.
+> - **Punto 3:** aplica solo a `/` con La Serena guardada (pasa a `/la-serena`): precargar el trozo de `LaSerenaPage`.
+> - **Punto 6:** el `srcset` de las fotos del selector sigue vigente, ahora dentro del modal.
+> - Los criterios 1 a 3 se leen con `/` como portada de Coquimbo: en `/la-serena` no se descarga ninguna imagen del hero
+>   de Coquimbo, y Lighthouse se mide en `/` y `/la-serena`. Depende además de `BR-133`.
 
 Criterios de aceptación:
 1. En `/` y `/la-serena` no se descarga ninguna imagen del hero de Coquimbo (pestaña Network en el preview) (RNF-PERF-001).
@@ -5541,6 +5647,142 @@ Criterios de aceptación:
 4. Lighthouse móvil de `/la-serena` y de `/servicios`, mediana de 3 contra `master`: CLS y TBT no empeoran
    (`CP-PERF-002`, `CP-PERF-003`).
 
+#### ~~BR-132 — Contenido indexable en `/` debajo del selector de sucursal~~
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: BR-106
+- Estado: Descartado (2026-11-30, decisión del usuario, el mismo día en que se abrió: `/` pasa a ser la portada de Coquimbo
+  y ya tiene contenido, `BR-133`; ver la enmienda del 2026-11-30 de `ADR-010`)
+- Historia de usuario: HU-SUC-001 (CA-11)
+- RF/RNF: `RF-SUC-014`, `RNF-SEO-001`, `RNF-SEO-002`, `RNF-DATOS-001`
+
+**Origen (2026-11-30):** auditoría SEO del selector de sucursal pedida por el usuario. `/` es la URL que recibe las búsquedas
+de marca y la mayoría de los enlaces externos, y para Google es siempre el selector: la redirección a la sucursal guardada
+solo ocurre con `localStorage` (`BranchPickerPage.tsx:19`), y un buscador nunca lo tiene. Su contenido visible es un H1
+(«Royce Barbería: elige tu sucursal»), dos H2 con el nombre de cada ciudad y dos fotos con `alt=""`
+(`BranchPicker.tsx:15-46`): unas cinco palabras. El pie suma teléfono, email y un horario general, pero ninguna dirección.
+Una home con tan poco texto puede leerse como de poco valor y deja sin apoyo la búsqueda de marca. Lo que el usuario
+quiere conservar es la experiencia: la primera pantalla con las dos mitades no cambia.
+
+Alcance:
+1. Debajo de la portada partida, una sección con: una introducción breve de Royce (dos o tres frases) y una tarjeta por
+   sucursal con su dirección, su horario y un enlace a su portada cuyo texto incluye la marca y la ciudad («Royce
+   Barbería Coquimbo»).
+2. Los datos salen de `useSiteContent()` (`locations`, `business`), nunca escritos en el componente (`RNF-DATOS-001`). Son
+   los mismos que ya se usan en el `HairSalon` de `/`, así el texto y el JSON-LD no divergen (`RNF-SEO-002`).
+3. Estilos con CSS Modules y tokens, mobile-first, con los cortes de `ADR-009`. La sección toma el tema activo
+   (Coquimbo por defecto) por `data-branch`, sin variante por sucursal.
+4. **A decidir al iniciar (pregunta al usuario):** si el texto de la introducción es una clave nueva de la pestaña `textos`
+   (agregar un campo a la hoja requiere su confirmación) o reutiliza un texto que ya existe.
+
+Fuera de alcance: los metadatos de `/ubicacion` y `/nosotros` y el preload del hero de Coquimbo en `/` (los dos ya están en
+`BR-111`, puntos 4 y 1), y el prerender (`BR-034`), sin el cual este texto solo lo ven los buscadores que ejecutan
+JavaScript.
+
+Criterios de aceptación:
+1. Bajo la primera pantalla de `/` se ven la introducción y, por sucursal, la dirección, el horario y el enlace a su
+   portada (HU-SUC-001 CA-11).
+2. Un test compara la dirección y el horario que muestra la sección con los de `useSiteContent()`, y comprueba que los
+   enlaces son `<a href>` a `/coquimbo` y `/la-serena` (`CP-SUC-014`).
+3. Capturas antes y después de `/` a 390 y 1280 px: la primera pantalla es idéntica (HU-SUC-001 CA-01).
+4. Quien ya eligió sucursal sigue pasando directo a su portada sin ver la sección (HU-SUC-001 CA-01).
+5. Lighthouse móvil de `/` (mediana de 3): SEO 100 y accesibilidad 100 se mantienen, y CLS y TBT no empeoran frente a la
+   línea base de `BR-106` (`CP-SEO-001`). La jerarquía de encabezados sigue siendo válida (un solo H1).
+
+#### BR-133 — `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301
+
+- Prioridad: P1 · Esfuerzo: M · Depende de: BR-106, BR-130
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-001 (CA-06 actualizada, CA-12, CA-13)
+- RF/RNF: `RF-SUC-015`, `RF-SUC-001`, `RNF-SEO-001`, `RNF-SEO-002`, `RNF-PERF-008`
+
+**Origen (2026-11-30):** auditoría SEO del selector de sucursal y decisión del usuario: Coquimbo es la sucursal
+principal. `/` concentra la búsqueda de marca y los enlaces externos, y como portada partida tenía unas cinco palabras de
+texto (`BranchPicker.tsx:15-46`). Para Google era siempre el selector, porque la redirección a la sucursal guardada solo
+ocurre con `localStorage` (`BranchPickerPage.tsx:19`). Enmienda del 2026-11-30 de `ADR-010`, que reemplaza a `BR-132`.
+
+Alcance:
+1. **Rutas:** `/` muestra la portada de Coquimbo (`HomePage`, sin `lazy`). `/coquimbo` deja de ser una ruta de la SPA y
+   `vercel.json` la redirige con un 301 a `/` (`redirects`, que Vercel evalúa antes del rewrite). `/la-serena` no cambia.
+   `/coquimbo/` y `/COQUIMBO` siguen la regla actual: se comprueba qué responden y se documenta.
+2. **Sucursal guardada:** con La Serena guardada, `/` lleva a `/la-serena` con `replace` antes de pintar la portada de
+   Coquimbo. El script de arranque de `index.html` ya pone `data-branch="la-serena"` en ese caso, así que no cambia ni
+   su hash en la CSP; si cambiara, se actualiza `src/test/vercelConfig.test.ts`.
+3. **Cambio de sucursal:** en `/`, elegir La Serena navega a `/la-serena`. En `/la-serena`, elegir Coquimbo guarda
+   Coquimbo y navega a `/`, con la marca de la cortina de `BR-105`. `swapBranchInPath` pasa a convertir `/` ↔
+   `/la-serena`. Las páginas comunes no cambian (CA-05). Funciona con el control actual (`BranchSwitch`): `BR-134` solo
+   cambia el control.
+4. **SEO:** `ROUTES.home` toma el título y la descripción de la portada de Coquimbo, canonical a `/` y el `HairSalon` de
+   Coquimbo. `sitemap.xml` sin `/coquimbo`, y su test atado a `ROUTES`. Los enlaces internos a `/coquimbo` (logo de
+   `BR-128`, `logoTarget`, el pie) pasan a `/`.
+5. **Lo que deja de usarse:** `BranchPickerPage` deja de ser la página de `/`. `BranchPicker` se conserva para el modal
+   de `BR-134`.
+6. **Tests:** se ajustan a la regla nueva `portadas.test.tsx`, `routes.test.ts`, `seoStatic.test.ts`,
+   `resolveBranch.test.ts`, `BranchProvider.test.tsx`, `logoTarget.test.ts`, `Navbar.test.tsx`, `Footer.test.tsx` y
+   `vercelConfig.test.ts` (la redirección).
+
+Fuera de alcance: el botón con el modal (`BR-134`), el prerender (`BR-034`) y los ajustes de rendimiento de `BR-111`.
+Después del despliegue, el usuario cambia el enlace de la ficha de Google Business Profile de Coquimbo a `/` si apunta a
+`/coquimbo`, y el de La Serena a `/la-serena`. El 301 cubre los enlaces viejos, pero conviene que la ficha apunte directo.
+
+Criterios de aceptación:
+1. Sin elección guardada, `/` muestra la portada de Coquimbo con su título, su descripción, canonical a `/` y el
+   `HairSalon` de Coquimbo (HU-SUC-001 CA-12, `CP-SUC-015`).
+2. `curl -I https://<preview>/coquimbo` responde 301 con `Location: /` (HU-SUC-001 CA-12).
+3. Con La Serena guardada, entrar a `/` termina en `/la-serena`, sin pintar la portada de Coquimbo ni un destello de su
+   tema (test del provider y comprobación en Chrome real del preview) (HU-SUC-001 CA-13, `RNF-PERF-008`).
+4. Desde `/la-serena`, elegir Coquimbo deja la URL en `/` y `royce:branch` en `coquimbo`. Desde `/`, elegir La Serena
+   lleva a `/la-serena` (HU-SUC-001 CA-06).
+5. `sitemap.xml` no incluye `/coquimbo` y su test pasa. La prueba de resultados enriquecidos de `/` no da errores
+   (`CP-SEO-002`).
+6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): SEO 100, y TBT y CLS no empeoran frente a la línea base de
+   `BR-106` (`CP-SEO-001`).
+
+#### BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-133
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-001 (CA-14, CA-05, CA-08, CA-09)
+- RF/RNF: `RF-SUC-016`, `RNF-A11Y-002`, `RNF-A11Y-003`
+
+**Origen (2026-11-30):** decisión del usuario junto con `BR-133`. Con `/` como portada de Coquimbo, el selector de dos
+mitades deja de tener una página propia. El usuario quiere que el control de la barra sea un botón que lo abra como
+modal, en lugar del control actual con los dos nombres a la vista (`BranchSwitch`, `RF-SUC-003`, que queda retirado).
+
+Alcance:
+1. **Botón** en la barra, en escritorio y en el menú móvil, en el lugar de `BranchSwitch`. Muestra la figura de la
+   sucursal activa junto a su nombre (decisión del usuario, 2026-12-01; ver punto 6). Tiene `aria-haspopup="dialog"` y
+   `aria-expanded`.
+2. **Modal** con `<dialog>` nativo (`showModal()`), sin dependencias nuevas (`ADR-001`). Lleva un título visible o
+   accesible, las dos mitades de `BranchPicker` con la activa marcada (`aria-current`) y un botón de cerrar. Se cierra con
+   Escape, con ese botón y al tocar el fondo. Bloquea el scroll de Lenis mientras está abierto (por `LenisContext`, nunca
+   `window.lenis`), y al cerrarse devuelve el foco al botón.
+3. **Elegir** cierra el modal y llama a `setBranch`: la navegación de `BR-133` en las portadas y el cambio de tema sin
+   navegar en las páginas comunes, con la cortina de `BR-105`. Con reducir movimiento, sin la cortina ni la animación de
+   apertura. Elegir la sucursal activa solo cierra el modal.
+4. **Nunca se abre solo:** ninguna ruta ni carga lo abre. Un modal que tapa el contenido al llegar desde Google cuenta
+   como interstitial intrusivo (decisión del 2026-11-30).
+5. Estilos con CSS Modules y tokens, mobile-first (`ADR-009`). En el móvil, las mitades se apilan. Toma el tema activo por
+   `data-branch`.
+6. `BranchSwitch` y sus tests se retiran o se reescriben para el botón nuevo. **Decidido (2026-12-01, decisión del
+   usuario):** el botón conserva la figura del indicador actual, hexágono en Coquimbo y cuadrado en La Serena, que se
+   interpola al cambiar de sucursal (`RF-SUC-005`), junto al nombre de la sucursal activa. Con reducir movimiento, la
+   figura cambia sin interpolar. La figura es decorativa (`aria-hidden`): el nombre accesible lo da el texto.
+
+> **Decidido (2026-12-01, decisión del usuario):** sin aviso para visitantes nuevos («¿Vas a La Serena?»). El único
+> camino para cambiar de sucursal es el botón de la barra.
+
+Criterios de aceptación:
+1. En cualquier página, tocar el botón abre el modal con las dos mitades y la sucursal activa marcada. Elegir la otra lo
+   cierra y cambia la sucursal como en CA-05 y CA-06 (HU-SUC-001 CA-14, `CP-SUC-016`).
+2. Con teclado: el foco queda atrapado en el modal, Escape lo cierra y el foco vuelve al botón. El lector de pantalla
+   anuncia el botón como uno que abre un diálogo, y el diálogo con su título (HU-SUC-001 CA-14, `RNF-A11Y-003`).
+3. Un test comprueba que ninguna ruta abre el modal al cargar (HU-SUC-001 CA-14).
+4. Con `prefers-reduced-motion`, el cambio es inmediato y el modal no se anima (HU-SUC-001 CA-08).
+5. axe sin violaciones con el modal abierto, en Coquimbo y en La Serena (`RNF-A11Y-002`), y `accesibilidad-auditor` sin
+   hallazgos sobre el botón y el modal.
+6. Capturas del botón y del modal a 390, 769 y 1280 px en las dos sucursales, y Lighthouse móvil de `/` sin bajar
+   accesibilidad ni subir TBT frente a `BR-133`.
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -5678,7 +5920,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-107 | Equipo de La Serena: tarjetas rectangulares en carrusel | M | P2 | M | Hecho | BR-103, BR-104 |
 | BR-108 | Enredaderas laterales del tema La Serena | M | P2 | M | Hecho | BR-104 |
 | BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | En curso | BR-042, BR-106 |
-| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Propuesta | BR-106 |
+| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Propuesta | BR-106, BR-133 |
 | BR-112 | Verde hoja mate para los hover y los contornos del tema La Serena | M | P2 | XS | En curso | BR-104 |
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
@@ -5698,7 +5940,12 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-128 | El logo lleva a la portada de la sucursal y, en La Serena, con el hero completo | M | P2 | S | Hecho | BR-114, BR-125 |
 | BR-129 | Al salir del hero de La Serena a mitad de scroll, el pie salta (CLS ~0,8) | M | P2 | S | Propuesta | BR-114, BR-018 |
 | BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | Hecho | BR-002, BR-006 |
-| BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | En curso | BR-029 |
+| BR-131 | Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1) | G | P2 | XS | Propuesta | BR-061 |
+| BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
+| BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
+| BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
+| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
+| BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

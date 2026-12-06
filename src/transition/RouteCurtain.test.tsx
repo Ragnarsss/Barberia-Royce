@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
-import { act, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, waitFor } from "@testing-library/react";
 import { routeCurtain } from "@/config/animations.config";
 import { RouteCurtain } from "./RouteCurtain";
-import { dispatchCurtain } from "./curtainState";
 import { NEON_SIGN_PATHS, NEON_SIGN_VIEWBOX } from "./neonSign";
+
+const noop = () => {};
 
 // BR-018, decisión del usuario (2026-11-28): la cortina que cruzaba la pantalla mareaba y solo mostraba una tijera.
 // Ahora es el letrero de neón sobre la pared de ladrillo y aparece con un fundido, sin desplazarse.
@@ -27,14 +28,29 @@ describe("RouteCurtain (BR-018)", () => {
   });
 
   it("CA-43: mientras hay transición dibuja el letrero (halo y tubo) y es decorativa", () => {
-    const { container } = render(<RouteCurtain />);
+    const { container, rerender } = render(<RouteCurtain show={false} onCovered={noop} onHidden={noop} />);
     expect(container.firstChild).toBeNull();
 
-    act(() => dispatchCurtain({ type: "navigate", cover: true }));
+    rerender(<RouteCurtain show onCovered={noop} onHidden={noop} />);
 
-    const curtain = container.querySelector('[data-phase="covering"]');
+    const curtain = container.querySelector("[data-route-curtain]");
     expect(curtain).toHaveAttribute("aria-hidden", "true");
     expect(curtain?.querySelectorAll("path")).toHaveLength(NEON_SIGN_PATHS.length * 2);
+  });
+
+  it("BR-135: avisa al terminar de tapar y, al quitar `show`, se desvanece y avisa al irse", async () => {
+    const onCovered = vi.fn();
+    const onHidden = vi.fn();
+    const { container, rerender } = render(<RouteCurtain show onCovered={onCovered} onHidden={onHidden} />);
+
+    await waitFor(() => expect(onCovered).toHaveBeenCalledTimes(1));
+    expect(onHidden).not.toHaveBeenCalled();
+
+    rerender(<RouteCurtain show={false} onCovered={onCovered} onHidden={onHidden} />);
+
+    await waitFor(() => expect(onHidden).toHaveBeenCalledTimes(1));
+    expect(container.querySelector("[data-route-curtain]")).toBeNull();
+    expect(onCovered).toHaveBeenCalledTimes(1);
   });
 
   it("la pared es CSS, con los colores de cada sucursal y sin descargar nada", () => {
