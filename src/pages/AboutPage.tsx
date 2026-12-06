@@ -4,16 +4,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Target, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/common/PageHero/PageHero";
 import { ABOUT_STORY, MISSION_VISION, VALUES, WHY_US } from "@/data/aboutData";
-import { ROUTES } from "@/config/routes";
 import styles from "./AboutPage.module.css";
 import { sectionAnimation, fadeInLeft, fadeInRight, fadeInUpShort, defaultViewport } from "@/config/animations.config";
 
 export const AboutPage = () => {
-    const route = ROUTES.about;
 
     return (
         <div className={styles.page}>
-            <SEOHelmet route={route} />
+            <SEOHelmet route="about" />
 
             <PageHero
                 title="Nosotros"

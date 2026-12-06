@@ -6,7 +6,6 @@ import { TeamHoneycombView } from "@/components/team/TeamHoneycombView";
 import type { TeamViewProps } from "@/components/team/teamView";
 import { useBranch } from "@/branch/useBranch";
 import type { Branch } from "@/config/branches";
-import { ROUTES } from "@/config/routes";
 import { useSiteContent } from "@/content/useSiteContent";
 import type { TeamMember } from "@/types/team.types";
 
@@ -30,7 +29,7 @@ export const TeamPage = () => {
 
   return (
     <>
-      <SEOHelmet route={ROUTES.team} />
+      <SEOHelmet route="team" />
       <Suspense fallback={null}>
         <View team={team} onSelect={setSelected} />
       </Suspense>

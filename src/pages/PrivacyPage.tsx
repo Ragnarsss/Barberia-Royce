@@ -1,6 +1,5 @@
 import { SEOHelmet } from "@/components/common/SEOHelmet/SEOHelmet";
 import { PageHero } from "@/components/common/PageHero/PageHero";
-import { ROUTES } from "@/config/routes";
 import { SITE } from "@/config/constants";
 import { useSiteContent } from "@/content/useSiteContent";
 import styles from "./PrivacyPage.module.css";
@@ -20,7 +19,7 @@ export const PrivacyPage = () => {
 
   return (
     <div className={styles.page}>
-      <SEOHelmet route={ROUTES.privacy} noindex />
+      <SEOHelmet route="privacy" />
 
       <PageHero title="Privacidad y cookies" subtitle="Qué datos recoge este sitio y cómo decides tú" />
 

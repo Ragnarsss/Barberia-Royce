@@ -5,8 +5,6 @@ import { MessageCircle } from "lucide-react";
 import { PageHero } from "@/components/common/PageHero/PageHero";
 import { useSiteContent } from "@/content/useSiteContent";
 import { FAQ_CATEGORIES } from "@/types/faq.types";
-import { ROUTES } from "@/config/routes";
-import { faqPageJsonLd } from "@/seo/structuredData";
 import { trackWhatsApp } from "@/analytics/track";
 import styles from "./FAQPage.module.css";
 import { useState } from "react";
@@ -15,7 +13,6 @@ import { sectionAnimation, fadeInUpShort, defaultViewport } from "@/config/anima
 export const FAQPage = () => {
     const { faq: FAQ_LIST, business } = useSiteContent();
     const [openIndex, setOpenIndex] = useState<number | null>(null);
-    const route = ROUTES.faq;
 
     const toggleFAQ = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
@@ -23,7 +20,7 @@ export const FAQPage = () => {
 
     return (
         <div className={styles.page}>
-            <SEOHelmet route={route} jsonLd={faqPageJsonLd(FAQ_LIST)} />
+            <SEOHelmet route="faq" />
 
             <PageHero
                 title="Preguntas Frecuentes"

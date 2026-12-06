@@ -1,11 +1,6 @@
 import { BranchVines } from "@/components/decor/BranchVines";
 import { BackToTop } from "@/components/common/BackToTop/BackToTop";
 import { SEOHelmet } from "@/components/common/SEOHelmet/SEOHelmet";
-import { ROUTES } from "@/config/routes";
-import { SITE } from "@/config/constants";
-import { BRANCH_LOCATION_ID } from "@/config/branches";
-import { useSiteContent } from "@/content/useSiteContent";
-import { hairSalonJsonLd } from "@/seo/structuredData";
 import { BenefitsLaSerena } from "../components/sections/BenefitsLaSerena/BenefitsLaSerena";
 import { CTA1 } from "../components/sections/CTA1/CTA1";
 import { CTA2 } from "../components/sections/CTA2/CTA2";
@@ -21,12 +16,9 @@ import { HeroLaSerena } from "../components/sections/HeroLaSerena/HeroLaSerena";
  * Es una página aparte y se carga con `lazy`: con Coquimbo no se descarga.
  */
 export function LaSerenaPage() {
-  const { business, locations } = useSiteContent();
-  const own = locations.filter((location) => location.id === BRANCH_LOCATION_ID["la-serena"]);
-
   return (
     <>
-      <SEOHelmet route={ROUTES.laSerena} jsonLd={hairSalonJsonLd({ site: SITE, business, locations: own })} />
+      <SEOHelmet route="laSerena" />
       <HeroLaSerena />
       <CTA1 />
       <SocialProof1 />
