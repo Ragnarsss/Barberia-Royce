@@ -1290,7 +1290,7 @@ Criterios de aceptación:
 #### BR-135 — Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento)
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-018
-- Estado: Propuesta
+- Estado: En curso
 - Historia de usuario: no aplica — deuda técnica sin cambio visible (el comportamiento sigue siendo el de `HU-EXP-004 CA-43`).
 - RF/RNF: `RNF-MANT-002` (la cobertura de `src/transition/` no baja)
 
@@ -1328,6 +1328,11 @@ Criterios de aceptación:
 4. Con reducir movimiento, el fundido es el corto de `CURTAIN_TIMING.REDUCED_MS` (`CP-A11Y-003`).
 5. Verificado en el preview de Vercel: navegación a una ruta nueva, a una ya vista y cambio de sucursal, en móvil y
    escritorio, igual que antes.
+
+> **Alcance ajustado (2026-12-01, al implementar):** la cortina no puede vivir dentro del `Suspense` de las páginas,
+> porque se ocultaría cuando una página se suspende. El estado va en `<RouteTransition>`, un componente con `children`
+> que envuelve el `<main>` y dibuja la cortina como hermana. `CurtainOutlet` lo lee por contexto. Con eso el portal del
+> punto 4 sobra. `ScrollToTop` lo monta `RouteTransition` en lugar de `App.tsx`.
 
 > **Relación con `BR-129`:** ese bug revisa el orden entre `resetScroll`, `ScrollToTop` y `CurtainOutlet`. Este refactor
 > cambia ese orden: si `BR-129` se hace después, parte de la regla única del punto 6 del alcance.
@@ -5912,7 +5917,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
-| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Propuesta | BR-018 |
+| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | En curso | BR-018 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
