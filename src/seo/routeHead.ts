@@ -36,6 +36,9 @@ export interface RouteHead {
  */
 export const PRERENDERED_ATTR = "data-prerendered";
 
+/** Dónde pone el build el `<head>` de cada ruta: un comentario de `index.html`, que Vite conserva. */
+export const PRERENDER_PLACEHOLDER = "<!-- prerender:head -->";
+
 /** Imagen para compartir de todo el sitio, con sus medidas reales. `BR-137` la reemplaza por una por sucursal. */
 const SHARE_IMAGE: ShareImage = {
   url: `${SITE.domain}/og-image.jpg`,

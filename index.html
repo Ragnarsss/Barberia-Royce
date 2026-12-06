@@ -19,58 +19,13 @@
     <!-- Color de la barra del navegador: el de Coquimbo hasta que BranchProvider lo ajusta a la sucursal activa (BR-104). -->
     <meta name="theme-color" content="#1a1a1a" />
 
-    <!-- SEO: Primary Meta Tags -->
-    <title>
-      Royce Barbería - Cortes Premium y Estilo para el Hombre Moderno
-    </title>
-    <meta
-      name="title"
-      content="Royce Barbería - Cortes Premium y Estilo para el Hombre Moderno"
-    />
-    <meta
-      name="description"
-      content="Barbería premium con más de 10 años de experiencia. Cortes expertos, ambiente exclusivo y atención personalizada. Agenda tu cita hoy y descubre tu mejor estilo."
-    />
-    <meta
-      name="keywords"
-      content="barbería, cortes de cabello hombre, barbería premium, corte masculino, afeitado clásico, estilo hombre, barbería profesional"
-    />
     <!--
-      Sin canonical, og:url ni twitter:url estáticos: dependen de la ruta y los pone cada página con SEOHelmet. Una canonical
-      fija a "/" convivía con la de la página y Google veía dos en conflicto (hallazgo de Lighthouse, BR-106). Los demás
-      metadatos de abajo son los de la marca, para quien no ejecuta JavaScript (prerender: BR-034).
+      Metadatos por ruta (BR-140): título, descripción, canonical, Open Graph, Twitter Card y datos estructurados. No se
+      escriben aquí: routeHeadPlugin reemplaza este marcador, en cada HTML del build, por el <head> que arma routeHead
+      (src/seo/routeHead.ts) para esa ruta, así lo ven WhatsApp, Facebook y los buscadores sin ejecutar JavaScript. Sus
+      etiquetas llevan data-prerendered y main.tsx las quita antes de montar React, que pone las suyas con SEOHelmet.
     -->
-
-    <!-- SEO: Open Graph / Facebook / LinkedIn -->
-    <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Royce Barbería - Cortes Premium para el Hombre Moderno"
-    />
-    <meta
-      property="og:description"
-      content="Más de 10 años creando los mejores looks. Barbería premium con cortes expertos y atención personalizada."
-    />
-    <meta property="og:image" content="https://barberiaroyce.cl/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="es_CL" />
-    <meta property="og:site_name" content="Royce Barbería" />
-
-    <!-- SEO: Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Royce Barbería - Cortes Premium para el Hombre Moderno"
-    />
-    <meta
-      name="twitter:description"
-      content="Más de 10 años creando los mejores looks. Agenda tu cita hoy."
-    />
-    <meta
-      name="twitter:image"
-      content="https://barberiaroyce.cl/twitter-card.jpg"
-    />
+    <!-- prerender:head -->
 
     <!--
       SEO: Datos estructurados (BR-006). El HairSalon de las dos sucursales y el FAQPage ya no están aquí: los genera cada

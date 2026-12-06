@@ -32,6 +32,12 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 const SOURCE_ID = "virtual:site-sheet";
 const RESOLVED_SOURCE_ID = `\0${SOURCE_ID}`;
 
+/** Lo que este plugin le da a otros plugins del build (`api` de Vite): el contenido ya resuelto, para no leer la hoja dos veces. */
+export interface SiteContentApi {
+  /** El contenido de la hoja una vez validado; `undefined` si no hay hoja configurada o falló (entonces rige el respaldo). */
+  getContent(): SiteContent | undefined;
+}
+
 interface Options {
   env?: SheetEnv;
   fetchImpl?: typeof fetch;
@@ -41,6 +47,7 @@ export function siteContentPlugin({ env, fetchImpl = fetch }: Options = {}): Plu
   let config: ResolvedConfig;
   let generated: string | undefined;
   let source: SheetSource | null = null;
+  let resolvedContent: SiteContent | undefined;
 
   /**
    * Las variables salen del sistema (Vercel, el CI) y, en tu máquina, de `.env` / `.env.local` (BR-046).
@@ -79,6 +86,7 @@ export function siteContentPlugin({ env, fetchImpl = fetch }: Options = {}): Plu
         const isProblem = line.startsWith("  -") || line.startsWith("  !") || line.includes(": respaldo");
         (isProblem ? config.logger.warn : config.logger.info)(`[contenido] ${line}`);
       }
+      resolvedContent = content;
       return `export default ${JSON.stringify(content)};`;
     } finally {
       await server.close();
@@ -87,6 +95,7 @@ export function siteContentPlugin({ env, fetchImpl = fetch }: Options = {}): Plu
 
   return {
     name: "site-content",
+    api: { getContent: () => resolvedContent } satisfies SiteContentApi,
 
     configResolved(resolved) {
       config = resolved;
@@ -102,6 +111,7 @@ export function siteContentPlugin({ env, fetchImpl = fetch }: Options = {}): Plu
       // Los tests nunca salen a la red.
       if (config.command !== "build" && process.env.VITEST) return;
       source = sheetSourceFromEnv(currentEnv());
+      resolvedContent = undefined;
       try {
         generated = await resolveFromSheet();
       } catch (error) {

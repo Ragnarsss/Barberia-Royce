@@ -6,9 +6,8 @@
   "redirects": [
     { "source": "/coquimbo", "destination": "/", "statusCode": 301 }
   ],
-  "rewrites": [
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
-  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",

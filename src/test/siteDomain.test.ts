@@ -3,6 +3,8 @@ import { dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { SITE } from "@/config/constants";
+import { snapshot } from "@/content/snapshot";
+import { renderHeadTags, routeHead } from "@/seo/routeHead";
 
 // BR-130 (RF-SEO-003, RNF-DATOS-001): la URL del sitio vive en `SITE.domain` y todo lo estático se ata a ella.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -24,8 +26,8 @@ describe("el dominio del sitio (BR-130)", () => {
     expect(SITE.domain).toBe(PRODUCTION_DOMAIN);
   });
 
-  it("CA-02: og:image y twitter:image de index.html cuelgan de SITE.domain (RNF-DATOS-001)", () => {
-    const head = read("index.html").replace(/<!--[\s\S]*?-->/g, "");
+  it("CA-02: og:image y twitter:image de cada HTML cuelgan de SITE.domain (RNF-DATOS-001; BR-140: las escribe routeHead)", () => {
+    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq }));
     const images = [...head.matchAll(/<meta[^>]*(?:property="og:image"|name="twitter:image")[^>]*content="([^"]+)"/g)].map((match) => match[1]);
 
     expect(images.length).toBeGreaterThanOrEqual(2);
