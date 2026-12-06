@@ -2319,3 +2319,13 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Requisitos:** `RF-SEO-003` pasa a `Verificado`. `RNF-DATOS-001` sigue `Propuesto` (depende de `BR-005`).
 
 **Cierre (2026-11-30):** PR #87 integrado con el CI en verde y el preview desplegado; producción sirve el dominio propio. Pendiente del dueño, fuera del repo: decidir el dominio de los correos.
+
+<a id="br-136"></a>
+
+## BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
+
+**Notas de construcción (2026-12-06, rama `chore/br-136-react-router-seguridad`, desde `master`):**
+- **Origen:** el CI del PR #89 (`BR-135`) falló solo en la auditoría de dependencias por `GHSA-2rq8-3rm6-2w8f` y `GHSA-qhgm-jj2j-75wj` (`react-router` de la 7.0.0 a la 7.18.4). Las dos afectan al SSR y a `turbo-stream`, que este sitio no usa, pero el check es obligatorio en `master`. Por eso el ticket va en una rama aparte, que se integra antes que #89 (decisión del usuario, 2026-12-06).
+- **Cambio:** `npm update react-router-dom react-router` deja los dos en 7.18.7. Solo cambia el `package-lock.json`; `package.json` mantiene `^7.13.0`. Sin test nuevo: la verificación es `CP-SEG-003` y los tests de navegación que ya existen.
+- **Verificado en local:** `npm audit --omit=dev --audit-level=high` encuentra 0 vulnerabilidades; lint sin warnings, tipos y build en verde, y 1.503 tests en verde. Fallan en Windows `analytics.build`, `contrast.e2e` y `fixedShapes.e2e` (`vite:html-inline-proxy`, ya conocido y ajeno al cambio).
+- **Falta (DoD):** el CI del PR y el criterio 3 en el preview de Vercel (navegación, cambio de sucursal y 404).
