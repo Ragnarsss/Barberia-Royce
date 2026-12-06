@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BRANCHES, BRANCH_LABEL, type Branch } from "@/config/branches";
+import { BRANCHES, BRANCH_LABEL, BRANCH_PATH, type Branch } from "@/config/branches";
 import { FixedShape } from "@/components/common/FixedShape/FixedShape";
 import coquimboPhoto from "@/assets/optimized/branch_coquimbo_697w.webp";
 import laSerenaPhoto from "@/assets/optimized/branch_la_serena_874w.webp";
@@ -15,7 +15,7 @@ const PHOTO = {
 function Half({ branch }: { branch: Branch }) {
   const { src, width, height } = PHOTO[branch];
   return (
-    <Link to={`/${branch}`} className={`${styles.half} ${styles[branch]}`}>
+    <Link to={BRANCH_PATH[branch]} className={`${styles.half} ${styles[branch]}`}>
       <img className={styles.photo} src={src} width={width} height={height} alt="" loading="eager" fetchPriority="high" decoding="async" />
       <span className={styles.figures} aria-hidden="true">
         {PICKER_FIGURES[branch].map((shape, index) => (
@@ -30,9 +30,9 @@ function Half({ branch }: { branch: Branch }) {
 }
 
 /**
- * Portada partida de `/` (BR-106, HU-SUC-001 CA-01): una mitad por sucursal con la foto de su local y un enlace real a su
- * portada. Las fotos van en escala de grises y se iluminan con sus colores solo con el cursor encima o el foco. Se muestra
- * solo hasta que el visitante elige: después, `/` lo lleva a su portada (BranchPickerPage) y el cambio se hace con el control.
+ * Selector de sucursal (BR-106, HU-SUC-001 CA-01): una mitad por sucursal con la foto de su local y un enlace real a su
+ * portada. Las fotos van en escala de grises y se iluminan con sus colores solo con el cursor encima o el foco. Desde BR-133
+ * `/` es la portada de Coquimbo y este selector no tiene página: vuelve como modal, con el botón de la barra (BR-134).
  */
 export function BranchPicker() {
   return (

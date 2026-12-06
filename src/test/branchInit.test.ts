@@ -54,7 +54,7 @@ describe("script de arranque de la sucursal (BR-103)", () => {
     ["/servicios", "la-serena"],
     ["/servicios", "coquimbo"],
     ["/la-serena", "coquimbo"],
-    ["/coquimbo", "la-serena"],
+    // `/coquimbo` no está: solo se sirve en desarrollo (en producción el servidor la redirige antes de que corra el script, BR-133).
     ["/la-serena/", null],
     ["/la-serena-x", "la-serena"],
     ["/LA-SERENA", "la-serena"],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRANCHES, DEFAULT_BRANCH, isBranch } from "@/config/branches";
+import { BRANCHES, BRANCH_PATH, DEFAULT_BRANCH, isBranch } from "@/config/branches";
 import { branchFromPath, resolveBranch, swapBranchInPath } from "./resolveBranch";
 
 // BR-103 (ADR-010, RF-SUC-001): la sucursal activa sale del prefijo de la URL, luego de la elección guardada y, si no
@@ -20,25 +20,33 @@ describe("branches (BR-103)", () => {
   });
 });
 
-describe("branchFromPath (HU-SUC-001 CA-10)", () => {
+// BR-133 (ADR-010, enmienda 2026-11-30): la portada de Coquimbo es `/`; solo La Serena lleva prefijo.
+describe("branchFromPath (HU-SUC-001 CA-10, CA-12)", () => {
   it.each([
     ["/la-serena", "la-serena"],
-    ["/coquimbo", "coquimbo"],
     ["/la-serena/", "la-serena"],
-    ["/coquimbo/algo", "coquimbo"],
+    ["/la-serena/algo", "la-serena"],
   ])("%s lleva el prefijo de %s", (pathname, branch) => {
     expect(branchFromPath(pathname)).toBe(branch);
   });
 
-  it.each(["/", "", "/servicios", "/la-serena-x", "/x/la-serena", "/LA-SERENA"])("%s no lleva prefijo de sucursal", (pathname) => {
-    expect(branchFromPath(pathname)).toBeNull();
+  it.each(["/", "", "/servicios", "/la-serena-x", "/x/la-serena", "/LA-SERENA", "/coquimbo", "/coquimbo/algo"])(
+    "%s no lleva prefijo de sucursal (`/coquimbo` redirige a `/`, ya no es una portada)",
+    (pathname) => {
+      expect(branchFromPath(pathname)).toBeNull();
+    },
+  );
+});
+
+describe("BRANCH_PATH (BR-133, RF-SUC-015)", () => {
+  it("la portada de Coquimbo es `/` y la de La Serena `/la-serena`", () => {
+    expect(BRANCH_PATH).toEqual({ coquimbo: "/", "la-serena": "/la-serena" });
   });
 });
 
 describe("resolveBranch (CP-SUC-001)", () => {
   it("el prefijo de la URL manda aunque haya otra sucursal guardada", () => {
     expect(resolveBranch("/la-serena", "coquimbo")).toEqual({ branch: "la-serena", source: "url" });
-    expect(resolveBranch("/coquimbo", "la-serena")).toEqual({ branch: "coquimbo", source: "url" });
   });
 
   it("sin prefijo usa la elección guardada (CA-03)", () => {
@@ -51,17 +59,23 @@ describe("resolveBranch (CP-SUC-001)", () => {
   });
 });
 
-describe("swapBranchInPath (HU-SUC-001 CA-06)", () => {
-  it("cambia el prefijo de la portada por el de la otra sucursal", () => {
-    expect(swapBranchInPath("/coquimbo", "la-serena")).toBe("/la-serena");
-    expect(swapBranchInPath("/la-serena", "coquimbo")).toBe("/coquimbo");
+describe("swapBranchInPath (HU-SUC-001 CA-06 actualizada)", () => {
+  it("de la portada de Coquimbo (`/`) a la de La Serena", () => {
+    expect(swapBranchInPath("/", "la-serena")).toBe("/la-serena");
   });
 
-  it("conserva lo que viene después del prefijo", () => {
-    expect(swapBranchInPath("/coquimbo/algo", "la-serena")).toBe("/la-serena/algo");
+  it("de la portada de La Serena a la de Coquimbo (`/`)", () => {
+    expect(swapBranchInPath("/la-serena", "coquimbo")).toBe("/");
+    expect(swapBranchInPath("/la-serena/", "coquimbo")).toBe("/");
   });
 
-  it("una ruta sin prefijo no se toca", () => {
+  it("elegir la sucursal de la portada en la que ya se está no cambia la ruta", () => {
+    expect(swapBranchInPath("/", "coquimbo")).toBe("/");
+    expect(swapBranchInPath("/la-serena", "la-serena")).toBe("/la-serena");
+  });
+
+  it("una página común no se toca: cambia el tema, no la URL (CA-05)", () => {
     expect(swapBranchInPath("/servicios", "la-serena")).toBe("/servicios");
+    expect(swapBranchInPath("/servicios", "coquimbo")).toBe("/servicios");
   });
 });

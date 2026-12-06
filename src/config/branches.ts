@@ -3,9 +3,18 @@
  * el script de arranque de `index.html` repite estos tres valores y un test los compara.
  */
 
-/** El slug de cada sucursal es también el prefijo de su portada (`/coquimbo`, `/la-serena`). */
+/** El slug de cada sucursal. Solo el de La Serena es también el prefijo de su portada (`/la-serena`). */
 export const BRANCHES = ["coquimbo", "la-serena"] as const;
 export type Branch = (typeof BRANCHES)[number];
+
+/**
+ * Dónde vive la portada de cada sucursal (ADR-010, enmienda 2026-11-30, BR-133). Coquimbo es la sucursal principal: su
+ * portada es `/`, y `/coquimbo` redirige a `/` (`vercel.json`). La Serena lleva su prefijo.
+ */
+export const BRANCH_PATH = {
+  coquimbo: "/",
+  "la-serena": "/la-serena",
+} as const satisfies Record<Branch, string>;
 
 /** La sucursal que se ve si la URL no dice cuál y el visitante nunca eligió una. */
 export const DEFAULT_BRANCH: Branch = "coquimbo";

@@ -1,4 +1,4 @@
-import type { Branch } from "@/config/branches";
+import { BRANCH_PATH, type Branch } from "@/config/branches";
 import type { BranchSource } from "@/branch/resolveBranch";
 import { HERO_COMPLETE_STATE } from "@/components/sections/HeroLaSerena/heroComplete";
 
@@ -13,6 +13,6 @@ export interface LogoTarget {
  * saltar). Sin sucursal elegida, a `/` para elegir.
  */
 export function logoTarget({ branch, source }: { branch: Branch; source: BranchSource }): LogoTarget {
-  if (source === "default") return { to: "/", state: undefined };
-  return { to: `/${branch}`, state: branch === "la-serena" ? HERO_COMPLETE_STATE : undefined };
+  if (source === "default") return { to: BRANCH_PATH.coquimbo, state: undefined };
+  return { to: BRANCH_PATH[branch], state: branch === "la-serena" ? HERO_COMPLETE_STATE : undefined };
 }

@@ -5,7 +5,7 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { LenisContext } from "@/contexts/lenisContextValue";
 import { Layout } from "./Layout";
 
-// BR-106: la portada para elegir sucursal (`/`) no lleva barra de navegación; las demás páginas sí.
+// BR-106, BR-133: `/` ya no es la portada para elegir sucursal sino la de Coquimbo: lleva la barra, como todas las páginas.
 const renderAt = (route: string) =>
   renderWithProviders(
     <LenisContext value={null}>
@@ -20,14 +20,14 @@ const renderAt = (route: string) =>
   );
 
 describe("Layout (BR-106)", () => {
-  it("en `/` no hay barra de navegación", () => {
+  it("BR-133: en `/` hay barra de navegación (con el control para cambiar de sucursal)", () => {
     renderAt("/");
 
     expect(screen.getByText("selector")).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Navegación principal" })).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();
   });
 
-  it("en las demás páginas sí", () => {
+  it("en las demás páginas también", () => {
     renderAt("/servicios");
 
     expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();

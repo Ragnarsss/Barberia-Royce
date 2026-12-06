@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BRANCH_PATH } from "./branches";
 import { ROUTES, getFooterRoutes, getNavRoutes } from "./routes";
 
 const routes = Object.values(ROUTES);
@@ -28,29 +29,34 @@ describe("ROUTES (RF-SEO-001, RF-NAV-001)", () => {
   });
 });
 
-describe("portadas por sucursal (BR-106, RF-SUC-002, RF-SUC-004)", () => {
-  it("CA-01, CP-SUC-004: `/` nombra las dos sucursales en el título y la descripción", () => {
-    expect(ROUTES.home.title).toMatch(/Coquimbo/);
-    expect(ROUTES.home.title).toMatch(/La Serena/);
-    expect(ROUTES.home.description).toMatch(/Coquimbo/);
-    expect(ROUTES.home.description).toMatch(/La Serena/);
+// BR-133 (HU-SUC-001 CA-12, RF-SUC-015): `/` es la portada de Coquimbo; `/coquimbo` ya no es una ruta.
+describe("portadas por sucursal (BR-106, BR-133, RF-SUC-002, RF-SUC-015)", () => {
+  it("CA-12, CP-SUC-015: `/` es la portada de Coquimbo, con su título y su descripción", () => {
+    expect(ROUTES.home.path).toBe(BRANCH_PATH.coquimbo);
+    expect(ROUTES.home.title).toContain("Coquimbo");
+    expect(ROUTES.home.title).not.toContain("La Serena");
+    expect(ROUTES.home.description).toContain("Coquimbo");
+    expect(ROUTES.home.description).not.toContain("La Serena");
   });
 
-  it.each([
-    ["coquimbo", "/coquimbo", "Coquimbo", "La Serena"],
-    ["laSerena", "/la-serena", "La Serena", "Coquimbo"],
-  ] as const)("la portada %s vive en %s, nombra su sucursal y no la otra", (key, path, own, other) => {
-    expect(ROUTES[key].path).toBe(path);
-    expect(ROUTES[key].title).toContain(own);
-    expect(ROUTES[key].title).not.toContain(other);
-    expect(ROUTES[key].description).toContain(own);
+  it("CP-SUC-015: no hay una ruta `/coquimbo`: el servidor la redirige a `/`", () => {
+    expect(ROUTES).not.toHaveProperty("coquimbo");
+    expect(routes.some((route) => route.path === "/coquimbo")).toBe(false);
   });
 
-  it("las portadas son indexables, pero no van ni en el menú ni en el footer (el footer ya enlaza a `/`)", () => {
-    for (const key of ["coquimbo", "laSerena"] as const) {
+  it("la portada de La Serena vive en su prefijo, nombra su sucursal y no la otra", () => {
+    expect(ROUTES.laSerena.path).toBe(BRANCH_PATH["la-serena"]);
+    expect(ROUTES.laSerena.title).toContain("La Serena");
+    expect(ROUTES.laSerena.title).not.toContain("Coquimbo");
+    expect(ROUTES.laSerena.description).toContain("La Serena");
+  });
+
+  it("las portadas son indexables; solo `/` va en el footer (con el nombre INICIO) y ninguna en el menú", () => {
+    for (const key of ["home", "laSerena"] as const) {
       expect(ROUTES[key].indexable).not.toBe(false);
       expect(ROUTES[key].showInNav).toBe(false);
-      expect(ROUTES[key].showInFooter).toBe(false);
     }
+    expect(ROUTES.home.showInFooter).toBe(true);
+    expect(ROUTES.laSerena.showInFooter).toBe(false);
   });
 });

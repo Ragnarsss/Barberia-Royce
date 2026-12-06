@@ -1,18 +1,17 @@
-import { lazy, type ReactElement } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ErrorBoundary } from "react-error-boundary";
 import { MotionConfig } from "framer-motion";
 import { Layout } from "./components/layout/Layout/Layout";
 import { HomePage } from "./pages/HomePage";
-import { BranchPickerPage } from "./pages/BranchPickerPage";
 import { useCreateLenis } from "./hooks/useCreateLenis";
 import { LenisContext } from "./contexts/lenisContextValue";
 import { CatastrophicError, reportError } from "./components/common/ErrorBoundary";
 import { analyticsEnabled } from "./analytics/enabled";
 import { ContentProvider } from "./content/ContentProvider";
 import { BranchProvider } from "./branch/BranchProvider";
-import { BRANCHES, type Branch } from "./config/branches";
+import { BRANCH_PATH } from "./config/branches";
 import "lenis/dist/lenis.css";
 import "./styles/global.css";
 import "./styles/variables.css";
@@ -28,12 +27,6 @@ const AboutPage = lazy(() => import("./pages/AboutPage").then(m => ({ default: m
 const FAQPage = lazy(() => import("./pages/FAQPage").then(m => ({ default: m.FAQPage })));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then(m => ({ default: m.PrivacyPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then(m => ({ default: m.NotFoundPage })));
-
-/** Qué página es la portada de cada sucursal (ADR-010 nivel 4: la composición de la página). */
-const COVER_PAGE: Record<Branch, ReactElement> = {
-  coquimbo: <HomePage />,
-  "la-serena": <LaSerenaPage />,
-};
 
 function App() {
   const lenis = useCreateLenis();
@@ -52,11 +45,12 @@ function App() {
               {/* El scroll al cambiar de página lo maneja RouteTransition, dentro del Layout (BR-135). */}
               <Routes>
                 <Route path="/" element={<Layout />}>
-                  <Route index element={<BranchPickerPage />} />
-                  {/* Una portada por sucursal (ADR-010, BR-103). Distinguen mayúsculas: /LA-SERENA no es una sucursal. */}
-                  {BRANCHES.map((branch) => (
-                    <Route key={branch} path={branch} caseSensitive element={COVER_PAGE[branch]} />
-                  ))}
+                  {/* `/` es la portada de Coquimbo, la sucursal principal (ADR-010, enmienda 2026-11-30, BR-133). */}
+                  <Route index element={<HomePage />} />
+                  {/* La portada de La Serena lleva su prefijo (ADR-010, BR-103). Distingue mayúsculas: /LA-SERENA no es una sucursal. */}
+                  <Route path="la-serena" caseSensitive element={<LaSerenaPage />} />
+                  {/* El servidor ya redirige `/coquimbo` con un 301 (`vercel.json`); esto cubre el servidor de desarrollo y los enlaces internos viejos. */}
+                  <Route path="coquimbo" caseSensitive element={<Navigate to={BRANCH_PATH.coquimbo} replace />} />
                   <Route path="servicios" element={<ServicesPage />} />
                   <Route path="productos" element={<ProductsPage />} />
                   <Route path="equipo" element={<TeamPage />} />

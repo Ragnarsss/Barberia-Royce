@@ -34,7 +34,7 @@ describe("Footer: franja de cierre (BR-098, RNF-DATOS-001)", () => {
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
   });
 
-  it.each(["/coquimbo", "/la-serena"])("en la portada de la sucursal (%s) tampoco se monta (BR-103)", (route) => {
+  it.each(["/la-serena"])("en la portada de La Serena (%s) tampoco se monta (BR-103)", (route) => {
     renderWithProviders(<Footer />, { route });
 
     expect(screen.queryByRole("link", { name: "Agendar Sesión" })).not.toBeInTheDocument();
