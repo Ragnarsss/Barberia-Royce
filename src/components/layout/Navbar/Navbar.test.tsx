@@ -88,12 +88,12 @@ describe("Navbar: adónde lleva el logo (BR-128, HU-SUC-002 CA-16)", () => {
     expect(logoHref()).toBe("/la-serena");
   });
 
-  it("con Coquimbo elegida, a su portada", () => {
+  it("con Coquimbo elegida, a su portada, que desde BR-133 es /", () => {
     renderWithBranch("coquimbo", "url");
-    expect(logoHref()).toBe("/coquimbo");
+    expect(logoHref()).toBe("/");
   });
 
-  it("sin sucursal elegida, a / para elegir", () => {
+  it("sin sucursal elegida, a /, la portada de Coquimbo", () => {
     renderWithBranch("coquimbo", "default");
     expect(logoHref()).toBe("/");
   });

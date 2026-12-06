@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -24,12 +24,11 @@ vi.mock("../components/sections/SocialProof2/SocialProof2", () => ({ SocialProof
 vi.mock("@/components/common/BackToTop/BackToTop", () => ({ BackToTop: () => null }));
 
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { BranchPickerPage } from "./BranchPickerPage";
 import { HomePage } from "./HomePage";
 import { LaSerenaPage } from "./LaSerenaPage";
 
-// BR-106 (RF-SUC-002, RF-SUC-004, RNF-SEO-001): cada portada declara su título, su descripción y los datos
-// estructurados de su sucursal; el código de La Serena no viaja con Coquimbo.
+// BR-106, BR-133 (RF-SUC-002, RF-SUC-015, RNF-SEO-001): cada portada declara su título, su descripción y los datos
+// estructurados de su sucursal; el código de La Serena no viaja con Coquimbo. `/` es la portada de Coquimbo.
 const src = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file: string) => readFileSync(resolve(src, file), "utf8");
 
@@ -42,13 +41,20 @@ async function headOf(page: React.ReactElement, title: string) {
   return { jsonLd: [...document.querySelectorAll(SCRIPTS)].map((script) => script.textContent).join(" ") };
 }
 
-describe("portadas (BR-106)", () => {
-  it("CA-01, CP-SUC-004: `/` usa el título de ROUTES.home y declara las dos sucursales", async () => {
-    const { jsonLd } = await headOf(<BranchPickerPage />, ROUTES.home.title);
+describe("portadas (BR-106, BR-133)", () => {
+  it("CA-12, CP-SUC-015: `/` usa el título de ROUTES.home y declara solo la sucursal de Coquimbo", async () => {
+    const { jsonLd } = await headOf(<HomePage />, ROUTES.home.title);
 
     expect(jsonLd).toContain("barberia-royce-coquimbo");
-    expect(jsonLd).toContain("barberia-royce-la-serena");
-    expect(screen.getAllByRole("link").length).toBeGreaterThanOrEqual(2);
+    expect(jsonLd).not.toContain("barberia-royce-la-serena");
+  });
+
+  it("CA-12: la canonical de `/` es `/` (no `/coquimbo`)", async () => {
+    await headOf(<HomePage />, ROUTES.home.title);
+
+    const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href");
+    expect(canonical?.endsWith("/")).toBe(true);
+    expect(canonical).not.toContain("coquimbo");
   });
 
   it("/la-serena usa su título y declara solo su sucursal", async () => {
@@ -58,24 +64,20 @@ describe("portadas (BR-106)", () => {
     expect(jsonLd).not.toContain("barberia-royce-coquimbo");
   });
 
-  it("/coquimbo usa su título y declara solo su sucursal", async () => {
-    const { jsonLd } = await headOf(<HomePage />, ROUTES.coquimbo.title);
-
-    expect(jsonLd).toContain("barberia-royce-coquimbo");
-    expect(jsonLd).not.toContain("barberia-royce-la-serena");
-  });
-
   it("CA-03, HU-SUC-002 CA-07: la portada de La Serena se carga con lazy y ninguna página de Coquimbo la importa", () => {
     expect(read("App.tsx")).toMatch(/lazy\(\(\) => import\("\.\/pages\/LaSerenaPage"\)/);
     expect(read("App.tsx")).not.toMatch(/^import .*LaSerenaPage/m);
-    for (const file of ["pages/HomePage.tsx", "pages/BranchPickerPage.tsx"]) {
-      expect(read(file)).not.toMatch(/HeroLaSerena|LaSerenaPage/);
-    }
+    expect(read("pages/HomePage.tsx")).not.toMatch(/HeroLaSerena|LaSerenaPage/);
+  });
+
+  it("BR-133: la portada partida ya no es una página (el selector vuelve como modal en BR-134)", () => {
+    expect(existsSync(resolve(src, "pages/BranchPickerPage.tsx"))).toBe(false);
   });
 });
 
-// HU-SUC-001 (decisión del usuario, 2026-11-23): la sucursal se elige una sola vez; después, `/` lleva a su portada.
-describe("`/` tras elegir sucursal (BR-106)", () => {
+// HU-SUC-001 CA-13 (decisión del usuario, 2026-11-30): sin elección guardada `/` es la portada de Coquimbo; con La Serena
+// guardada, `/` lleva a `/la-serena` antes de pintar la de Coquimbo.
+describe("`/` según la sucursal guardada (BR-133)", () => {
   afterEach(() => {
     localStorage.clear();
     delete document.documentElement.dataset.branch;
@@ -87,30 +89,34 @@ describe("`/` tras elegir sucursal (BR-106)", () => {
         <MemoryRouter initialEntries={["/"]}>
           <BranchProvider>
             <Routes>
-              <Route index element={<BranchPickerPage />} />
+              <Route index element={<HomePage />} />
               <Route path="la-serena" element={<p>portada de La Serena</p>} />
-              <Route path="coquimbo" element={<p>portada de Coquimbo</p>} />
             </Routes>
           </BranchProvider>
         </MemoryRouter>
       </HelmetProvider>,
     );
 
-  it("quien nunca eligió ve las dos mitades", () => {
+  it("CA-12: quien nunca eligió ve la portada de Coquimbo en `/`", async () => {
     renderAtRoot();
 
-    expect(screen.getByRole("link", { name: "La Serena" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Coquimbo" })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(ROUTES.home.title));
+    expect(screen.queryByText("portada de La Serena")).toBeNull();
   });
 
-  it.each([
-    ["la-serena", "portada de La Serena"],
-    ["coquimbo", "portada de Coquimbo"],
-  ])("quien ya eligió %s pasa directo a su portada, sin ver el selector", (branch, text) => {
-    localStorage.setItem("royce:branch", branch);
+  it("CA-13, CP-SUC-015: quien eligió La Serena pasa directo a `/la-serena`, sin pintar la portada de Coquimbo", () => {
+    localStorage.setItem("royce:branch", "la-serena");
     renderAtRoot();
 
-    expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 2, name: "Coquimbo" })).toBeNull();
+    expect(screen.getByText("portada de La Serena")).toBeInTheDocument();
+    expect(document.title).not.toBe(ROUTES.home.title);
+  });
+
+  it("CA-13: quien eligió Coquimbo se queda en `/`", async () => {
+    localStorage.setItem("royce:branch", "coquimbo");
+    renderAtRoot();
+
+    await waitFor(() => expect(document.title).toBe(ROUTES.home.title));
+    expect(screen.queryByText("portada de La Serena")).toBeNull();
   });
 });

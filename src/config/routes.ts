@@ -22,20 +22,14 @@ export const ROUTES: Record<string, RouteConfig> = {
     home: {
         path: "/",
         label: "INICIO",
-        title: "Royce Barbería - Sucursales en Coquimbo y La Serena",
-        description: "Elige tu sucursal de Royce Barbería, en Coquimbo o en La Serena. Cortes clásicos y modernos, afeitado tradicional y reserva de hora en línea.",
-        showInNav: false,
-        showInFooter: true,
-    },
-    // Una portada por sucursal (ADR-010, BR-106). El footer ya enlaza a `/`, desde donde se elige.
-    coquimbo: {
-        path: "/coquimbo",
-        label: "COQUIMBO",
+        // `/` es la portada de Coquimbo, la sucursal principal (ADR-010, enmienda 2026-11-30, BR-133). `/coquimbo` ya no es
+        // una ruta: `vercel.json` la redirige con un 301 a `/`.
         title: "Royce Barbería Coquimbo - Cortes Premium y Estilo Clásico",
         description: "Barbería premium en Coquimbo. Cortes clásicos y modernos, afeitado tradicional con toalla caliente. Experiencia y calidad garantizada.",
         showInNav: false,
-        showInFooter: false,
+        showInFooter: true,
     },
+    // La portada de La Serena lleva su prefijo (ADR-010, BR-106).
     laSerena: {
         path: "/la-serena",
         label: "LA SERENA",

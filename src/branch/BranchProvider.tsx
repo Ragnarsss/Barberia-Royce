@@ -17,13 +17,19 @@ const COMMIT_TIMEOUT_MS = 1000;
 export function BranchProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [stored, setStored] = useState<Branch | null>(readStoredBranch);
+  const [stored, setStored] = useState<Branch | null>(() => branchFromPath(pathname) ?? readStoredBranch());
+  const [seenPath, setSeenPath] = useState(pathname);
   const { branch, source } = resolveBranch(pathname, stored);
 
   // Una portada con prefijo pasa a ser la elección recordada: así `/servicios` la conserva. Se ajusta durante el render
-  // (patrón de React para estado derivado de una prop) y se escribe en el navegador en un efecto.
+  // (patrón de React para estado derivado de una prop) y se escribe en el navegador en un efecto. Solo cuando la ruta
+  // cambia: al volver de `/la-serena` a `/` (BR-133) la elección nueva ya está guardada, y si se readoptara el prefijo
+  // mientras la navegación llega, `/` devolvería al visitante a La Serena.
   const fromPath = branchFromPath(pathname);
-  if (fromPath && fromPath !== stored) setStored(fromPath);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    if (fromPath && fromPath !== stored) setStored(fromPath);
+  }
   useEffect(() => {
     if (fromPath) writeStoredBranch(fromPath);
   }, [fromPath]);
@@ -46,17 +52,18 @@ export function BranchProvider({ children }: { children: ReactNode }) {
           committed.current.push(resolve);
           setTimeout(resolve, COMMIT_TIMEOUT_MS);
         });
-        if (source === "url") {
-          // Marca la navegación: ya tiene su cortina, la de rutas no corre (BR-018).
-          navigate(swapBranchInPath(pathname, next), { state: BRANCH_SWITCH_STATE });
-        } else {
-          setStored(next);
-          writeStoredBranch(next);
-        }
+        // La elección se guarda siempre: desde `/la-serena` a `/` (BR-133) la URL ya no dice cuál es.
+        setStored(next);
+        writeStoredBranch(next);
+        // En una portada (`/` o `/la-serena`) cambiar de sucursal es ir a la portada de la otra; en una página común solo
+        // cambia el tema, sin tocar la URL.
+        const target = swapBranchInPath(pathname, next);
+        // Marca la navegación: ya tiene su cortina, la de rutas no corre (BR-018).
+        if (target !== pathname) navigate(target, { state: BRANCH_SWITCH_STATE });
         return painted;
       });
     },
-    [branch, source, pathname, navigate],
+    [branch, pathname, navigate],
   );
 
   const value = useMemo(() => ({ branch, source, setBranch }), [branch, source, setBranch]);

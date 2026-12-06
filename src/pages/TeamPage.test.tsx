@@ -66,7 +66,7 @@ describe("TeamPage por sucursal (BR-107)", () => {
   });
 
   it("CA-05: con Coquimbo es el panal de siempre, sin carrusel", async () => {
-    renderTeam("/coquimbo");
+    renderTeam("/");
 
     await screen.findByRole("heading", { level: 1, name: "Nuestro equipo" });
     expect(screen.queryByRole("group", { name: /^Barbero \d+ de \d+$/ })).toBeNull();

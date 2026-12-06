@@ -1,6 +1,4 @@
 import { lazy, Suspense } from "react";
-import { useLocation } from "react-router-dom";
-import { ROUTES } from "@/config/routes";
 import styles from "./Layout.module.css";
 import { Navbar } from "../Navbar/Navbar";
 import { Footer } from "../Footer/Footer";
@@ -20,9 +18,6 @@ const AnalyticsRoot = gaMeasurementId
   : null;
 
 export const Layout = () => {
-  // `/` es la portada para elegir sucursal (BR-106): sin barra de navegación, que sería elegir dos veces
-  const chooser = useLocation().pathname === ROUTES.home.path;
-
   return (
     <div className={styles.layout}>
       <SkipLink />
@@ -32,10 +27,10 @@ export const Layout = () => {
         </Suspense>
       )}
       <ScrollProgressBar />
-      {!chooser && <Navbar />}
+      <Navbar />
       {/* Cortina entre rutas (BR-018, BR-135): la página vieja queda a la vista hasta que la cortina tapa. */}
       <RouteTransition>
-        <main id="main-content" role="main" tabIndex={-1} className={`${styles.main} ${chooser ? styles.bare : ""}`}>
+        <main id="main-content" role="main" tabIndex={-1} className={styles.main}>
           <RouteErrorBoundary>
             <CurtainOutlet />
           </RouteErrorBoundary>

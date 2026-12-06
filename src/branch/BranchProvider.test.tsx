@@ -71,21 +71,61 @@ describe("BranchProvider (BR-103)", () => {
     expect(document.documentElement.dataset.branch).toBe("la-serena");
   });
 
-  it("en una portada, cambiar de sucursal navega a la portada de la otra (CA-06)", () => {
-    renderAt("/coquimbo");
+  it("BR-133, CA-06: en `/` (la portada de Coquimbo), elegir La Serena navega a `/la-serena`", () => {
+    renderAt("/");
 
     click("a-la-serena");
 
     expect(state()).toBe("la-serena|url|/la-serena");
     expect(document.documentElement.dataset.branch).toBe("la-serena");
+    expect(localStorage.getItem(BRANCH_STORAGE_KEY)).toBe("la-serena");
   });
 
-  it("elegir la sucursal que ya está activa no cambia nada", () => {
-    renderAt("/coquimbo");
+  it("BR-133, CA-06, CP-SUC-015: en `/la-serena`, elegir Coquimbo guarda Coquimbo y navega a `/`", () => {
+    renderAt("/la-serena");
 
     click("a-coquimbo");
 
-    expect(state()).toBe("coquimbo|url|/coquimbo");
+    // Guardada: si no, `/` devolvería al visitante a `/la-serena`.
+    expect(state()).toBe("coquimbo|stored|/");
+    expect(localStorage.getItem(BRANCH_STORAGE_KEY)).toBe("coquimbo");
+    expect(document.documentElement.dataset.branch).toBe("coquimbo");
+  });
+
+  it("BR-133: ir y volver entre las dos portadas deja siempre la última elección", () => {
+    renderAt("/");
+
+    click("a-la-serena");
+    click("a-coquimbo");
+    click("a-la-serena");
+    click("a-coquimbo");
+
+    expect(state()).toBe("coquimbo|stored|/");
+    expect(localStorage.getItem(BRANCH_STORAGE_KEY)).toBe("coquimbo");
+  });
+
+  it("BR-133, CA-13: en `/` con La Serena guardada, la sucursal activa es La Serena (la página lleva a su portada)", () => {
+    localStorage.setItem(BRANCH_STORAGE_KEY, "la-serena");
+
+    renderAt("/");
+
+    expect(state()).toBe("la-serena|stored|/");
+    expect(document.documentElement.dataset.branch).toBe("la-serena");
+  });
+
+  it("BR-133: `/coquimbo` ya no es una portada con prefijo (el servidor la redirige a `/`)", () => {
+    renderAt("/coquimbo");
+
+    expect(state()).toBe("coquimbo|default|/coquimbo");
+    expect(localStorage.getItem(BRANCH_STORAGE_KEY)).toBeNull();
+  });
+
+  it("elegir la sucursal que ya está activa no cambia nada", () => {
+    renderAt("/");
+
+    click("a-coquimbo");
+
+    expect(state()).toBe("coquimbo|default|/");
   });
 });
 

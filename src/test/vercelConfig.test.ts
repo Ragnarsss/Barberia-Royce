@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 // la app: una CSP floja o un rewrite que esconda un chunk inexistente solo se notan en producción.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const config = JSON.parse(readFileSync(resolve(root, "vercel.json"), "utf8")) as {
+  redirects: { source: string; destination: string; statusCode?: number; permanent?: boolean }[];
   rewrites: { source: string; destination: string }[];
   headers: { source: string; headers: { key: string; value: string }[] }[];
 };
@@ -87,6 +88,16 @@ describe("vercel.json (BR-002, BR-013)", () => {
     expect(rewrite.destination).toBe("/index.html");
     expect(["/", "/servicios", "/no-existe"].every(matches)).toBe(true);
     expect(matches("/assets/js/index-abc123.js")).toBe(false);
+  });
+
+  it("BR-133, CP-SUC-015: `/coquimbo` redirige a `/` con un 301 (no un 308), antes del rewrite de la SPA", () => {
+    const redirect = config.redirects.find((entry) => entry.source === "/coquimbo");
+
+    expect(redirect).toEqual({ source: "/coquimbo", destination: "/", statusCode: 301 });
+    // `permanent: true` respondería 308: se pide el 301 de forma explícita.
+    expect(redirect).not.toHaveProperty("permanent");
+    // El destino no puede quedar atrapado por otra redirección ni apuntar a la propia ruta.
+    expect(config.redirects.map((entry) => entry.source)).not.toContain(redirect?.destination);
   });
 
   it("los assets con hash se cachean como inmutables por un año", () => {
