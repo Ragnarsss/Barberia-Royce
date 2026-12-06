@@ -347,6 +347,16 @@ No hay gestor de estado global (ADR-004).
 > - **Por confirmar:** si el texto de privacidad debe mencionar que el
 >   navegador consulta a Google al cargar el sitio.
 
+> **Actualización (2026-12-06, decisión del usuario):** se evaluó servir el
+> contenido con un Google Apps Script publicado como aplicación web, en lugar
+> del CSV publicado, y **se mantiene el CSV**. Apps Script reduciría el retraso
+> a segundos y permitiría una hoja privada, pero a cambio responde más lento
+> (1 a 3 s, más en frío), no permite caché en el navegador (cada visita ejecuta
+> el script y consume cuota), deja código fuera del repo sin tests ni revisión
+> y obliga a sumar `script.google.com` a la CSP. Los 5 a 6 minutos de retraso
+> no justifican ese costo. **Disparador para revisar:** hoja privada o un
+> receptor de datos desde el sitio (`HU-RES-004`, decisión abierta).
+
 ### ADR-009 — CSS mobile-first con un conjunto cerrado de cortes
 
 > **Estado: decidido por el usuario el 2026-10-18** (`BR-024`).
