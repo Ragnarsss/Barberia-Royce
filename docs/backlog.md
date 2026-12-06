@@ -2242,6 +2242,38 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-043).
 
+#### BR-141 — Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts`
+
+- Prioridad: P3 · Esfuerzo: S · Depende de: BR-140
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica, sin cambios para el visitante ni para el dueño.
+- RF/RNF: `RNF-MANT-001`
+
+**Origen (2026-12-06):** el usuario preguntó si `src/content/` necesita tantos archivos (19 módulos, unas 1.500 líneas sin
+contar los tests). La cadena de descarga, CSV, validación, combinación con el respaldo y entrega a React se justifica: la
+usan el build (`siteContentPlugin.ts`) y el navegador (`refreshContent.ts`, que se carga después de pintar). Quedan tres
+cosas por ordenar:
+- `sheetFormat.ts` (111 líneas, con `contentToSheet` y `slugify`) no lo importa el sitio. Solo lo usan
+  `resolveContent.test.ts` y `src/test/contentWiring.test.tsx`.
+- `siteContent.ts` (12 líneas) y `snapshot.ts` (24) son capas muy delgadas sobre el módulo virtual y el respaldo.
+- `schemas.ts` (441 líneas) valida todas las pestañas en un solo archivo.
+
+Alcance:
+1. Mover `sheetFormat.ts` y su test a `src/test/` como utilidad de pruebas, o eliminarlo si deja de hacer falta. Antes
+   se comprueba que ningún script ni la guía del dueño lo usan.
+2. Revisar `siteContent.ts` y `snapshot.ts`, y fusionarlos donde se usan si eso no rompe el límite con `vite-plugins/`
+   (las rutas relativas y sin el alias `@/` de `types.ts` y `business.ts`, `ADR-008`). Si se mantienen, que su
+   comentario diga por qué.
+3. Revisar `schemas.ts` con `calidad-codigo-auditor` y, si hace falta, partirlo por pestaña o extraer lo repetido, sin
+   cambiar el comportamiento: los tests actuales deben pasar sin tocarlos.
+4. Sin dependencias nuevas, como una librería de validación (`ADR-001`).
+
+Criterios de aceptación:
+1. Ningún archivo de `src/content/` queda importado solo por tests (comprobado con `grep` y anotado en el registro).
+2. `npm run test:run`, `npm run lint` y `npm run build` pasan, y el contenido que produce el build es idéntico al de
+   antes: se compara el módulo `virtual:site-content` generado con y sin el cambio (`RNF-MANT-001`).
+3. `calidad-codigo-auditor` sobre `src/content/` sin hallazgos de diseño abiertos, o cada uno anotado con su motivo.
+
 ### Épica L — Prueba social real
 
 La home tiene dos secciones de confianza que hoy son de muestra: la parrilla de
@@ -6261,6 +6293,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Propuesta | BR-006, BR-133 |
+| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
