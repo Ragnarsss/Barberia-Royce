@@ -1290,7 +1290,7 @@ Criterios de aceptación:
 #### BR-135 — Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento)
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-018
-- Estado: En curso
+- Estado: Hecho (2026-12-06, rama `refactor/br-135-cortina-declarativa` → master, PR #89)
 - Historia de usuario: no aplica — deuda técnica sin cambio visible (el comportamiento sigue siendo el de `HU-EXP-004 CA-43`).
 - RF/RNF: `RNF-MANT-002` (la cobertura de `src/transition/` no baja)
 
@@ -1773,7 +1773,7 @@ Criterios de aceptación:
 #### BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: BR-029
-- Estado: En curso
+- Estado: Hecho (2026-12-06, rama `chore/br-136-react-router-seguridad` → master, PR #90)
 - Historia de usuario: HU-OPS-001 (CA-01)
 - RF/RNF: `RNF-SEG-003`
 
@@ -5944,8 +5944,8 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
-| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | En curso | BR-018 |
-| BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | En curso | BR-029 |
+| BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
+| BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
