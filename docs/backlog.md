@@ -1527,6 +1527,13 @@ compartir un enlace) no.
 > (`BR-011`), ni diferir CSS (`BR-013`), ni dividir la home (`BR-035`)
 > lo mueven; con HTML prerenderizado el hero se pinta en el primer
 > pintado.
+>
+> **Evidencia nueva (2026-12-06, auditoría SEO, decisión del usuario: sigue en P1):** los rastreadores que arman la
+> vista previa de un enlace (WhatsApp, Facebook, LinkedIn) no ejecutan JavaScript y leen solo el `<head>` estático de
+> `index.html`. Por eso un enlace a `/la-serena`, `/servicios` o cualquier otra ruta se comparte con el título, la
+> descripción y la imagen generales del sitio, y la imagen de hoy (`og-image.jpg`) trae la dirección de Coquimbo. Las
+> imágenes por sucursal de `BR-137` solo llegan a esas vistas previas con el prerender. Con `BR-133` en `master`
+> (2026-12-06), las rutas a medir son las de `ROUTES`, con `/` como portada de Coquimbo.
 
 Alcance:
 1. Evaluar prerender estático de las 7 rutas en el build (plugin de
@@ -1609,9 +1616,10 @@ Alcance:
 4. **Imágenes para compartir** de 1200×630: `og-coquimbo`, `og-la-serena` y `og-royce` (la de marca). Cada imagen de
    sucursal lleva su tema, el lettering (`lettering.svg`), el monograma y su dirección. La de marca dice «Coquimbo · La
    Serena».
-   **A decidir al iniciar (pregunta al usuario):** de dónde sale la dirección para no dejar un literal fuera de
-   `src/data/locationsData.ts` (`RNF-DATOS-001`). Las opciones son generar las imágenes en el build leyendo
-   `locationsData.ts`, o dejarlas fijas con un test que compare la dirección que llevan con la de `locationsData.ts`.
+   **Decidido (2026-12-06, decisión del usuario):** las imágenes de sucursal se generan en el build, leyendo la dirección
+   de `src/data/locationsData.ts`, así que no queda ningún literal fuera de ese archivo (`RNF-DATOS-001`). Cuando el
+   dueño cambia la dirección en la hoja, la imagen no cambia hasta que se actualiza `locationsData.ts`, que es el
+   respaldo de origen. Las imágenes no se guardan en el repo.
 5. **Metadatos:**
    - `SEOHelmet` usa la imagen de cada portada en `/` (o `/coquimbo` mientras no entre `BR-133`) y en `/la-serena`, y la
      de marca en el resto de las rutas.
@@ -1637,7 +1645,7 @@ Criterios de aceptación:
    `/servicios` `og-royce`, todas con 1200×630 y `alt` (test y comprobación en el preview) (HU-SEO-001 CA-01, CA-04).
 4. Un `curl` a cualquier ruta del preview devuelve en el HTML estático `og-royce` con sus medidas reales, y su URL
    responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
-5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (test o generación en el build)
+5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (se generan en el build desde ese archivo y un test comprueba que el generador la lee de ahí)
    (`RNF-DATOS-001`).
 6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100 (`CP-SEO-001`).
 
