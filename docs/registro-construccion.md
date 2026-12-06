@@ -2333,3 +2333,13 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Diferencia menor de comportamiento:** si se navega a una ruta ya vista mientras la cortina todavía aparece, la página vieja sigue a la vista hasta que la cortina tapa. Antes se cambiaba en ese mismo momento, con la cortina a medio aparecer. Si se navega de nuevo con la pantalla ya tapada, la cortina sigue y no espera otro fundido (`startNavigation`).
 - **Verificado en local:** lint, tipos y build en verde, y 1.508 tests en verde. Fallan en Windows `analytics.build`, `contrast.e2e` y `fixedShapes.e2e` (`vite:html-inline-proxy`, ya conocido y ajeno al cambio). Cobertura del 100 % de líneas en `src/transition/`, `useTimeout.ts` y `ScrollToTop.tsx` (este último antes no tenía tests).
 - **Falta (DoD):** CA-4 (reducir movimiento) y CA-5 en el preview de Vercel: ruta nueva, ruta ya vista y cambio de sucursal, en móvil y escritorio. Además, el CI.
+
+<a id="br-136"></a>
+
+## BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
+
+**Notas de construcción (2026-12-06, rama `chore/br-136-react-router-seguridad`, desde `master`):**
+- **Origen:** el CI del PR #89 (`BR-135`) falló solo en la auditoría de dependencias por `GHSA-2rq8-3rm6-2w8f` y `GHSA-qhgm-jj2j-75wj` (`react-router` de la 7.0.0 a la 7.18.4). Las dos afectan al SSR y a `turbo-stream`, que este sitio no usa, pero el check es obligatorio en `master`. Por eso el ticket va en una rama aparte, que se integra antes que #89 (decisión del usuario, 2026-12-06).
+- **Cambio:** `npm update react-router-dom react-router` deja los dos en 7.18.7. Solo cambia el `package-lock.json`; `package.json` mantiene `^7.13.0`. Sin test nuevo: la verificación es `CP-SEG-003` y los tests de navegación que ya existen.
+- **Verificado en local:** `npm audit --omit=dev --audit-level=high` encuentra 0 vulnerabilidades; lint sin warnings, tipos y build en verde, y 1.503 tests en verde. Fallan en Windows `analytics.build`, `contrast.e2e` y `fixedShapes.e2e` (`vite:html-inline-proxy`, ya conocido y ajeno al cambio).
+- **Falta (DoD):** el CI del PR y el criterio 3 en el preview de Vercel (navegación, cambio de sucursal y 404).

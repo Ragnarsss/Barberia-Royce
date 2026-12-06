@@ -1770,6 +1770,33 @@ Criterios de aceptación:
   funciones y 86,9 % en líneas, sobre los umbrales (73 / 83 / 77 / 73).
 - Pendiente: que el CI de GitHub corra igual con los dos proyectos (se ve al abrir el PR).
 
+#### BR-136 — Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas
+
+- Prioridad: P0 · Esfuerzo: XS · Depende de: BR-029
+- Estado: En curso
+- Historia de usuario: HU-OPS-001 (CA-01)
+- RF/RNF: `RNF-SEG-003`
+
+**Origen (2026-12-06):** el CI del PR #89 (`BR-135`) falla en el paso «Auditoría de dependencias de producción»
+(`npm audit --omit=dev --audit-level=high`, de `BR-029`), con lint, tipos, tests y build en verde. `react-router` y
+`react-router-dom` de la 7.0.0 a la 7.18.4 tienen dos alertas `high` nuevas: `GHSA-2rq8-3rm6-2w8f` (denegación de
+servicio en el renderizado SSR por expansión de rutas sin límite) y `GHSA-qhgm-jj2j-75wj` (prototype pollution en el
+deserializador `turbo-stream`). El sitio es una SPA sin SSR ni cargadores de datos, así que el riesgo real es bajo,
+pero el check es obligatorio en `master`: ningún PR puede integrarse.
+
+**Causa:** el `package-lock.json` fija `react-router` y `react-router-dom` en una versión afectada.
+
+**Arreglo:** actualizar los dos a 7.18.7, la última 7.x, que ya está dentro del rango `^7.13.0` de `package.json`.
+Solo cambia el `package-lock.json`; no es una dependencia nueva ni cambia de versión mayor (sin ADR).
+
+Criterios de aceptación:
+1. `npm audit --omit=dev --audit-level=high` termina sin vulnerabilidades `high` ni `critical` (`CP-SEG-003`).
+2. El CI del PR queda en verde (lint, tipos, tests, build y auditoría) (`HU-OPS-001 CA-01`).
+3. En el preview de Vercel, la navegación entre rutas, el cambio de sucursal y una ruta inexistente (404) funcionan como
+   antes.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-136).
+
 ### Épica I — Medición y privacidad
 
 > **Origen de la épica (2026-10-12):** pedido del usuario. El ítem diferido
@@ -5918,6 +5945,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Propuesta | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | En curso | BR-018 |
+| BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | En curso | BR-029 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
