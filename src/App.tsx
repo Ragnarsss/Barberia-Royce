@@ -4,7 +4,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { ErrorBoundary } from "react-error-boundary";
 import { MotionConfig } from "framer-motion";
 import { Layout } from "./components/layout/Layout/Layout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
 import { HomePage } from "./pages/HomePage";
 import { BranchPickerPage } from "./pages/BranchPickerPage";
 import { useCreateLenis } from "./hooks/useCreateLenis";
@@ -50,7 +49,7 @@ function App() {
           <LenisContext value={lenis}>
             <BrowserRouter>
               <BranchProvider>
-              <ScrollToTop />
+              {/* El scroll al cambiar de página lo maneja RouteTransition, dentro del Layout (BR-135). */}
               <Routes>
                 <Route path="/" element={<Layout />}>
                   <Route index element={<BranchPickerPage />} />
