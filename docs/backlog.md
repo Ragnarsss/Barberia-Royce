@@ -1613,6 +1613,12 @@ Alcance:
    - `/privacidad` lleva `noindex` y solo existe con analítica;
    - el sitemap y los HTML generados cubren las mismas rutas indexables.
 
+> **Implementado (2026-12-06):** `index.html` trae un único marcador, `<!-- prerender:head -->`, y ya no fija título,
+> descripción, Open Graph ni Twitter Card: el plugin lo reemplaza en cada archivo y falla con un mensaje claro si falta.
+> La lógica es la función pura `prerenderPages`, con sus tests (el plugin solo la llama). `ROUTES` tiene claves tipadas
+> (`RouteKey`) y la tabla de datos estructurados es exhaustiva sobre ellas. La decisión queda en `ADR-011`. Pendiente:
+> verificar en el preview de Vercel el 404 y las redirecciones de `cleanUrls` (criterios 2, 5 y el `curl -I` de `/no-existe`).
+
 Fuera de alcance:
 - las imágenes nuevas (`BR-137`, que pasa a usar este mecanismo);
 - el HTML completo y el LCP (`BR-034`, opción B);
@@ -1717,11 +1723,14 @@ Alcance:
    dueño cambia la dirección en la hoja, la imagen no cambia hasta que se actualiza `locationsData.ts`, que es el
    respaldo de origen. Las imágenes no se guardan en el repo.
 5. **Metadatos:**
-   - `SEOHelmet` usa la imagen de cada portada en `/` (o `/coquimbo` mientras no entre `BR-133`) y en `/la-serena`, y la
-     de marca en el resto de las rutas.
-   - Suma `og:image:width`, `og:image:height` y `og:image:alt`, y `twitter:image` apunta al mismo archivo.
-   - `index.html` usa la imagen de marca con sus medidas reales.
-   - Se borran `twitter-card.jpg`, `og-image.jpg`, `meta keywords` y `meta title`.
+   - `routeHead` (`src/seo/routeHead.ts`, `BR-140`) elige la imagen: la de cada portada en `/` y en `/la-serena`, y la de
+     marca en el resto de las rutas. Hoy toda ruta usa una sola constante, `SHARE_IMAGE`. Como `SEOHelmet` y el build
+     salen de esa función, el HTML estático y la página llevan la misma imagen.
+   - `og:image:width`, `og:image:height`, `og:image:alt` y `twitter:image:alt` ya los escribe `BR-140`; aquí se ponen las
+     medidas y el texto reales de cada imagen.
+   - Se borran `twitter-card.jpg` y `og-image.jpg`.
+   > **Actualización (2026-12-06, `BR-140`):** `index.html` ya no fija ningún metadato de ruta: ni `meta keywords` ni
+   > `meta title` (que este ticket pedía quitar) ni la imagen de marca. Los escribe el build, por ruta, desde `routeHead`.
 6. **Tests** en `seoStatic.test.ts`:
    - los archivos que nombran `index.html` y el manifest existen y tienen las medidas que declaran;
    - el `favicon.svg` no tiene `<image>`;
@@ -1739,8 +1748,8 @@ Criterios de aceptación:
    monograma (captura). La auditoría de manifest de Lighthouse no da advertencias de íconos.
 3. En el `<head>` renderizado del preview, `/la-serena` declara `og-la-serena`, la portada de Coquimbo `og-coquimbo` y
    `/servicios` `og-royce`, todas con 1200×630 y `alt` (test y comprobación en el preview) (HU-SEO-001 CA-01, CA-04).
-4. Un `curl` a cualquier ruta del preview devuelve en el HTML estático `og-royce` con sus medidas reales, y su URL
-   responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
+4. Un `curl` a `/servicios` del preview devuelve en el HTML estático `og-royce` con sus medidas reales, a `/la-serena`
+   `og-la-serena`, y la URL de cada imagen responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
 5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (se generan en el build desde ese archivo y un test comprueba que el generador la lee de ahí)
    (`RNF-DATOS-001`).
 6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100 (`CP-SEO-001`).

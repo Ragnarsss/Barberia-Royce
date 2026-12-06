@@ -144,15 +144,17 @@ No hay gestor de estado global (ADR-004).
 
 ## 8. SEO
 
-- `SEOHelmet` por página (título, descripción, OG, Twitter, canonical).
-- `index.html` trae metadatos base y JSON-LD (`HairSalon`, `ItemList` de
-  servicios, `FAQPage`).
+- `routeHead` arma el `<head>` de cada ruta (título, descripción, OG, Twitter,
+  canonical, JSON-LD). `SEOHelmet` lo pone al montar y el build lo escribe en
+  un HTML por ruta (`ADR-011`). `index.html` solo trae el marcador y el
+  `ItemList` fijo de servicios.
 - `public/sitemap.xml` y `public/robots.txt`.
 - **Gap:** JSON-LD con país, código postal y coordenadas incorrectos,
   imagen inexistente y FAQ duplicado a mano; sitemap sin `/nosotros` ni
   `/preguntas-frecuentes`; `ProductsPage` sin `SEOHelmet` (`BR-006`).
-- **Gap:** SPA sin prerender; los crawlers que no ejecutan JS solo ven los
-  metadatos de la home (`BR-034`, spike).
+- **Gap:** el cuerpo de la página sigue armándose en el navegador; el HTML
+  completo prerenderizado es el spike `BR-034` (el `<head>` ya sale por ruta,
+  `ADR-011`).
 
 ## 9. Decisiones de arquitectura (ADR)
 
@@ -499,6 +501,59 @@ No hay gestor de estado global (ADR-004).
 - **Disparador para revisar:** una tercera sucursal, o un catálogo distinto
   por sucursal.
 
+### ADR-011 — Prerender del `<head>`: un HTML por ruta escrito en el build
+
+> **Estado: decidido por el usuario el 2026-12-06** (`BR-140`, opción A). El HTML completo (opción B) queda como el
+> spike `BR-034`. Falta verificar en el preview de Vercel el 404 y las redirecciones de `cleanUrls`.
+
+- **Contexto:** el sitio es una SPA. Vercel devolvía el mismo `index.html` para todas las rutas y los metadatos de cada
+  página los ponía `SEOHelmet` al montar React. Google ejecuta JavaScript, pero WhatsApp, Facebook, LinkedIn y otros
+  rastreadores no: un enlace a `/la-serena` o a `/servicios` se compartía con el título y la imagen generales, y esa
+  imagen trae la dirección de Coquimbo (auditoría SEO del 2026-12-06). Además, cualquier dirección inventada respondía
+  200 con la portada, una señal confusa para un buscador.
+- **Decisión:**
+  1. **Una función arma el `<head>` de cada ruta:** `routeHead(key, content)` en `src/seo/routeHead.ts` (título,
+     descripción, canonical, `robots`, imagen y JSON-LD). La usan `SEOHelmet`, al montar, y el build. Como las dos salen
+     de ahí, el HTML estático y lo que pinta React no pueden contradecirse (`RNF-SEO-002`).
+  2. **El build escribe un archivo por ruta.** `vite-plugins/routeHeadPlugin.ts` toma el `index.html` ya construido,
+     reemplaza su marcador `<!-- prerender:head -->` por el `<head>` de cada ruta y emite `servicios.html`,
+     `la-serena.html`… (`/` sigue siendo `index.html`), más `404.html` con `noindex`. La lógica es la función pura
+     `prerenderPages` (`src/seo/prerenderPages.ts`); el plugin solo la carga con un Vite interno, igual que
+     `siteContentPlugin`, y usa el contenido que este ya resolvió (`api.getContent()`): la hoja se lee una vez.
+  3. **El cuerpo no cambia.** Todos los archivos son la misma aplicación y cargan el mismo JavaScript; solo cambia el
+     `<head>`. No hay hidratación nueva ni código del servidor.
+  4. **Sin duplicados al montar.** Las etiquetas del build llevan `data-prerendered` y `main.tsx` las quita justo antes de
+     montar React (`clearPrerenderedHead`). Con React 19, `react-helmet-async` no administra las etiquetas que ya existen
+     (su `React19Dispatcher` renderiza las suyas y React las sube al `<head>`), así que `data-rh` no habría evitado los
+     duplicados.
+  5. **404 de verdad.** `vercel.json` ya no reescribe todo a `index.html`: con `cleanUrls: true` y `trailingSlash: false`
+     Vercel sirve el archivo de cada ruta en su URL sin extensión ni barra final y, si no hay archivo, `404.html` con
+     estado 404. La aplicación muestra ahí su «no encontrada». Un chunk viejo de `/assets` sigue dando 404.
+  6. **Qué rutas hay:** las de `ROUTES`; `/privacidad` solo si el build tiene analítica, decidido con
+     `analyticsEnabled(config.env)`, las mismas variables que ve la aplicación.
+  7. **`ROUTES` con claves tipadas** (`RouteKey`) y la tabla de datos estructurados exhaustiva sobre ellas: al agregar
+     una ruta, el proyecto no compila hasta decidir qué declara. Un olvido ya no sale en silencio como una página sin
+     datos estructurados.
+- **Alternativas descartadas:**
+  - **B. HTML completo con el SSR de Vite** (`react-dom/static`, sin cambiar de router): mejoraría el SEO y, quizás, el
+    LCP, pero exige que el código corra en el servidor y que el HTML coincida con lo que React arma al hidratar. Hay
+    riesgos concretos: los estados `initial="hidden"` de framer-motion, Lenis, el lienzo de partículas y el letrero de
+    neón, que dura al menos 2,2 s y puede anular la ganancia. Queda como spike medido: `BR-034`.
+  - **C. Modo framework de React Router 7 con `prerender`:** es lo más estándar, pero es una migración (rutas, helmet,
+    carga diferida, entradas). Solo se reconsidera si hace falta SSR o *loaders*.
+  - **D. Reescribir el `<head>` en el borde** (Vercel Edge Middleware): agrega una pieza que corre en cada visita y no
+    ayuda al LCP; lo mismo se logra en el build sin ese costo.
+  - **Snapshots con un navegador sin interfaz** (Puppeteer, `prerender.io`): capturarían el letrero, las animaciones a
+    medio camino y el lienzo, y son frágiles en CI. **HTML distinto para bots:** Google no lo recomienda.
+  - **Migrar a otro framework** (Next.js, Astro): desproporcionado para este sitio.
+- **Consecuencias:** `index.html` ya no fija título, descripción, Open Graph ni Twitter Card (un test lo comprueba), y
+  `public/sitemap.xml` y los archivos generados cubren las mismas rutas (`prerenderPages.test.ts`). El `ItemList` fijo de
+  servicios sigue en todas las páginas (`BR-111`, punto 6). Con `BR-137`, cada portada podrá declarar su propia imagen para
+  compartir.
+- **Disparador para revisar:** que el spike `BR-034` mida una mejora real del LCP con HTML completo; que se necesiten
+  rutas con parámetros (`/servicios/:id`), que este esquema de un archivo por ruta no cubre; o que Vercel cambie cómo
+  sirve `404.html`.
+
 ## 10. Deuda conocida y diferida
 
 | Tema | Estado | Ticket |
@@ -507,7 +562,8 @@ No hay gestor de estado global (ADR-004).
 | Datos del negocio inconsistentes o de ejemplo (teléfono, email, horarios, redes) | Abierta, bloqueada por datos reales | `BR-005` |
 | Imágenes de productos y servicios desde Unsplash | Abierta, bloqueada por fotos reales | `BR-008` |
 | ~~`asyncCSSPlugin` difería todo el CSS, incluido el crítico~~ | Cerrada: plugin retirado, CSP sin hashes | `BR-013` |
-| Prerender / SSG | Spike | `BR-034` |
+| Prerender del `<head>` por ruta | Implementado, falta verificar en el preview (`ADR-011`) | `BR-140` |
+| Prerender del HTML completo (SSG) | Spike | `BR-034` |
 | Monitoreo de errores | Diferida | backlog §4 |
 | Analítica (Vercel Analytics y GA4) | Planificada, por confirmar (`ADR-007`) | `BR-036`..`BR-038`, `BR-044` |
 | Contenido editable desde una hoja | Planificada, por confirmar (`ADR-008`) | `BR-039`..`BR-043` |
@@ -520,7 +576,7 @@ No hay gestor de estado global (ADR-004).
 | Cambiar teléfono, horario, redes o la URL de reserva | `src/config/constants.ts` (fuente única, `RNF-DATOS-001`) |
 | Cambiar servicios, productos, equipo o preguntas | La hoja de Google (`ADR-008`) y publicar con el `deploy hook`; mientras no esté conectada, el respaldo del repo |
 | Activar o desactivar la analítica | Variables `VITE_VERCEL_ANALYTICS` y `VITE_GA_MEASUREMENT_ID` en Vercel (`ADR-007`) |
-| Agregar una página | `src/config/routes.ts` + `src/pages/` |
+| Agregar una página | `src/config/routes.ts` + `src/pages/` + su entrada en la tabla `JSON_LD` de `src/seo/routeHead.ts` (si falta, no compila) |
 | Cambiar título o descripción de una página | `ROUTES` en `src/config/routes.ts` |
 | Agregar un servicio, barbero, producto o pregunta | `src/data/` |
 | Cambiar un color, espaciado o radio | `src/styles/tokens/` |
