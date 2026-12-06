@@ -1496,7 +1496,7 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   café tierra a **verde hoja**, el café queda como apoyo, y los titulares y
   precios van en una serif cálida (Fraunces). Esto reemplaza lo de la
   paleta del 2026-11-23 respecto del color de los botones.
-- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012, RF-SUC-013, RF-SUC-017.
+- RF relacionados: RF-SUC-018, RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012, RF-SUC-013, RF-SUC-017.
 - RNF impactados: RNF-A11Y-003, RNF-A11Y-004, RNF-A11Y-005, RNF-PERF-001 ..
   RNF-PERF-003, RNF-PERF-005, RNF-MANT-004.
 - Casos de uso relacionados: Ninguno (no hay decisiones del cliente; el
@@ -1594,6 +1594,13 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   título, el subtítulo completo y las tarjetas, con la barra visible) sin
   tener que hacer scroll y sin la marca que se deshace en partículas; la
   secuencia de CA-10 y CA-15 queda solo para escritorio.
+- CA-18 (2026-12-06, `BR-139`, decisión del usuario): Given entro a
+  `/la-serena` en escritorio y bajo con el scroll, When las últimas
+  partículas de la marca terminan de apagarse, Then el título ya está
+  entrando desde abajo: entre la última partícula visible y la primera línea
+  del título hay a lo más unos 10 svh de scroll (una vuelta de rueda), no
+  3 o 4 con la pantalla en blanco. Lo medido antes y después va en el
+  registro de construcción.
 
 ### Reglas de negocio asociadas:
 
