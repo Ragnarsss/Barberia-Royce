@@ -1,85 +1,59 @@
 /**
- * Componente SEOHelmet reutilizable
- * DRY: Centraliza configuración de meta tags y elimina duplicación
+ * Metadatos de una página (BR-006, BR-140). El contenido de cada ruta (título, descripción, canonical, imagen y datos
+ * estructurados) lo arma `routeHead`, la misma función que usa el build para escribir el HTML estático: así lo que lee
+ * un buscador sin JavaScript y lo que pinta React no pueden contradecirse.
  */
 
 import { Helmet } from "react-helmet-async";
+import type { RouteKey } from "@/config/routes";
+import { useSiteContent } from "@/content/useSiteContent";
 import { SITE } from "@/config/constants";
-import type { RouteConfig } from "@/config/routes";
+import { routeHead, type RouteHead } from "@/seo/routeHead";
 import { serializeJsonLd } from "@/seo/structuredData";
 
-interface SEOHelmetProps {
-    /** Configuración de ruta desde ROUTES */
-    route?: RouteConfig;
-
-    /** Override manual para casos especiales */
-    title?: string;
-    description?: string;
-    canonicalPath?: string;
-
-    /** Imagen para Open Graph */
-    ogImage?: string;
-
-    /** Tipo de contenido Open Graph */
-    ogType?: "website" | "article" | "profile";
-
-    /** Evita que los buscadores indexen la página (por ejemplo, la política de privacidad) */
-    noindex?: boolean;
-
-    /**
-     * Datos estructurados (JSON-LD) de la página, uno o varios objetos (BR-006). Se generan con los mismos datos que
-     * muestra la página (`src/seo/structuredData.ts`), nunca copiados a mano.
-     */
-    jsonLd?: object | readonly object[];
-}
-
-export const SEOHelmet = ({
-    route,
-    title,
-    description,
-    canonicalPath,
-    ogImage,
-    ogType = "website",
-    noindex = false,
-    jsonLd
-}: SEOHelmetProps) => {
-    // Usar route si está disponible, sino usar overrides
-    const finalTitle = title || route?.title || SITE.name;
-    const finalDescription = description || route?.description || SITE.description;
-    const finalPath = canonicalPath || route?.path || "/";
-    const finalCanonical = `${SITE.domain}${finalPath}`;
-    const finalOgImage = ogImage || `${SITE.domain}/og-image.jpg`;
-    const jsonLdBlocks: readonly object[] = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+/** Las etiquetas de un `<head>` ya armado. También la usa la página «no encontrada», que no es una ruta de `ROUTES`. */
+export const HeadTags = ({ head }: { head: RouteHead }) => {
+    const { title, description, canonical, robots, image, jsonLd } = head;
 
     return (
         <Helmet>
             {/* Basic Meta Tags */}
-            <title>{finalTitle}</title>
-            <meta name="description" content={finalDescription} />
-            <link rel="canonical" href={finalCanonical} />
-            {noindex && <meta name="robots" content="noindex, follow" />}
+            <title>{title}</title>
+            <meta name="description" content={description} />
+            {canonical && <link rel="canonical" href={canonical} />}
+            {robots && <meta name="robots" content={robots} />}
 
             {/* Open Graph Meta Tags */}
-            <meta property="og:type" content={ogType} />
-            <meta property="og:title" content={finalTitle} />
-            <meta property="og:description" content={finalDescription} />
-            <meta property="og:url" content={finalCanonical} />
-            <meta property="og:image" content={finalOgImage} />
+            <meta property="og:type" content="website" />
+            <meta property="og:title" content={title} />
+            <meta property="og:description" content={description} />
+            {canonical && <meta property="og:url" content={canonical} />}
+            <meta property="og:image" content={image.url} />
+            <meta property="og:image:width" content={String(image.width)} />
+            <meta property="og:image:height" content={String(image.height)} />
+            <meta property="og:image:alt" content={image.alt} />
             <meta property="og:site_name" content={SITE.name} />
             <meta property="og:locale" content={SITE.locale} />
 
             {/* Twitter Card Meta Tags */}
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:title" content={finalTitle} />
-            <meta name="twitter:description" content={finalDescription} />
-            <meta name="twitter:image" content={finalOgImage} />
+            <meta name="twitter:title" content={title} />
+            <meta name="twitter:description" content={description} />
+            <meta name="twitter:image" content={image.url} />
+            <meta name="twitter:image:alt" content={image.alt} />
 
             {/* Datos estructurados: un script por objeto (BR-006) */}
-            {jsonLdBlocks.map((block, index) => (
+            {jsonLd.map((block, index) => (
                 <script key={index} type="application/ld+json">
                     {serializeJsonLd(block)}
                 </script>
             ))}
         </Helmet>
     );
+};
+
+/** Los metadatos de la ruta `route`, con el contenido vigente del sitio (el del build o el que haya dado la hoja). */
+export const SEOHelmet = ({ route }: { route: RouteKey }) => {
+    const content = useSiteContent();
+    return <HeadTags head={routeHead(route, content)} />;
 };

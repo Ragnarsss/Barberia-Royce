@@ -24,6 +24,15 @@ describe("analyticsEnabled (BR-044, ADR-007)", () => {
 
     expect(analyticsEnabled()).toBe(expected);
   });
+
+  // BR-140: el build decide qué páginas escribe con las variables del build, no con las del proceso que lo ejecuta.
+  it("con un entorno explícito usa ese y no el de import.meta.env", () => {
+    stub("", "");
+
+    expect(analyticsEnabled({ VITE_GA_MEASUREMENT_ID: "G-TEST123" })).toBe(true);
+    expect(analyticsEnabled({ VITE_VERCEL_ANALYTICS: "true" })).toBe(true);
+    expect(analyticsEnabled({})).toBe(false);
+  });
 });
 
 describe("la página de privacidad solo existe con analítica configurada (BR-044)", () => {

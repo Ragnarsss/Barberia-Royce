@@ -13,6 +13,7 @@ import "@fontsource-variable/fraunces/wght.css";
 
 import App from "./App.tsx";
 import { installChunkRecovery } from "./utils/chunkRecovery";
+import { clearPrerenderedHead } from "./seo/clearPrerenderedHead";
 
 // Recarga una vez si un chunk ya no existe tras un despliegue (BR-020).
 installChunkRecovery();
@@ -23,6 +24,9 @@ installChunkRecovery();
 if (import.meta.env.VITE_VERCEL_ANALYTICS === "true") {
   void import("./analytics/vercelAnalytics").then(({ installVercelAnalytics }) => installVercelAnalytics());
 }
+
+// El <head> que escribió el build para esta ruta (BR-140): SEOHelmet pone el suyo al montar, sin duplicados.
+clearPrerenderedHead();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

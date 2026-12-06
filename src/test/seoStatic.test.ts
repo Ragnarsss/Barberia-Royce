@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ROUTES } from "@/config/routes";
 import { SITE } from "@/config/constants";
+import { snapshot } from "@/content/snapshot";
+import { PRERENDER_PLACEHOLDER, renderHeadTags, routeHead } from "@/seo/routeHead";
 
 // BR-006 (RF-SEO-001, RF-SEO-003, RNF-SEO-002): lo que es un archivo estático se ata a la config con un test.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -29,9 +31,16 @@ describe("index.html (RNF-SEO-002)", () => {
     expect(JSON.parse(blocks[0])["@type"]).toBe("ItemList");
   });
 
-  it("RF-SEO-001: el locale es chileno", () => {
-    expect(indexHtml).toContain('property="og:locale" content="es_CL"');
-    expect(indexHtml).not.toContain("es_ES");
+  it("RF-SEO-001: el locale es chileno, y lo escribe routeHead en el HTML de cada ruta (no está fijo aquí)", () => {
+    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq }));
+
+    expect(head).toContain('property="og:locale" content="es_CL"');
+    expect(head).not.toContain("es_ES");
+    expect(indexHtml).not.toContain("og:locale");
+  });
+
+  it("BR-140: tiene el marcador donde el build pone el <head> de cada ruta, una sola vez", () => {
+    expect(indexHtml.split(PRERENDER_PLACEHOLDER)).toHaveLength(2);
   });
 });
 
@@ -96,6 +105,12 @@ describe("index.html no fija metadatos que dependen de la ruta (BR-106, hallazgo
     ["canonical", /<link[^>]*rel="canonical"/],
     ["og:url", /<meta[^>]*property="og:url"/],
     ["twitter:url", /<meta[^>]*name="twitter:url"/],
+    // BR-140: el título, la descripción y la imagen de cada ruta los pone el build (routeHead), no este archivo
+    ["título", /<title\b/],
+    ["description", /<meta[^>]*name="description"/],
+    ["og:title", /<meta[^>]*property="og:title"/],
+    ["og:image", /<meta[^>]*property="og:image"/],
+    ["twitter:image", /<meta[^>]*name="twitter:image"/],
   ])("no trae %s estático", (_name, pattern) => {
     expect(head).not.toMatch(pattern);
   });

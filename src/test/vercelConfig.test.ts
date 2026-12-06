@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const config = JSON.parse(readFileSync(resolve(root, "vercel.json"), "utf8")) as {
   redirects: { source: string; destination: string; statusCode?: number; permanent?: boolean }[];
-  rewrites: { source: string; destination: string }[];
+  rewrites?: { source: string; destination: string }[];
+  cleanUrls?: boolean;
+  trailingSlash?: boolean;
   headers: { source: string; headers: { key: string; value: string }[] }[];
 };
 const indexHtml = readFileSync(resolve(root, "index.html"), "utf8");
@@ -81,16 +83,18 @@ describe("vercel.json (BR-002, BR-013)", () => {
     expect(indexHtml).not.toMatch(/\son[a-z]+\s*=/i);
   });
 
-  it("CP-CONF-001: todo se reescribe a index.html excepto /assets, para que un chunk viejo dé 404", () => {
-    const [rewrite] = config.rewrites;
-    const matches = (path: string) => new RegExp(`^${rewrite.source}$`).test(path);
-
-    expect(rewrite.destination).toBe("/index.html");
-    expect(["/", "/servicios", "/no-existe"].every(matches)).toBe(true);
-    expect(matches("/assets/js/index-abc123.js")).toBe(false);
+  it("BR-140, CP-CONF-001: nada se reescribe a index.html: cada ruta tiene su archivo y lo demás cae en 404.html con estado 404", () => {
+    // Sin rewrite, Vercel sirve el archivo de cada ruta (`servicios.html` en `/servicios`) y, si no hay ninguno, el
+    // `404.html` del build. Un chunk viejo en `/assets` sigue dando 404 en vez de un HTML que el navegador no entendería.
+    expect(config.rewrites ?? []).toEqual([]);
   });
 
-  it("BR-133, CP-SUC-015: `/coquimbo` redirige a `/` con un 301 (no un 308), antes del rewrite de la SPA", () => {
+  it("BR-140: las URL no llevan extensión ni barra final: `/servicios` sirve servicios.html y `/servicios/` redirige", () => {
+    expect(config.cleanUrls).toBe(true);
+    expect(config.trailingSlash).toBe(false);
+  });
+
+  it("BR-133, CP-SUC-015: `/coquimbo` redirige a `/` con un 301 (no un 308)", () => {
     const redirect = config.redirects.find((entry) => entry.source === "/coquimbo");
 
     expect(redirect).toEqual({ source: "/coquimbo", destination: "/", statusCode: 301 });

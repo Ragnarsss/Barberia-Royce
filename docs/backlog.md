@@ -1568,7 +1568,7 @@ Criterios de aceptación:
 #### BR-140 — Prerender del `<head>` de cada ruta en el build
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-006, BR-133
-- Estado: Propuesta
+- Estado: En curso (2026-12-06, rama `feat/br-140-prerender-head`)
 - Historia de usuario: HU-SEO-001 (CA-01, CA-04)
 - RF/RNF: `RNF-SEO-003`, `RF-SEO-001`, `RF-SEO-002`, `RNF-SEO-002`, `RNF-DATOS-001`
 
@@ -1593,10 +1593,13 @@ Alcance:
    - El JSON-LD sale de `structuredData.ts`, con el contenido del build (`virtual:site-content`, el mismo que lee
      `ContentProvider` al arrancar). Así el HTML estático y lo que pinta React no divergen (`RNF-SEO-002`).
    - Ningún dato del negocio se escribe en el plugin (`RNF-DATOS-001`).
-3. **Sin duplicados al montar:** las etiquetas prerenderizadas llevan `data-rh="true"`, para que `react-helmet-async` las
-   tome como suyas y las reemplace en vez de sumar otras. Las de marca que quedan en `index.html` se quitan o se marcan
-   igual, y así se cierra el defecto de `RF-SEO-001`: «las metas de `index.html` y las de cada ruta quedan duplicadas en
-   el `<head>`».
+3. **Sin duplicados al montar:** las etiquetas prerenderizadas llevan una marca propia (`data-prerendered`), y
+   `main.tsx` las quita justo antes de montar React. Así quedan solo las que pone `SEOHelmet`. Las de marca de
+   `index.html` llevan la misma marca, y con eso se cierra el defecto de `RF-SEO-001`: «las metas de `index.html` y las
+   de cada ruta quedan duplicadas en el `<head>`».
+   > **Corrección (2026-12-06, al iniciar):** la ficha decía `data-rh="true"`. Con React 19, `react-helmet-async` v3
+   > no administra etiquetas que ya existen: renderiza las suyas y React las sube al `<head>` (`React19Dispatcher`), así
+   > que esa marca no evitaba los duplicados.
 4. **Vercel:** el archivo de cada ruta se sirve en su URL, sin barra final y sin redirecciones nuevas. Se revisa el
    orden entre los archivos estáticos y el rewrite a `index.html`, y si hace falta `cleanUrls` o `trailingSlash`. Una
    ruta inexistente sigue llegando a la SPA, con su «no encontrada». El script de arranque de `index.html` y su hash
@@ -1610,11 +1613,24 @@ Alcance:
    - `/privacidad` lleva `noindex` y solo existe con analítica;
    - el sitemap y los HTML generados cubren las mismas rutas indexables.
 
+> **Implementado (2026-12-06):** `index.html` trae un único marcador, `<!-- prerender:head -->`, y ya no fija título,
+> descripción, Open Graph ni Twitter Card: el plugin lo reemplaza en cada archivo y falla con un mensaje claro si falta.
+> La lógica es la función pura `prerenderPages`, con sus tests (el plugin solo la llama). `ROUTES` tiene claves tipadas
+> (`RouteKey`) y la tabla de datos estructurados es exhaustiva sobre ellas. La decisión queda en `ADR-011`. Pendiente:
+> verificar en el preview de Vercel el 404 y las redirecciones de `cleanUrls` (criterios 2, 5 y el `curl -I` de `/no-existe`).
+
 Fuera de alcance:
 - las imágenes nuevas (`BR-137`, que pasa a usar este mecanismo);
 - el HTML completo y el LCP (`BR-034`, opción B);
-- el `ItemList` fijo de `index.html` (`BR-111` punto 6);
-- responder 404 de verdad a las rutas inexistentes.
+- el `ItemList` fijo de `index.html` (`BR-111` punto 6).
+
+> **Alcance ajustado (2026-12-06, decisión del usuario):** entra el **404 de verdad**, que antes estaba fuera de
+> alcance. Como cada ruta real tiene su archivo, `vercel.json` deja de mandar todo a `index.html`. El build escribe un
+> `404.html`, una copia de la SPA con `noindex`, y Vercel la sirve con estado 404 a cualquier dirección que no existe.
+> React muestra ahí la «no encontrada» de siempre. Para que las URL sigan sin extensión y sin barra final se usan
+> `cleanUrls` y `trailingSlash: false`, y `/coquimbo` sigue dando 301. Se actualiza `vercelConfig.test.ts`.
+> Criterio extra: `curl -I` a `/no-existe` del preview responde 404 y el navegador muestra la «no encontrada», mientras
+> que `/servicios` y `/servicios/` terminan en 200 en `/servicios` (`CP-SUC-002`).
 
 Criterios de aceptación:
 1. `curl` a cada ruta del preview (`/`, `/la-serena`, `/servicios`, `/productos`, `/equipo`, `/ubicacion`, `/nosotros`,
@@ -1707,11 +1723,14 @@ Alcance:
    dueño cambia la dirección en la hoja, la imagen no cambia hasta que se actualiza `locationsData.ts`, que es el
    respaldo de origen. Las imágenes no se guardan en el repo.
 5. **Metadatos:**
-   - `SEOHelmet` usa la imagen de cada portada en `/` (o `/coquimbo` mientras no entre `BR-133`) y en `/la-serena`, y la
-     de marca en el resto de las rutas.
-   - Suma `og:image:width`, `og:image:height` y `og:image:alt`, y `twitter:image` apunta al mismo archivo.
-   - `index.html` usa la imagen de marca con sus medidas reales.
-   - Se borran `twitter-card.jpg`, `og-image.jpg`, `meta keywords` y `meta title`.
+   - `routeHead` (`src/seo/routeHead.ts`, `BR-140`) elige la imagen: la de cada portada en `/` y en `/la-serena`, y la de
+     marca en el resto de las rutas. Hoy toda ruta usa una sola constante, `SHARE_IMAGE`. Como `SEOHelmet` y el build
+     salen de esa función, el HTML estático y la página llevan la misma imagen.
+   - `og:image:width`, `og:image:height`, `og:image:alt` y `twitter:image:alt` ya los escribe `BR-140`; aquí se ponen las
+     medidas y el texto reales de cada imagen.
+   - Se borran `twitter-card.jpg` y `og-image.jpg`.
+   > **Actualización (2026-12-06, `BR-140`):** `index.html` ya no fija ningún metadato de ruta: ni `meta keywords` ni
+   > `meta title` (que este ticket pedía quitar) ni la imagen de marca. Los escribe el build, por ruta, desde `routeHead`.
 6. **Tests** en `seoStatic.test.ts`:
    - los archivos que nombran `index.html` y el manifest existen y tienen las medidas que declaran;
    - el `favicon.svg` no tiene `<image>`;
@@ -1729,8 +1748,8 @@ Criterios de aceptación:
    monograma (captura). La auditoría de manifest de Lighthouse no da advertencias de íconos.
 3. En el `<head>` renderizado del preview, `/la-serena` declara `og-la-serena`, la portada de Coquimbo `og-coquimbo` y
    `/servicios` `og-royce`, todas con 1200×630 y `alt` (test y comprobación en el preview) (HU-SEO-001 CA-01, CA-04).
-4. Un `curl` a cualquier ruta del preview devuelve en el HTML estático `og-royce` con sus medidas reales, y su URL
-   responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
+4. Un `curl` a `/servicios` del preview devuelve en el HTML estático `og-royce` con sus medidas reales, a `/la-serena`
+   `og-la-serena`, y la URL de cada imagen responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
 5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (se generan en el build desde ese archivo y un test comprueba que el generador la lee de ahí)
    (`RNF-DATOS-001`).
 6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100 (`CP-SEO-001`).
@@ -6292,7 +6311,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
-| BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Propuesta | BR-006, BR-133 |
+| BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | En curso | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se

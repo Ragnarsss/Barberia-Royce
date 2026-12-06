@@ -4,6 +4,7 @@ import path from "path";
 import tailwindcss from "@tailwindcss/vite";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 import { siteContentPlugin } from "./vite-plugins/siteContentPlugin";
+import { routeHeadPlugin } from "./vite-plugins/routeHeadPlugin";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +13,8 @@ export default defineConfig({
     tailwindcss(),
     // Contenido editable desde una hoja de Google, leído al construir (BR-040, ADR-008)
     siteContentPlugin(),
+    // Un HTML por ruta con su propio <head>, para quien no ejecuta JavaScript (BR-140)
+    routeHeadPlugin(),
     // Optimización automática de imágenes en build
     ViteImageOptimizer({
       // PNG optimization

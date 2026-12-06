@@ -30,7 +30,11 @@ export async function buildToTempDir(env: Record<string, string> = {}, options: 
       envDir: false,
       logLevel: "silent",
       // El optimizador de imágenes no aporta a estas pruebas y tarda varios segundos.
-      plugins: (config.plugins ?? []).flat().filter((plugin) => !(plugin && "name" in plugin && String(plugin.name).includes("image-optimizer"))),
+      plugins: (config.plugins ?? []).flat().filter((plugin) => {
+        const name = plugin && "name" in plugin ? String(plugin.name) : "";
+        // `route-head` parte del `index.html` del sitio (BR-140): con otra entrada (un fixture) no hay HTML del que partir.
+        return !name.includes("image-optimizer") && !(options.input && name === "route-head");
+      }),
       ...(options.logger ? { customLogger: options.logger } : {}),
       build: {
         ...config.build,

@@ -7,7 +7,6 @@ import { Search } from "lucide-react";
 import { filterProducts } from "@/components/products/filterProducts";
 import { ProductDialog } from "@/components/products/ProductDialog";
 import { ProductsCatalog } from "@/components/products/ProductsCatalog";
-import { ROUTES } from "@/config/routes";
 import { useSiteContent } from "@/content/useSiteContent";
 import { PRODUCT_CATEGORIES, type Product, type ProductCategory } from "@/types/product.types";
 import styles from "./ProductsPage.module.css";
@@ -34,7 +33,7 @@ export function ProductsPage() {
 
   return (
     <>
-      <SEOHelmet route={ROUTES.products} />
+      <SEOHelmet route="products" />
       <HoneycombPage title="Productos premium" subtitle="Las mejores marcas para tu cuidado diario">
         <div className={styles.filters}>
           <div className={styles.search}>

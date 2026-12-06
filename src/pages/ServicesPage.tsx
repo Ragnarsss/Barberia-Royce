@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { SEOHelmet } from "@/components/common/SEOHelmet/SEOHelmet";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHero } from "@/components/common/PageHero/PageHero";
-import { ROUTES } from "@/config/routes";
 import styles from "./ServicesPage.module.css";
 import { useSiteContent } from "@/content/useSiteContent";
 import { SERVICE_CATEGORIES } from "@/types/service.types";
@@ -20,7 +19,6 @@ export const ServicesPage = () => {
   } = useScrollContainer();
 
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory>("Todos");
-  const route = ROUTES.services;
 
   const filteredServices = selectedCategory === "Todos"
     ? servicesList
@@ -28,7 +26,7 @@ export const ServicesPage = () => {
 
   return (
     <div className={styles.page}>
-      <SEOHelmet route={route} />
+      <SEOHelmet route="services" />
 
       <PageHero
         title="Nuestros Servicios"

@@ -1,7 +1,7 @@
-import { Helmet } from "react-helmet-async";
+import { HeadTags } from "@/components/common/SEOHelmet/SEOHelmet";
 import { Link } from "react-router-dom";
 import { CalendarCheck, Home } from "lucide-react";
-import { SITE } from "@/config/constants";
+import { notFoundHead } from "@/seo/routeHead";
 import { useSiteContent } from "@/content/useSiteContent";
 import { useBookingUrl } from "@/branch/useBookingUrl";
 import { trackReserve } from "@/analytics/track";
@@ -12,10 +12,7 @@ export function NotFoundPage() {
   const bookingUrl = useBookingUrl();
   return (
     <section className={styles.container} aria-labelledby="not-found-title">
-      <Helmet>
-        <title>{`Página no encontrada | ${SITE.name}`}</title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
+      <HeadTags head={notFoundHead()} />
 
       <div className={styles.content}>
         <p className={styles.code} aria-hidden="true">
