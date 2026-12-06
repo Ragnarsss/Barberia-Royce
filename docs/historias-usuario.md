@@ -640,7 +640,7 @@ recibir clientes nuevos.
 - Riesgo: Alto — hoy el JSON-LD dice país `ES`, coordenadas `0,0`, una
   imagen inexistente y una calificación fija; el sitemap omite dos rutas.
   Publicar datos erróneos a Google es peor que no publicar nada.
-- RF relacionados: RF-SEO-001, RF-SEO-002, RF-SEO-003.
+- RF relacionados: RF-SEO-001, RF-SEO-002, RF-SEO-003, RF-SEO-004.
 - RNF impactados: RNF-SEO-001, RNF-SEO-002, RNF-SEO-003.
 - Casos de uso relacionados: —
 
@@ -654,6 +654,12 @@ recibir clientes nuevos.
   horario reales.
 - CA-03: Given `sitemap.xml`, When lo comparo con `ROUTES`, Then contiene
   todas las rutas públicas.
+- CA-04 (2026-12-06, `BR-137`, decisión del usuario): Given abro el sitio en
+  una pestaña, lo agrego a la pantalla de inicio o comparto un enlace, When veo
+  el ícono o la vista previa, Then el ícono es el monograma «RB» dorado sobre
+  fondo oscuro, nítido en cualquier tamaño, y la vista previa usa una imagen
+  de 1200×630: la de la sucursal en su portada y la de la marca en las demás
+  páginas.
 
 ### Reglas de negocio asociadas:
 
@@ -1490,7 +1496,7 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   café tierra a **verde hoja**, el café queda como apoyo, y los titulares y
   precios van en una serif cálida (Fraunces). Esto reemplaza lo de la
   paleta del 2026-11-23 respecto del color de los botones.
-- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012, RF-SUC-013.
+- RF relacionados: RF-SUC-005, RF-SUC-006, RF-SUC-007, RF-SUC-008, RF-SUC-009, RF-SUC-012, RF-SUC-013, RF-SUC-017.
 - RNF impactados: RNF-A11Y-003, RNF-A11Y-004, RNF-A11Y-005, RNF-PERF-001 ..
   RNF-PERF-003, RNF-PERF-005, RNF-MANT-004.
 - Casos de uso relacionados: Ninguno (no hay decisiones del cliente; el
@@ -1580,7 +1586,14 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   estoy en cualquier página, When toco el logo de la barra, Then llego a
   `/la-serena` con el hero completo (título, subtítulo, tarjetas y fotos de los
   costados a la vista), sin tener que recorrer otra vez su secuencia; con
-  Coquimbo llego a `/coquimbo`, arriba.
+  Coquimbo llego a `/coquimbo`, arriba. (Nota 2026-12-06, `BR-138`: en el
+  celular no hay secuencia y el logo lleva a `/la-serena` arriba.)
+- CA-17 (2026-12-06, `BR-138`, decisión del usuario): Given entro a
+  `/la-serena` desde un celular, When carga, Then veo el hero con la estructura
+  del de Coquimbo (la foto del local a pantalla completa, el lettering, el
+  título, el subtítulo completo y las tarjetas, con la barra visible) sin
+  tener que hacer scroll y sin la marca que se deshace en partículas; la
+  secuencia de CA-10 y CA-15 queda solo para escritorio.
 
 ### Reglas de negocio asociadas:
 

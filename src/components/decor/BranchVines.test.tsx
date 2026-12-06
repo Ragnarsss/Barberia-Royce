@@ -58,7 +58,7 @@ describe("BranchVines (BR-108)", () => {
   });
 
   it("CA-07: con Coquimbo no se renderiza ninguna enredadera y la sección queda igual", () => {
-    const { container } = renderAt("/coquimbo", "both");
+    const { container } = renderAt("/", "both");
 
     expect(container.querySelectorAll("svg")).toHaveLength(0);
     expect(screen.getByTestId("section")).toBeInTheDocument();

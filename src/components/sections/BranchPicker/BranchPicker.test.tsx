@@ -10,10 +10,10 @@ import { BranchPicker } from "./BranchPicker";
 const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "BranchPicker.module.css"), "utf8");
 
 describe("BranchPicker (BR-106)", () => {
-  it("CA-01: dos enlaces reales, uno a /coquimbo y otro a /la-serena, con el nombre de su sucursal", () => {
+  it("CA-01, BR-133: dos enlaces reales, uno a / (la portada de Coquimbo) y otro a /la-serena, con el nombre de su sucursal", () => {
     renderWithProviders(<BranchPicker />);
 
-    expect(screen.getByRole("link", { name: "Coquimbo" })).toHaveAttribute("href", "/coquimbo");
+    expect(screen.getByRole("link", { name: "Coquimbo" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "La Serena" })).toHaveAttribute("href", "/la-serena");
   });
 

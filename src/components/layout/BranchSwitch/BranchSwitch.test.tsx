@@ -53,13 +53,23 @@ describe("BranchSwitch (BR-105)", () => {
     expect(option("La Serena")).toHaveAttribute("aria-checked", "true");
   });
 
-  it("CA-06: en /coquimbo, elegir La Serena navega a /la-serena", async () => {
-    renderAt("/coquimbo");
+  it("CA-06, BR-133: en / (la portada de Coquimbo), elegir La Serena navega a /la-serena", async () => {
+    renderAt("/");
 
     await act(async () => option("La Serena").click());
 
     expect(screen.getByTestId("where")).toHaveTextContent("/la-serena");
     expect(option("La Serena")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("CA-06, CP-SUC-015, BR-133: en /la-serena, elegir Coquimbo navega a / y guarda Coquimbo", async () => {
+    renderAt("/la-serena");
+
+    await act(async () => option("Coquimbo").click());
+
+    expect(screen.getByTestId("where")).toHaveTextContent(/^\/$/);
+    expect(localStorage.getItem("royce:branch")).toBe("coquimbo");
+    expect(option("Coquimbo")).toHaveAttribute("aria-checked", "true");
   });
 
   it("CA-07: las flechas cambian de opción, con vuelta al principio, y llevan el foco a la nueva", async () => {

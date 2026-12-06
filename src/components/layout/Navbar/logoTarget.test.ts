@@ -11,12 +11,12 @@ describe("logoTarget: adónde lleva el logo (BR-128)", () => {
     expect(logoTarget({ branch: "la-serena", source: "url" })).toEqual({ to: "/la-serena", state: HERO_COMPLETE_STATE });
   });
 
-  it("criterio 3: con Coquimbo elegida, a su portada, arriba (no tiene secuencia que saltar)", () => {
-    expect(logoTarget({ branch: "coquimbo", source: "stored" })).toEqual({ to: "/coquimbo", state: undefined });
-    expect(logoTarget({ branch: "coquimbo", source: "url" })).toEqual({ to: "/coquimbo", state: undefined });
+  it("criterio 3, BR-133: con Coquimbo elegida, a su portada (`/`), arriba (no tiene secuencia que saltar)", () => {
+    expect(logoTarget({ branch: "coquimbo", source: "stored" })).toEqual({ to: "/", state: undefined });
+    expect(logoTarget({ branch: "coquimbo", source: "url" })).toEqual({ to: "/", state: undefined });
   });
 
-  it("criterio 3: sin sucursal elegida, a la portada para elegir", () => {
+  it("criterio 3, BR-133: sin sucursal elegida, también a `/`, que es la portada de Coquimbo", () => {
     expect(logoTarget({ branch: "coquimbo", source: "default" })).toEqual({ to: "/", state: undefined });
   });
 });

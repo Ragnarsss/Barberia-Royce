@@ -39,7 +39,7 @@ describe("useSiteText por sucursal (BR-110)", () => {
   };
 
   it.each([
-    ["/coquimbo", "De Coquimbo"],
+    ["/", "De Coquimbo"],
     ["/la-serena", "De La Serena"],
   ])("CA-04: en %s se ve el texto propio de esa sucursal", (route, expected) => {
     renderAt(route, content);
@@ -60,7 +60,7 @@ describe("useSiteText por sucursal (BR-110)", () => {
   });
 
   it("CA-06: sin la pestaña de Coquimbo (vacía), Coquimbo se ve con la base común, como antes", () => {
-    renderAt("/coquimbo", { texts: { "hero.lema": "Común" }, textsByBranch: { coquimbo: {}, "la-serena": { "hero.lema": "De La Serena" } } });
+    renderAt("/", { texts: { "hero.lema": "Común" }, textsByBranch: { coquimbo: {}, "la-serena": { "hero.lema": "De La Serena" } } });
 
     expect(lema()).toBe("Común");
   });

@@ -12,14 +12,7 @@
     <priority>1.0</priority>
   </url>
 
-  <!-- Portadas por sucursal (BR-106) -->
-  <url>
-    <loc>https://barberiaroyce.cl/coquimbo</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
+  <!-- Portada de La Serena (BR-106). La de Coquimbo es `/` (BR-133): `/coquimbo` redirige con un 301 y no va aquí. -->
   <url>
     <loc>https://barberiaroyce.cl/la-serena</loc>
     <lastmod>2026-11-23</lastmod>
