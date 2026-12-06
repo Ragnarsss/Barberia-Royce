@@ -1596,10 +1596,10 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   secuencia de CA-10 y CA-15 queda solo para escritorio.
 - CA-18 (2026-12-06, `BR-139`, decisión del usuario): Given entro a
   `/la-serena` en escritorio y bajo con el scroll, When las últimas
-  partículas de la marca terminan de apagarse, Then el título ya está
-  entrando desde abajo: entre la última partícula visible y la primera línea
-  del título hay a lo más unos 10 svh de scroll (una vuelta de rueda), no
-  3 o 4 con la pantalla en blanco. Lo medido antes y después va en el
+  partículas de la marca se van apagando, Then el título entra desde abajo
+  cuando quedan pocas (a lo más el 15 % de las partículas a la vista) y a
+  lo más a unos 10 svh de scroll (una vuelta de rueda) de la última, no 3
+  o 4 vueltas con la pantalla en blanco. Lo medido antes y después va en el
   registro de construcción.
 
 ### Reglas de negocio asociadas:

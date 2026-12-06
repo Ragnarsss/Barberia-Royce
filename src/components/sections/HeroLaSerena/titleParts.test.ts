@@ -22,9 +22,11 @@ describe("splitTitle: las partes son las líneas del título (BR-126 criterio 4)
 describe("titlePartRanges: cada parte entra cuando la anterior se asentó (BR-126 criterio 1)", () => {
   it("dos partes reparten el tramo del título, una después de la otra", () => {
     const [first, second] = titlePartRanges(HERO_SERENA_TIMELINE.title, 2);
+    // El punto medio sale de la configuración (BR-139 movió el inicio del título de 0,34 a 0,24).
+    const middle = (HERO_SERENA_TIMELINE.title[0] + HERO_SERENA_TIMELINE.title[1]) / 2;
     expect(first[0]).toBe(HERO_SERENA_TIMELINE.title[0]);
-    expect(first[1]).toBeCloseTo(0.39);
-    expect(second[0]).toBeCloseTo(0.39);
+    expect(first[1]).toBeCloseTo(middle);
+    expect(second[0]).toBeCloseTo(middle);
     expect(second[1]).toBe(HERO_SERENA_TIMELINE.title[1]);
   });
 

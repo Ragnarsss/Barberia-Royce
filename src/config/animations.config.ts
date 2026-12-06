@@ -369,7 +369,11 @@ export const HERO_SERENA_TIMELINE = {
     hint: [0, 0.04],
     // La explosión dura unas 190 svh de scroll (antes 70): con la sección de 710 svh (escritorio) son unas 8 vueltas de rueda
     explode: [0, 0.3],
-    title: [0.34, 0.44],
+    // El título entra cuando quedan pocas partículas, no después: la mayoría ya se apagó hacia 0,13 (10 %) y de 0,15 a 0,25
+    // solo queda la cola de chispas. La primera línea asoma unos 0,015 después de su inicio (nace 100 vh abajo): con 0,14
+    // asoma hacia 0,16, con ~4 % de las partículas. Con 0,34 quedaban ~55 svh en pantalla en blanco, de 4 a 5 vueltas de
+    // rueda (BR-139, HU-SUC-002 CA-18; lo mide `heroSerenaGap.e2e.test.ts`). El fin (0,44) no cambia.
+    title: [0.14, 0.44],
     // El neón del techo se dibuja abajo, detrás de las tarjetas, mientras entran, y se enciende cuando terminan
     neon: [0.56, 0.72],
     neonOn: [0.72, 0.74],

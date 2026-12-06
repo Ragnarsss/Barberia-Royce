@@ -5920,7 +5920,7 @@ Criterios de aceptación:
 #### BR-139 — Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114, BR-126, BR-127
-- Estado: Propuesta
+- Estado: En curso (rama `fix/br-139-hueco-hero-la-serena`; hecho en local, falta confirmar en el preview)
 - Historia de usuario: HU-SUC-002 (CA-18, CA-10, CA-15)
 - RF/RNF: `RF-SUC-018`, `RF-SUC-009`
 
@@ -5955,11 +5955,24 @@ primera línea asoma por el borde de abajo. Recorrido de 610 svh en las dos pant
 | `[0,24, 0,44]` | 1440x900 | 0,250 | 0,252 | 1,2 svh | 0,1 |
 | `[0,24, 0,44]` | 1280x720 | 0,258 | 0,254 | −2,4 svh | −0,2 |
 
-Las partículas dejan de verse hacia 0,25 (antes del 0,30 en que termina su tramo) y el título asoma unos 0,02 después de
-su inicio, porque nace 100 vh abajo. Por eso `0,26` no alcanza a 1440x900 y `0,24` sí.
+Las partículas dejan de verse hacia 0,25 (antes del 0,30 en que termina su tramo) y el título asoma unos 0,015 a 0,02
+después de su inicio, porque nace 100 vh abajo. Por eso `0,26` no alcanza a 1440x900 y `0,24` sí.
 
-**Arreglo (a confirmar con el usuario):** que el título entre mientras se apagan las últimas partículas, con
-`title: [0,24, 0,44]` (el valor de la medición que cumple el tope de 10 svh en las dos pantallas). El fin del tramo no cambia, así que `subtitle`, `cards`, `neon`, `rails`, `navbar` (`0,44`) y
+**Cuánto queda de las partículas** (2026-12-06, a pedido del usuario: que el texto entre «cuando queden pocas partículas»).
+La cantidad de partículas visibles (píxeles del lienzo con opacidad ≥ 10 %, como % del máximo, que está hacia 0,03) cae
+rápido: quedan ≤ 50 % hacia 0,07, ≤ 25 % hacia 0,10, ≤ 10 % hacia 0,13 y ≤ 5 % hacia 0,15; de 0,15 a 0,25 solo queda la cola
+de chispas. Con `0,24` el título asomaba cuando ya no quedaba ninguna.
+
+| `title` | Asoma en | Partículas que quedan (1440x900 / 1280x720) |
+|---|---|---|
+| `[0,24, 0,44]` | 0,252 / 0,254 | 0 % / 0 % |
+| `[0,16, 0,44]` | 0,176 / 0,180 | 3 % / 2 % |
+| `[0,14, 0,44]` | 0,158 / 0,162 | 5 % / 3 % |
+| `[0,12, 0,44]` | 0,140 / 0,144 | 8 % / 5 % |
+
+**Arreglo (decisión del usuario, 2026-12-06):** que el título entre cuando quedan pocas partículas, con
+`title: [0,14, 0,44]` (asoma con el 3 a 5 % de las partículas a la vista; `0,12` deja 5 a 8 % si se quiere más temprano).
+Cada línea del título dura más (0,15 de avance, unos 90 svh, contra los 61 de antes). El fin del tramo no cambia, así que `subtitle`, `cards`, `neon`, `rails`, `navbar` (`0,44`) y
 `complete` (`0,885`) quedan donde están. Cada línea del título dura más y el arco se ve más suave. Alternativas si la
 medición no alcanza: acortar `explode` a `[0, 0,26]` (es lo que el usuario alargó antes) o bajar la altura de la sección.
 
@@ -5976,9 +5989,10 @@ Fuera de alcance: el móvil (`BR-138` lo deja sin secuencia) y el tamaño o la d
 usuario. Si `BR-138` entra antes, su captura «como hoy» a 1280 px se compara con la secuencia ya ajustada.
 
 Criterios de aceptación:
-1. En escritorio, entre la última partícula visible y la primera línea del título hay como máximo 10 svh de scroll,
-   medido con Chrome real a 1440x900 y 1280x720 (HU-SUC-002 CA-18, `CP-SUC-018`). El tope es una propuesta por confirmar
-   con el usuario.
+1. En escritorio, entre la última partícula visible y la primera línea del título hay como máximo 10 svh de scroll, y
+   cuando asoma el título queda como máximo el 15 % de las partículas, medido con Chrome real a 1440x900 y 1280x720
+   (HU-SUC-002 CA-18, `CP-SUC-018`). Los dos topes son decisión del usuario (2026-12-06): el de 10 svh, confirmado; el de
+   15 %, su «cuando queden pocas partículas».
 2. El título termina de entrar en el mismo punto que hoy (`0,44`), y el subtítulo, las tarjetas, la barra, los carruseles y
    el aterrizaje del logo (`BR-128`) no se mueven (test de la línea de tiempo y capturas a 1280 px) (HU-SUC-002 CA-10,
    CA-15, CA-16).
@@ -6151,7 +6165,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
-| BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Propuesta | BR-114, BR-126, BR-127 |
+| BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
