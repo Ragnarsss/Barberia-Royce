@@ -1572,6 +1572,75 @@ Criterios de aceptación:
 > **Fuera de alcance (2026-11-30, decisión del usuario):** `heading-order` también falla en `/servicios` (el `h3` de cada
 > servicio, `_serviceName`, salta el nivel `h2`). No entra aquí; pendiente de decidir si lleva ticket propio.
 
+#### BR-137 — Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-115, BR-130
+- Estado: Propuesta
+- Historia de usuario: HU-SEO-001 (CA-04)
+- RF/RNF: `RF-SEO-004`, `RF-SEO-001`, `RNF-SEO-001`, `RNF-DATOS-001`
+
+**Origen (2026-12-06):** auditoría SEO pedida por el usuario. Los íconos y la imagen para compartir son de agosto y
+salieron de un PNG de baja resolución:
+- `public/favicon.svg` pesa 130 KB porque tiene un PNG incrustado (`<image>`), no trazados vectoriales.
+- `apple-touch-icon.png`, `favicon-96x96.png` y `web-app-manifest-192x192.png` / `-512x512.png` son ese PNG reescalado:
+  se ven borrosos y con bandas blancas a los lados. El manifest declara el mismo archivo como `any` y como `maskable`,
+  sin zona segura.
+- `og-image.jpg` mide 1200×628, aunque `index.html` declara 630. `twitter-card.jpg` es una copia exacta. Solo tiene la
+  dirección de Coquimbo, y `SEOHelmet` la usa en todas las rutas, `/la-serena` incluida.
+- `theme_color` no coincide: `#332b2b` en `site.webmanifest` y `#1a1a1a` en `index.html`.
+- `index.html` todavía lleva `meta name="keywords"` y `meta name="title"`, que los buscadores ignoran.
+
+Ahora existe el monograma en vector (`src/assets/logo-RB.svg`, `BR-115`), y de ahí se puede generar todo el paquete.
+
+> **Decidido (2026-12-06, decisión del usuario):** la base es `logo-RB.svg` con su dorado (`#c8a746`) sobre fondo oscuro
+> (`#1a1a1a`). Las imágenes para compartir son tres: una por sucursal, con su tema y su dirección, y una de marca, sin
+> dirección, para las páginas comunes.
+
+Alcance:
+1. **Favicon vectorial:** `favicon.svg` con los trazados de `logo-RB.svg`, en dorado sobre un fondo oscuro con esquinas
+   redondeadas, sin `<image>` y de 10 KB como máximo.
+2. **Íconos raster** generados desde ese SVG con `sharp`, que ya está instalado (sin dependencias nuevas, `ADR-001`):
+   - `favicon.ico` con 16, 32 y 48 px y `favicon-96x96.png`;
+   - `apple-touch-icon.png` de 180 px con fondo opaco;
+   - los íconos `any` de 192 y 512 px;
+   - un ícono `maskable` propio de 512 px, con el monograma dentro de la zona segura (círculo del 80 %).
+3. **Manifest:** el ícono `maskable` en su propio archivo, y `theme_color` y `background_color` iguales a los valores de
+   `index.html`.
+4. **Imágenes para compartir** de 1200×630: `og-coquimbo`, `og-la-serena` y `og-royce` (la de marca). Cada imagen de
+   sucursal lleva su tema, el lettering (`lettering.svg`), el monograma y su dirección. La de marca dice «Coquimbo · La
+   Serena».
+   **A decidir al iniciar (pregunta al usuario):** de dónde sale la dirección para no dejar un literal fuera de
+   `src/data/locationsData.ts` (`RNF-DATOS-001`). Las opciones son generar las imágenes en el build leyendo
+   `locationsData.ts`, o dejarlas fijas con un test que compare la dirección que llevan con la de `locationsData.ts`.
+5. **Metadatos:**
+   - `SEOHelmet` usa la imagen de cada portada en `/` (o `/coquimbo` mientras no entre `BR-133`) y en `/la-serena`, y la
+     de marca en el resto de las rutas.
+   - Suma `og:image:width`, `og:image:height` y `og:image:alt`, y `twitter:image` apunta al mismo archivo.
+   - `index.html` usa la imagen de marca con sus medidas reales.
+   - Se borran `twitter-card.jpg`, `og-image.jpg`, `meta keywords` y `meta title`.
+6. **Tests** en `seoStatic.test.ts`:
+   - los archivos que nombran `index.html` y el manifest existen y tienen las medidas que declaran;
+   - el `favicon.svg` no tiene `<image>`;
+   - hay un ícono `maskable` distinto del `any`;
+   - cada portada declara su imagen y las demás rutas la de marca.
+
+Fuera de alcance: que WhatsApp, Facebook y LinkedIn muestren la imagen de cada ruta. Esos rastreadores no ejecutan
+JavaScript y solo leen el `<head>` estático de `index.html`, así que hasta el prerender (`BR-034`) toda URL compartida
+muestra la imagen de marca.
+
+Criterios de aceptación:
+1. En Chrome, en modo claro y oscuro, la pestaña muestra el monograma dorado nítido, y `favicon.svg` pesa 10 KB o menos,
+   sin raster (HU-SEO-001 CA-04, `CP-SEO-004`).
+2. «Añadir a pantalla de inicio» en iOS y Android muestra el ícono nítido, sin bandas, y el maskable no recorta el
+   monograma (captura). La auditoría de manifest de Lighthouse no da advertencias de íconos.
+3. En el `<head>` renderizado del preview, `/la-serena` declara `og-la-serena`, la portada de Coquimbo `og-coquimbo` y
+   `/servicios` `og-royce`, todas con 1200×630 y `alt` (test y comprobación en el preview) (HU-SEO-001 CA-01, CA-04).
+4. Un `curl` a cualquier ruta del preview devuelve en el HTML estático `og-royce` con sus medidas reales, y su URL
+   responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
+5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (test o generación en el build)
+   (`RNF-DATOS-001`).
+6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100 (`CP-SEO-001`).
+
 ### Épica H — Calidad y CI
 
 #### BR-025 — Eliminar código muerto y dependencias sin uso
@@ -5783,6 +5852,71 @@ Criterios de aceptación:
 6. Capturas del botón y del modal a 390, 769 y 1280 px en las dos sucursales, y Lighthouse móvil de `/` sin bajar
    accesibilidad ni subir TBT frente a `BR-133`.
 
+#### BR-138 — Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-114, BR-127, BR-128
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-002 (CA-17, CA-08)
+- RF/RNF: `RF-SUC-017`, `RF-SUC-009`, `RF-SUC-013`, `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-A11Y-004`
+
+**Origen (2026-12-06):** auditoría SEO pedida por el usuario. En el celular, `/la-serena` repite la secuencia de
+escritorio (`HeroLaSerena.tsx`):
+- una sección de unos 710 svh con escenario fijo;
+- la marca que se deshace en partículas (`useBrandParticles`, que también muestrea en el móvil con
+  `PARTICLE_SETTINGS.mobile`);
+- el título y el subtítulo que dependen del scroll;
+- carruseles laterales;
+- las barras escondidas hasta que el hero se asienta (`useHeroIntroFlag`).
+
+El móvil es lo que más pesa en SEO (indexación mobile-first) y en las mediciones de campo. Con esta secuencia, el título y
+las tarjetas solo se ven después de varias pantallas de scroll, y en ese tramo no hay ninguna navegación a la vista. El
+hero de Coquimbo en el móvil es una sección de alto normal: foto a pantalla completa, el lettering como `h1`, el lema, el
+subtítulo y tres tarjetas, todo a la vista al cargar (`Hero.tsx:168-221`, `BR-061`).
+
+> **Decidido (2026-12-06, decisión del usuario):** la portada móvil de La Serena tiene la misma estructura que la de
+> Coquimbo. La presentación con partículas queda solo para escritorio.
+
+Alcance:
+1. **Variante móvil** (por debajo de `MEDIA.desktop`, mobile-first según `ADR-009`): una sección de alto normal con la
+   estructura del hero de Coquimbo.
+   - Fondo: la foto del local de La Serena (`LA_SERENA_PHOTOS`, hoy una sola, `BR-121`), a pantalla completa y con una
+     capa que asegura el contraste del texto.
+   - El lettering como `h1`, con el texto accesible «Barbería Royce en La Serena».
+   - El título (`heroserena.titulo`), el subtítulo completo (`heroserena.subtitulo`, sin escribirse letra por letra) y las
+     tres tarjetas (`heroserena.punto1` a `punto3`).
+   - Entrada con la misma coreografía que Coquimbo: aparece cuando sale el neón y respeta reducir movimiento. Todo con el
+     tema de La Serena (tokens, `ADR-002`) y los textos de la hoja (`useSiteText()`).
+2. **Nada de la secuencia en el móvil:** no se monta el lienzo ni `useBrandParticles`, ni los carruseles, el botón de
+   pausa, el indicador de scroll o los estilos atados al avance. Tampoco `useHeroIntroFlag` (las barras se ven desde el
+   inicio) ni `useHeroCompleteJump`.
+3. **Escritorio sin cambios:** desde 769 px, la secuencia de `BR-114`, `BR-126` y `BR-127` sigue igual, y con reducir
+   movimiento sigue la versión quieta de hoy.
+4. **Código:** dos componentes (escritorio y móvil) que se eligen con `useMediaQuery(MEDIA.desktop)`, sin `innerWidth`.
+   El módulo de partículas se carga con `lazy` / `import()` solo en escritorio, si la medición muestra que baja el JS de
+   `/la-serena` en el móvil. Si no, se documenta por qué no.
+5. **Logo de la barra (`BR-128`):** en el móvil, el logo lleva a `/la-serena` arriba, porque no hay secuencia que saltar.
+   `RF-SUC-013` se ajusta con esa nota.
+6. **Tests:**
+   - con `MEDIA.desktop` falso, no se monta el lienzo y las tarjetas y el título están en el DOM al cargar;
+   - con `MEDIA.desktop` verdadero, la secuencia sigue igual (los tests actuales);
+   - el texto accesible del `h1` es el mismo en las dos variantes.
+
+Fuera de alcance: las fotos nuevas del local (`BR-121`) y el preload de la imagen del hero de La Serena en el móvil. Ese
+preload va con `BR-111` punto 1, que ya quita el preload de Coquimbo en `/la-serena`. Se anota allí si esta foto pasa a
+ser el LCP.
+
+Criterios de aceptación:
+1. A 390 px, `/la-serena` muestra al cargar, sin hacer scroll, la foto del local, el lettering, el título, el subtítulo
+   completo y las tarjetas (o la primera, si no caben), con la barra visible (HU-SUC-002 CA-17, `CP-SUC-017`).
+2. A 390 px no hay ningún `<canvas>` en el DOM y la sección de Beneficios empieza justo después del hero, sin un tramo de
+   scroll vacío (test y captura).
+3. A 1280 px, la secuencia con partículas se ve como hoy (capturas antes y después) (HU-SUC-002 CA-10, CA-15).
+4. El texto sobre la foto cumple 4,5:1 (3:1 en texto grande) en `contrast.e2e.test.ts` (`RNF-A11Y-004`).
+5. Lighthouse móvil de `/la-serena` (mediana de 3) frente a `master`: el LCP y el TBT bajan o no empeoran, y el CLS es
+   ≤ 0,1 (HU-SUC-002 CA-08, `CP-PERF-001` .. `CP-PERF-003`).
+6. En el móvil, el logo de la barra desde `/servicios` deja `/la-serena` arriba. En escritorio sigue aterrizando con el
+   hero completo (HU-SUC-002 CA-16).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -5946,6 +6080,8 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
+| BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
+| BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
