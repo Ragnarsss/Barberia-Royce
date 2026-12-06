@@ -1527,6 +1527,33 @@ compartir un enlace) no.
 > (`BR-011`), ni diferir CSS (`BR-013`), ni dividir la home (`BR-035`)
 > lo mueven; con HTML prerenderizado el hero se pinta en el primer
 > pintado.
+>
+> **Evidencia nueva (2026-12-06, auditoría SEO, decisión del usuario: sigue en P1):** los rastreadores que arman la
+> vista previa de un enlace (WhatsApp, Facebook, LinkedIn) no ejecutan JavaScript y leen solo el `<head>` estático de
+> `index.html`. Por eso un enlace a `/la-serena`, `/servicios` o cualquier otra ruta se comparte con el título, la
+> descripción y la imagen generales del sitio, y la imagen de hoy (`og-image.jpg`) trae la dirección de Coquimbo. Las
+> imágenes por sucursal de `BR-137` solo llegan a esas vistas previas con el prerender. Con `BR-133` en `master`
+> (2026-12-06), las rutas a medir son las de `ROUTES`, con `/` como portada de Coquimbo.
+
+> **Alcance ajustado (2026-12-06, decisión del usuario):** se compararon cuatro caminos:
+> - **A:** prerender solo del `<head>`;
+> - **B:** prerender completo con el SSR de Vite y `react-dom/static`, sin cambiar de router;
+> - **C:** el modo framework de React Router 7 con `prerender`;
+> - **D:** reescribir el `<head>` en el borde con Vercel Edge Middleware.
+>
+> Quedan descartados los snapshots con un navegador sin interfaz, el HTML distinto para bots y migrar a otro framework.
+> El usuario eligió **A ya**, con su propio ticket (`BR-140`), que cubre `RNF-SEO-003` y las vistas previas al compartir.
+> Este spike se queda con **B**: medir si el HTML completo mejora el LCP real, con el letrero de neón incluido.
+> **C** solo se reconsidera si más adelante hace falta SSR o *loaders*. El alcance de abajo se lee así:
+> 1. Prototipo de B en dos o tres rutas (`/`, `/la-serena`, `/servicios`), sin fusionar a `master`.
+> 2. Medir, contra `master` con `BR-140`:
+>    - LCP y TBT con Lighthouse móvil, mediana de 3;
+>    - el costo de build;
+>    - las advertencias de hidratación;
+>    - qué pasa con los estados `initial="hidden"` de framer-motion, Lenis, el lienzo y el letrero de neón, que dura al
+>      menos 2,2 s.
+> 3. Escribir la decisión en el ADR que abre `BR-140`. Si B se adopta, se abre el ticket de implementación.
+> Depende además de `BR-140`.
 
 Alcance:
 1. Evaluar prerender estático de las 7 rutas en el build (plugin de
@@ -1537,6 +1564,72 @@ Criterios de aceptación:
 1. ADR escrito con la medición (HTML inicial de cada ruta, costo de build,
    impacto en la hidratación). Si se adopta, se abre el ticket de
    implementación.
+
+#### BR-140 — Prerender del `<head>` de cada ruta en el build
+
+- Prioridad: P1 · Esfuerzo: M · Depende de: BR-006, BR-133
+- Estado: Propuesta
+- Historia de usuario: HU-SEO-001 (CA-01, CA-04)
+- RF/RNF: `RNF-SEO-003`, `RF-SEO-001`, `RF-SEO-002`, `RNF-SEO-002`, `RNF-DATOS-001`
+
+**Origen (2026-12-06):** auditoría SEO y decisión del usuario. Es la opción A de las que comparó `BR-034`. Vercel
+devuelve el mismo `index.html` para todas las rutas (`vercel.json`, el rewrite `/((?!assets/).*)`), y los metadatos de
+cada página los pone `SEOHelmet` recién cuando React monta. WhatsApp, Facebook, LinkedIn y los buscadores que no
+ejecutan JavaScript ven en todas las rutas el título y la imagen generales, y esa imagen trae la dirección de Coquimbo
+(`RNF-SEO-003` sigue en «Propuesto»). Además, las imágenes por sucursal de `BR-137` no llegan a ninguna vista previa sin
+esto.
+
+Alcance:
+1. **Plugin de Vite** en `vite-plugins/`, junto a `siteContentPlugin.ts`.
+   - Al terminar el build, escribe un HTML por cada ruta que la app renderiza:
+     - las de `ROUTES`, con `/` como portada de Coquimbo y `/la-serena`;
+     - `/privacidad`, solo si el build tiene analítica (`analyticsEnabled()`).
+   - Cada HTML es una copia de `dist/index.html` con el `<head>` de la ruta: `<title>`, `description`, `canonical`,
+     `og:*` (título, descripción, URL, imagen con sus medidas y `alt`), `twitter:*`, `robots` cuando no es indexable y
+     el JSON-LD de esa página.
+   - El `<body>` no cambia: sigue siendo la SPA, sin hidratación nueva.
+2. **Una sola fuente para el `<head>`:** una función pura, por ejemplo `routeHead(route, content)` en `src/seo/`, arma
+   los metadatos de una ruta. La usan `SEOHelmet` (o las páginas) y el plugin.
+   - El JSON-LD sale de `structuredData.ts`, con el contenido del build (`virtual:site-content`, el mismo que lee
+     `ContentProvider` al arrancar). Así el HTML estático y lo que pinta React no divergen (`RNF-SEO-002`).
+   - Ningún dato del negocio se escribe en el plugin (`RNF-DATOS-001`).
+3. **Sin duplicados al montar:** las etiquetas prerenderizadas llevan `data-rh="true"`, para que `react-helmet-async` las
+   tome como suyas y las reemplace en vez de sumar otras. Las de marca que quedan en `index.html` se quitan o se marcan
+   igual, y así se cierra el defecto de `RF-SEO-001`: «las metas de `index.html` y las de cada ruta quedan duplicadas en
+   el `<head>`».
+4. **Vercel:** el archivo de cada ruta se sirve en su URL, sin barra final y sin redirecciones nuevas. Se revisa el
+   orden entre los archivos estáticos y el rewrite a `index.html`, y si hace falta `cleanUrls` o `trailingSlash`. Una
+   ruta inexistente sigue llegando a la SPA, con su «no encontrada». El script de arranque de `index.html` y su hash
+   en la CSP no cambian, y si cambiaran se actualiza `vercelConfig.test.ts`.
+5. **ADR nuevo** en `architecture.md`: prerender del `<head>` en el build. Se registran la comparación de `BR-034`
+   (A, B, C y D, con sus razones) y que B queda pendiente de la medición de ese spike.
+6. **Tests:**
+   - el build genera un HTML por ruta, con el título, la descripción, el canonical, la `og:image` y el JSON-LD que
+     `routeHead` da para ella;
+   - ningún `<head>` tiene metas repetidas;
+   - `/privacidad` lleva `noindex` y solo existe con analítica;
+   - el sitemap y los HTML generados cubren las mismas rutas indexables.
+
+Fuera de alcance:
+- las imágenes nuevas (`BR-137`, que pasa a usar este mecanismo);
+- el HTML completo y el LCP (`BR-034`, opción B);
+- el `ItemList` fijo de `index.html` (`BR-111` punto 6);
+- responder 404 de verdad a las rutas inexistentes.
+
+Criterios de aceptación:
+1. `curl` a cada ruta del preview (`/`, `/la-serena`, `/servicios`, `/productos`, `/equipo`, `/ubicacion`, `/nosotros`,
+   `/preguntas-frecuentes`) devuelve un HTML con su propio `<title>`, `description`, `canonical` y `og:url`, iguales a
+   los de `ROUTES` (HU-SEO-001 CA-01, `CP-SEO-003`).
+2. El depurador de compartir de Facebook (o `opengraph.xyz`) sobre `/la-serena` del preview muestra el título y la
+   descripción de La Serena, no los de la portada de Coquimbo (HU-SEO-001 CA-04).
+3. Con JavaScript, después de montar y de navegar entre rutas, el `<head>` tiene un solo `<title>`, una sola
+   `description` y un solo `canonical` (test y comprobación en el preview) (`RF-SEO-001`).
+4. La prueba de resultados enriquecidos de Google sobre `/`, `/la-serena` y `/preguntas-frecuentes` lee el JSON-LD
+   sin errores, y es el mismo que da `structuredData.ts` (`CP-SEO-002`).
+5. Entrar directo y recargar cada ruta sigue funcionando, `/coquimbo` sigue dando 301 a `/` y una ruta inexistente
+   muestra «no encontrada» (`CP-SUC-002`, `CP-SUC-015`).
+6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100, y el LCP, el TBT y el CLS no
+   empeoran frente a `master` (`CP-SEO-001`).
 
 ---
 
@@ -1609,9 +1702,10 @@ Alcance:
 4. **Imágenes para compartir** de 1200×630: `og-coquimbo`, `og-la-serena` y `og-royce` (la de marca). Cada imagen de
    sucursal lleva su tema, el lettering (`lettering.svg`), el monograma y su dirección. La de marca dice «Coquimbo · La
    Serena».
-   **A decidir al iniciar (pregunta al usuario):** de dónde sale la dirección para no dejar un literal fuera de
-   `src/data/locationsData.ts` (`RNF-DATOS-001`). Las opciones son generar las imágenes en el build leyendo
-   `locationsData.ts`, o dejarlas fijas con un test que compare la dirección que llevan con la de `locationsData.ts`.
+   **Decidido (2026-12-06, decisión del usuario):** las imágenes de sucursal se generan en el build, leyendo la dirección
+   de `src/data/locationsData.ts`, así que no queda ningún literal fuera de ese archivo (`RNF-DATOS-001`). Cuando el
+   dueño cambia la dirección en la hoja, la imagen no cambia hasta que se actualiza `locationsData.ts`, que es el
+   respaldo de origen. Las imágenes no se guardan en el repo.
 5. **Metadatos:**
    - `SEOHelmet` usa la imagen de cada portada en `/` (o `/coquimbo` mientras no entre `BR-133`) y en `/la-serena`, y la
      de marca en el resto de las rutas.
@@ -1637,7 +1731,7 @@ Criterios de aceptación:
    `/servicios` `og-royce`, todas con 1200×630 y `alt` (test y comprobación en el preview) (HU-SEO-001 CA-01, CA-04).
 4. Un `curl` a cualquier ruta del preview devuelve en el HTML estático `og-royce` con sus medidas reales, y su URL
    responde 200 con `image/jpeg` o `image/png` (`CP-SEO-004`).
-5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (test o generación en el build)
+5. La dirección de cada imagen de sucursal coincide con la de `locationsData.ts` (se generan en el build desde ese archivo y un test comprueba que el generador la lee de ahí)
    (`RNF-DATOS-001`).
 6. Lighthouse móvil de `/` y `/la-serena` (mediana de 3): el SEO se mantiene en 100 (`CP-SEO-001`).
 
@@ -2147,6 +2241,38 @@ Criterios de aceptación:
    de la épica J).
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-043).
+
+#### BR-141 — Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts`
+
+- Prioridad: P3 · Esfuerzo: S · Depende de: BR-140
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica, sin cambios para el visitante ni para el dueño.
+- RF/RNF: `RNF-MANT-001`
+
+**Origen (2026-12-06):** el usuario preguntó si `src/content/` necesita tantos archivos (19 módulos, unas 1.500 líneas sin
+contar los tests). La cadena de descarga, CSV, validación, combinación con el respaldo y entrega a React se justifica: la
+usan el build (`siteContentPlugin.ts`) y el navegador (`refreshContent.ts`, que se carga después de pintar). Quedan tres
+cosas por ordenar:
+- `sheetFormat.ts` (111 líneas, con `contentToSheet` y `slugify`) no lo importa el sitio. Solo lo usan
+  `resolveContent.test.ts` y `src/test/contentWiring.test.tsx`.
+- `siteContent.ts` (12 líneas) y `snapshot.ts` (24) son capas muy delgadas sobre el módulo virtual y el respaldo.
+- `schemas.ts` (441 líneas) valida todas las pestañas en un solo archivo.
+
+Alcance:
+1. Mover `sheetFormat.ts` y su test a `src/test/` como utilidad de pruebas, o eliminarlo si deja de hacer falta. Antes
+   se comprueba que ningún script ni la guía del dueño lo usan.
+2. Revisar `siteContent.ts` y `snapshot.ts`, y fusionarlos donde se usan si eso no rompe el límite con `vite-plugins/`
+   (las rutas relativas y sin el alias `@/` de `types.ts` y `business.ts`, `ADR-008`). Si se mantienen, que su
+   comentario diga por qué.
+3. Revisar `schemas.ts` con `calidad-codigo-auditor` y, si hace falta, partirlo por pestaña o extraer lo repetido, sin
+   cambiar el comportamiento: los tests actuales deben pasar sin tocarlos.
+4. Sin dependencias nuevas, como una librería de validación (`ADR-001`).
+
+Criterios de aceptación:
+1. Ningún archivo de `src/content/` queda importado solo por tests (comprobado con `grep` y anotado en el registro).
+2. `npm run test:run`, `npm run lint` y `npm run build` pasan, y el contenido que produce el build es idéntico al de
+   antes: se compara el módulo `virtual:site-content` generado con y sin el cambio (`RNF-MANT-001`).
+3. `calidad-codigo-auditor` sobre `src/content/` sin hallazgos de diseño abiertos, o cada uno anotado con su motivo.
 
 ### Épica L — Prueba social real
 
@@ -6062,7 +6188,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-031 | Lighthouse CI | H | P2 | S | Propuesta | BR-029, BR-002 |
 | BR-032 | Actualizar README | A | P2 | S | En curso | BR-001 |
 | BR-033 | Accesibilidad | G | P1 | S | Propuesta | — |
-| BR-034 | Spike prerender | G | P1 | M | Propuesta (spike) | BR-006 |
+| BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | Propuesta (spike) | BR-006, BR-140 |
 | BR-036 | Vercel Analytics por variable | I | P2 | S | En curso | BR-010 |
 | BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | En curso | BR-044, BR-030 |
 | BR-038 | Eventos de conversión y vistas por ruta | I | P2 | S | En curso | BR-037 |
@@ -6166,6 +6292,8 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
+| BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Propuesta | BR-006, BR-133 |
+| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
