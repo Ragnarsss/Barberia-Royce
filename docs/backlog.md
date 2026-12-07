@@ -1568,7 +1568,7 @@ Criterios de aceptación:
 #### BR-140 — Prerender del `<head>` de cada ruta en el build
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-006, BR-133
-- Estado: En curso (2026-12-06, rama `feat/br-140-prerender-head`)
+- Estado: Hecho (2026-12-06, rama `feat/br-140-prerender-head` → master, PR #95)
 - Historia de usuario: HU-SEO-001 (CA-01, CA-04)
 - RF/RNF: `RNF-SEO-003`, `RF-SEO-001`, `RF-SEO-002`, `RNF-SEO-002`, `RNF-DATOS-001`
 
@@ -1613,11 +1613,7 @@ Alcance:
    - `/privacidad` lleva `noindex` y solo existe con analítica;
    - el sitemap y los HTML generados cubren las mismas rutas indexables.
 
-> **Implementado (2026-12-06):** `index.html` trae un único marcador, `<!-- prerender:head -->`, y ya no fija título,
-> descripción, Open Graph ni Twitter Card: el plugin lo reemplaza en cada archivo y falla con un mensaje claro si falta.
-> La lógica es la función pura `prerenderPages`, con sus tests (el plugin solo la llama). `ROUTES` tiene claves tipadas
-> (`RouteKey`) y la tabla de datos estructurados es exhaustiva sobre ellas. La decisión queda en `ADR-011`. Pendiente:
-> verificar en el preview de Vercel el 404 y las redirecciones de `cleanUrls` (criterios 2, 5 y el `curl -I` de `/no-existe`).
+> Cómo se construyó y cómo se verificó: [registro de construcción](registro-construccion.md#br-140).
 
 Fuera de alcance:
 - las imágenes nuevas (`BR-137`, que pasa a usar este mecanismo);
@@ -6311,7 +6307,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
-| BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | En curso | BR-006, BR-133 |
+| BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
