@@ -11,8 +11,8 @@ React 19 · TypeScript 5.9 (`strict`) · Vite 7 (SWC) · React Router 7 · CSS M
 Necesitas Git y Node.js en la versión de [`.nvmrc`](.nvmrc) (con `nvm use` o `fnm use` queda lista).
 
 ```bash
-git clone https://github.com/Ragnarsss/barber-royce.git
-cd barber-royce
+git clone https://github.com/Ragnarsss/Barberia-Royce.git
+cd Barberia-Royce
 npm install
 npm run dev        # http://localhost:8888
 ```
