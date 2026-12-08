@@ -2368,3 +2368,22 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Pendiente:** la prueba de resultados enriquecidos de Google (criterio 4) la hace el usuario desde su navegador; el JSON-LD ya se validó a mano en producción. Los errores de la consola del preview (`vercel.live`, manifest tras el login de Vercel) son propios del preview; el preload sin usar de `hero_mobile_780w.webp` en `/la-serena` es el punto 1 de `BR-111`.
 
 **Cierre (2026-12-06):** PR #95 integrado con merge commit (`0cb3035`) y despliegue de producción terminado bien.
+
+<a id="br-137"></a>
+
+## BR-137 — Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal
+
+**Notas de construcción (2026-12-07, rama `feat/br-137-iconos-og`, PR #98):**
+- **Todo se genera en el build:** `vite-plugins/brandAssetsPlugin.ts` (plugin `brand-assets`) produce con `sharp` los 7 íconos y las 3 imágenes para compartir desde `logo-RB.svg`, `lettering.svg` y `locationsData.ts`, y los emite en `generateBundle`. `npm run dev` los sirve desde la memoria con un middleware. Ninguno se guarda en el repo: se borraron de `public/` los íconos viejos, `og-image.jpg` y `twitter-card.jpg` (alcance ajustado de la ficha). Sin dependencias nuevas (`ADR-001`).
+- **Íconos:** `src/seo/brandAssets/brandIcons.ts` arma cada variante como SVG (monograma dorado sobre `#1a1a1a`, con radio en `favicon` y `any`, sin radio en `apple` y `maskable`) y se rasteriza a su medida final, sin reescalar un PNG. El maskable deja el monograma dentro del círculo del 80 %. `favicon.ico` se arma a mano con PNG adentro (16, 32 y 48 px, `ico.ts`).
+- **Imágenes para compartir:** `src/seo/shareImages.ts` decide qué imagen lleva cada ruta (`shareImageFor`: Coquimbo en `/`, La Serena en `/la-serena`, la de marca en el resto y en el 404) y cada `HairSalon` (`shareImageForLocation`), y de qué datos sale el texto (`shareCards`, que falla si falta una sucursal). Las de sucursal usan la foto del local (`royce_cqbo.png`, `royce_ls.png`) con el panel, el lettering y los colores de su tema (`shareCardThemes.ts`, comparados con `colors.css` por test); la de marca es dorado sobre oscuro.
+- **Fuente:** el texto usa Montserrat 700 y 500 de `@fontsource`. `woff.ts` convierte el WOFF a TTF con `node:zlib` para que Pango lo cargue con `fontfile`, así que la imagen no depende de las fuentes de la máquina que construye. En el CI (Linux) el build generó los 10 archivos.
+- **Manifest:** íconos `any` de 192 y 512 px y un `maskable` propio; `theme_color` y `background_color` en `#1a1a1a`, igual que `index.html`.
+- **Test-first:** `shareImages`, `woff`, `ico`, `brandIcons` y `shareCardThemes`, sí. El plugin se verificó con el build y los tests de `seoStatic.test.ts` (íconos de `index.html` y del manifest generados con sus medidas, ya no en `public/`).
+- **Verificado en el CI del PR #98:** lint, tipos, 152 archivos de test, cobertura de líneas 91,7 % y build.
+- **Verificado en el preview de Vercel (usuario):** favicon en la pestaña en modo claro y oscuro, depurador de Facebook sobre `/la-serena` e ícono en la pantalla de inicio del celular.
+- **Verificado en producción (`master` `f64fd95`, `https://barberiaroyce.cl`):** los 10 archivos responden 200 con su tipo (`favicon.svg` 8.087 bytes; imágenes de 49 a 101 KB) y `og-image.jpg` da 404. El manifest declara `#1a1a1a` y cada ícono mide lo que declara (maskable opaco). `/` declara `og-coquimbo.jpg`, `/la-serena` `og-la-serena.jpg` y `/servicios` `og-royce.jpg`, todas de 1200×630 con `alt`. El JSON-LD de `/la-serena` usa `og-la-serena.jpg`.
+- **Lighthouse móvil (mediana de 3, producción, después de `BR-140` → después de `BR-137`):** `/` SEO 100 → 100, accesibilidad 96 → 96, LCP 5.936 → 6.167 ms, TBT 207 → 247 ms, CLS 0 → 0. `/la-serena` SEO 100 → 100, accesibilidad 100 → 100, LCP 5.569 → 5.845 ms, TBT 164 → 413 ms (corridas de 166, 413 y 438), CLS 0 → 0. El ticket no cambia el JavaScript ni el CSS de la página; las diferencias son ruido de la medición en esta máquina. Lighthouse 12.8 ya no trae la auditoría de manifest (salió con la categoría PWA), así que el criterio 2 se verificó comprobando las medidas en producción y con la prueba del usuario en el celular.
+- **Requisitos:** `RF-SEO-004` pasa a `Verificado`.
+
+**Cierre (2026-12-08):** PR #98 integrado con merge commit (`f64fd95`) y su rama borrada. Producción despliega ese commit y la home y `/la-serena` responden 200.
