@@ -49,8 +49,9 @@ src/
   types/                  tipos
   styles/                 global.css, reset.css, tokens/
   assets/                 imágenes originales + optimized/ (AVIF/WebP)
-vite-plugins/             plugin de Vite que lee la hoja al construir (BR-040, ADR-008)
-public/                   favicons, og-image, robots.txt, sitemap.xml, manifest
+vite-plugins/             plugins de Vite: la hoja (BR-040, ADR-008), el <head> de cada ruta (BR-140) y los íconos
+                          e imágenes para compartir (BR-137)
+public/                   robots.txt, sitemap.xml y manifest (los íconos y las imágenes para compartir los genera el build)
 docs/                     documentación del proceso (ver ../CLAUDE.md)
 ```
 
@@ -558,8 +559,8 @@ No hay gestor de estado global (ADR-004).
   - **Migrar a otro framework** (Next.js, Astro): desproporcionado para este sitio.
 - **Consecuencias:** `index.html` ya no fija título, descripción, Open Graph ni Twitter Card (un test lo comprueba), y
   `public/sitemap.xml` y los archivos generados cubren las mismas rutas (`prerenderPages.test.ts`). El `ItemList` fijo de
-  servicios sigue en todas las páginas (`BR-111`, punto 6). Con `BR-137`, cada portada podrá declarar su propia imagen para
-  compartir.
+  servicios sigue en todas las páginas (`BR-111`, punto 6). Desde `BR-137`, cada portada declara su propia imagen para
+  compartir (`shareImageFor` en `src/seo/shareImages.ts`).
 - **Disparador para revisar:** que el spike `BR-034` mida una mejora real del LCP con HTML completo; que se necesiten
   rutas con parámetros (`/servicios/:id`), que este esquema de un archivo por ruta no cubre; o que Vercel cambie cómo
   sirve `404.html`.
@@ -590,6 +591,7 @@ No hay gestor de estado global (ADR-004).
 | Cambiar título o descripción de una página | `ROUTES` en `src/config/routes.ts` |
 | Agregar un servicio, barbero, producto o pregunta | `src/data/` |
 | Cambiar un color, espaciado o radio | `src/styles/tokens/` |
+| Cambiar los íconos o las imágenes para compartir | `src/seo/brandAssets/` (dibujo y colores) y `src/seo/shareImages.ts` (qué imagen lleva cada ruta); los archivos los escribe `vite-plugins/brandAssetsPlugin.ts` al construir, con la dirección de `src/data/locationsData.ts` |
 | Adaptar un componente a otro ancho de pantalla | Base móvil y `@media (min-width: …)` con los cortes de `ADR-009`; en TypeScript, `useMediaQuery(MEDIA.…)` de `src/config/breakpoints.ts` |
 | Ajustar una animación de entrada o un parallax | `src/config/animations.config.ts` |
 | Hacer que algo se vea distinto en Coquimbo y La Serena | Los cuatro niveles de `ADR-010`: token bajo `[data-branch]`, mapa `Record<Branch, …>`, variante de componente o composición de la portada |
