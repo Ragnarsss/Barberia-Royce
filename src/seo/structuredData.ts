@@ -2,6 +2,7 @@ import { parseDays } from "@/content/days";
 import type { Business } from "@/content/types";
 import type { FAQ } from "@/types/faq.types";
 import type { Location, ScheduleItem } from "@/types/location.types";
+import { shareImageForLocation } from "./shareImages";
 
 /**
  * Datos estructurados (JSON-LD) de las sucursales y de las preguntas frecuentes (BR-006, HU-SEO-001 CA-02, HU-INFO-005 CA-03).
@@ -138,7 +139,7 @@ export function hairSalonJsonLd({
       "@id": `${site.domain}/ubicacion#${location.id}`,
       name: location.name,
       url: `${site.domain}/ubicacion`,
-      image: `${site.domain}/og-image.jpg`,
+      image: shareImageForLocation(location.id).url,
       description: site.description,
       telephone: telephoneOf(location.phone),
       email: location.email,

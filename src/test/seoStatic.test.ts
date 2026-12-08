@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { BRANCH_THEME_COLOR } from "@/config/branches";
 import { ROUTES } from "@/config/routes";
 import { SITE } from "@/config/constants";
 import { snapshot } from "@/content/snapshot";
 import { PRERENDER_PLACEHOLDER, renderHeadTags, routeHead } from "@/seo/routeHead";
+import { BRAND_ICONS } from "@/seo/brandAssets/brandIcons";
 
 // BR-006 (RF-SEO-001, RF-SEO-003, RNF-SEO-002): lo que es un archivo estático se ata a la config con un test.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -72,17 +74,51 @@ describe("site.webmanifest (RF-SEO-001)", () => {
   const colors = read("src/styles/tokens/colors.css");
   const token = (name: string) => colors.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1].toLowerCase();
 
-  it("el tema y el fondo son los oscuros del sitio, tomados de los tokens (no el blanco por defecto)", () => {
-    expect(manifest.theme_color.toLowerCase()).toBe(token("color-accent-900"));
+  it("BR-137: el tema y el fondo son el oscuro del sitio, el mismo de `theme-color` en index.html", () => {
+    const themeColor = indexHtml.match(/<meta name="theme-color" content="(#[0-9a-fA-F]{6})"/)?.[1].toLowerCase();
+
+    expect(themeColor).toBe(BRANCH_THEME_COLOR.coquimbo);
+    expect(manifest.theme_color.toLowerCase()).toBe(themeColor);
     expect(manifest.background_color.toLowerCase()).toBe(token("color-primary-500"));
-    expect(manifest.theme_color.toLowerCase()).not.toBe("#ffffff");
-    expect(manifest.background_color.toLowerCase()).not.toBe("#ffffff");
   });
 
-  it("cada ícono va como `any` y como `maskable`: con solo `maskable`, algunos sistemas lo recortan", () => {
-    for (const size of ["192x192", "512x512"]) {
-      const purposes = manifest.icons.filter((icon) => icon.sizes === size).map((icon) => icon.purpose);
-      expect(purposes.sort()).toEqual(["any", "maskable"]);
+  it("CP-SEO-004: cada ícono es uno de los que genera el build, con la medida y la variante que declara", () => {
+    for (const icon of manifest.icons) {
+      const generated = BRAND_ICONS.find((item) => `/${item.file}` === icon.src);
+      expect(generated, icon.src).toBeDefined();
+      expect(icon.sizes).toBe(`${generated!.size}x${generated!.size}`);
+      expect(icon.purpose).toBe(generated!.variant === "maskable" ? "maskable" : "any");
+    }
+  });
+
+  it("CP-SEO-004: hay `any` de 192 y 512 px y un `maskable` en su propio archivo (antes era el mismo, sin zona segura)", () => {
+    const any = manifest.icons.filter((icon) => icon.purpose === "any");
+    const maskable = manifest.icons.filter((icon) => icon.purpose === "maskable");
+
+    expect(any.map((icon) => icon.sizes).sort()).toEqual(["192x192", "512x512"]);
+    expect(maskable).toHaveLength(1);
+    expect(any.map((icon) => icon.src)).not.toContain(maskable[0].src);
+  });
+});
+
+describe("los íconos de index.html (CP-SEO-004, BR-137)", () => {
+  const generated = new Set(["/favicon.svg", "/favicon.ico", ...BRAND_ICONS.map((icon) => `/${icon.file}`)]);
+  const links = [...indexHtml.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g)].map((match) => match[0]);
+
+  it("cada ícono que nombra lo genera el build, y la medida declarada es la del archivo", () => {
+    expect(links.length).toBeGreaterThanOrEqual(4);
+    for (const link of links) {
+      const href = link.match(/href="([^"]+)"/)![1];
+      expect(generated.has(href), href).toBe(true);
+      const sizes = link.match(/sizes="(\d+)x\d+"/)?.[1];
+      const icon = BRAND_ICONS.find((item) => `/${item.file}` === href);
+      if (sizes) expect(icon?.size, href).toBe(Number(sizes));
+    }
+  });
+
+  it("los íconos y las imágenes para compartir ya no están en public/: los escribe el build", () => {
+    for (const file of ["favicon.svg", "favicon.ico", "og-image.jpg", "twitter-card.jpg", ...BRAND_ICONS.map((icon) => icon.file)]) {
+      expect(existsSync(resolve(root, "public", file)), file).toBe(false);
     }
   });
 });
