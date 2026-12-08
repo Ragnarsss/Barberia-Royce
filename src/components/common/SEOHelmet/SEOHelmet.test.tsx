@@ -18,7 +18,7 @@ describe("SEOHelmet", () => {
 
     await waitFor(() => expect(metaContent('meta[property="og:locale"]')).toBe("es_CL"));
     expect(metaContent('meta[property="og:title"]')).toBe(ROUTES.products.title);
-    expect(metaContent('meta[property="og:image"]')).toMatch(/og-image\.jpg$/);
+    expect(metaContent('meta[property="og:image"]')).toMatch(/og-royce\.jpg$/);
     expect(metaContent('meta[property="og:image:width"]')).toBe("1200");
     expect(metaContent('meta[property="og:image:alt"]')).not.toBe("");
   });

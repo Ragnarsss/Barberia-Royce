@@ -2,7 +2,10 @@ import { BRANCH_LOCATION_ID } from "@/config/branches";
 import { SITE } from "@/config/constants";
 import { ROUTES, type RouteKey } from "@/config/routes";
 import type { SiteContent } from "@/content/types";
+import { shareImageFor, type ShareImage } from "./shareImages";
 import { faqPageJsonLd, hairSalonJsonLd, serializeJsonLd } from "./structuredData";
+
+export type { ShareImage };
 
 /**
  * El `<head>` de cada ruta (BR-140, RNF-SEO-003): una sola función que usan la página (`SEOHelmet`, al montar) y el
@@ -12,13 +15,6 @@ import { faqPageJsonLd, hairSalonJsonLd, serializeJsonLd } from "./structuredDat
 
 /** Lo que el `<head>` necesita del contenido editable: el del build o, en el navegador, el que haya dado la hoja. */
 export type HeadContent = Pick<SiteContent, "business" | "locations" | "faq">;
-
-export interface ShareImage {
-  url: string;
-  width: number;
-  height: number;
-  alt: string;
-}
 
 export interface RouteHead {
   title: string;
@@ -38,14 +34,6 @@ export const PRERENDERED_ATTR = "data-prerendered";
 
 /** Dónde pone el build el `<head>` de cada ruta: un comentario de `index.html`, que Vite conserva. */
 export const PRERENDER_PLACEHOLDER = "<!-- prerender:head -->";
-
-/** Imagen para compartir de todo el sitio, con sus medidas reales. `BR-137` la reemplaza por una por sucursal. */
-const SHARE_IMAGE: ShareImage = {
-  url: `${SITE.domain}/og-image.jpg`,
-  width: 1200,
-  height: 628,
-  alt: `${SITE.name}, barbería en Coquimbo y La Serena`,
-};
 
 const salonsOf = ({ business, locations }: Pick<HeadContent, "business" | "locations">, locationId?: string) =>
   hairSalonJsonLd({
@@ -82,7 +70,7 @@ export function routeHead(key: RouteKey, content: HeadContent): RouteHead {
     description: route.description,
     canonical: `${SITE.domain}${route.path}`,
     robots: route.indexable === false ? "noindex, follow" : undefined,
-    image: SHARE_IMAGE,
+    image: shareImageFor(key),
     jsonLd: JSON_LD[key](content),
   };
 }
@@ -92,7 +80,7 @@ export function notFoundHead(): RouteHead {
     title: `Página no encontrada | ${SITE.name}`,
     description: SITE.description,
     robots: "noindex",
-    image: SHARE_IMAGE,
+    image: shareImageFor("notFound"),
     jsonLd: [],
   };
 }

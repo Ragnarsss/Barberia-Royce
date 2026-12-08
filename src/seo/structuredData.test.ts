@@ -1,14 +1,11 @@
-import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BOOKING, SITE, SOCIAL_MEDIA } from "@/config/constants";
 import { snapshot } from "@/content/snapshot";
 import { locationsList } from "@/data/locationsData";
+import { shareCards, shareImageForLocation } from "./shareImages";
 import { faqPageJsonLd, geoFromMapUrl, hairSalonJsonLd, openingHoursSpecification, serializeJsonLd } from "./structuredData";
 
 // BR-006 (HU-SEO-001 CA-02, HU-INFO-005 CA-03): los datos estructurados salen de los mismos datos que muestra la página.
-const publicDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../public");
 const salons = hairSalonJsonLd({ site: SITE, business: snapshot.business, locations: locationsList });
 
 describe("hairSalonJsonLd (CP-SEO-002-N: el JSON-LD coincide con src/config/)", () => {
@@ -45,11 +42,12 @@ describe("hairSalonJsonLd (CP-SEO-002-N: el JSON-LD coincide con src/config/)", 
     }
   });
 
-  it("CA-02: la imagen es un archivo que existe en public/ y la URL es absoluta", () => {
-    for (const salon of salons) {
-      expect(salon.image.startsWith(`${SITE.domain}/`)).toBe(true);
-      expect(existsSync(resolve(publicDir, salon.image.replace(`${SITE.domain}/`, "")))).toBe(true);
-    }
+  it("CA-02 (BR-137): cada sucursal declara su propia imagen para compartir, una de las que genera el build, con URL absoluta", () => {
+    const generated = shareCards(locationsList).map((card) => `${SITE.domain}/${card.file}`);
+
+    expect(salons.map((salon) => salon.image)).toEqual(locationsList.map((location) => shareImageForLocation(location.id).url));
+    expect(new Set(salons.map((salon) => salon.image)).size).toBe(locationsList.length);
+    for (const salon of salons) expect(generated).toContain(salon.image);
   });
 
   it("CA-02: las redes y la reserva salen de la config, y la reserva va a AgendaPro, no a un ancla que no existe", () => {
