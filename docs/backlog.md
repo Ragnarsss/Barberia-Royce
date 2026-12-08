@@ -1684,7 +1684,7 @@ Criterios de aceptación:
 #### BR-137 — Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-115, BR-130
-- Estado: Propuesta
+- Estado: En curso (2026-12-07, rama `feat/br-137-iconografia-og`)
 - Historia de usuario: HU-SEO-001 (CA-04)
 - RF/RNF: `RF-SEO-004`, `RF-SEO-001`, `RNF-SEO-001`, `RNF-DATOS-001`
 
@@ -1740,6 +1740,13 @@ Alcance:
 Fuera de alcance: que WhatsApp, Facebook y LinkedIn muestren la imagen de cada ruta. Esos rastreadores no ejecutan
 JavaScript y solo leen el `<head>` estático de `index.html`, así que hasta el prerender (`BR-034`) toda URL compartida
 muestra la imagen de marca.
+> **Actualización (2026-12-07):** ya no aplica. Desde `BR-140` el HTML de cada ruta trae su `<head>`, así que esos
+> rastreadores ven la imagen de cada portada.
+
+> **Alcance ajustado (2026-12-07, al implementar):** los íconos tampoco se guardan en el repo. Como las imágenes para
+> compartir, los genera el build desde `logo-RB.svg`, y `npm run dev` los sirve desde la memoria. Se borran de `public/`
+> todos los íconos y las dos imágenes viejas. El texto de las imágenes usa Montserrat del propio repo (`@fontsource`),
+> así que no depende de las fuentes de la máquina que construye.
 
 Criterios de aceptación:
 1. En Chrome, en modo claro y oscuro, la pestaña muestra el monograma dorado nítido, y `favicon.svg` pesa 10 KB o menos,
@@ -6145,6 +6152,34 @@ Criterios de aceptación:
 4. Lighthouse móvil y de escritorio de `/la-serena` (mediana de 3): sin cambios en TBT ni CLS frente a `master`
    (`CP-PERF-002`, `CP-PERF-003`).
 
+#### BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
+
+- Prioridad: P3 · Esfuerzo: M · Depende de: BR-116
+- Estado: Propuesta
+- Historia de usuario: HU-SUC-002, HU-EXP-004
+- RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`, `RNF-A11Y-004`
+
+**Origen (2026-12-07, pedido del usuario):** hay cinco imágenes nuevas, todavía sin versionar, en `src/assets/`:
+`nico_og.png`, `almighty.png`, `dref.png`, `platense_jugadores.png` y `lettering.png`. El usuario quiere usarlas para
+«hacer algo interesante» con la prueba social de la portada de La Serena (`SocialProof1` y `SocialProof2` en
+`LaSerenaPage.tsx`). Se descartaron como fondo de las imágenes para compartir de `BR-137`.
+
+Alcance:
+1. **Dirección visual primero:** con la skill `diseno-visual`, tres propuestas para la prueba social de La Serena con
+   esas fotos. El usuario elige una antes de escribir código, y la decisión se anota en esta ficha con fecha.
+2. **Imágenes optimizadas:** las fotos (de 1,4 a 1,9 MB en PNG) se publican en `src/assets/optimized/` en AVIF/WebP
+   con varios anchos, con `width` y `height`, y ninguna pesa más de 300 KB (`RNF-PERF-004`).
+3. Solo cambia La Serena: con Coquimbo, las secciones se ven igual que hoy.
+4. Se definen el texto alternativo de cada foto y, si aparecen personas reconocibles, que el dueño tenga su permiso.
+
+Criterios de aceptación:
+1. La propuesta elegida está anotada en esta ficha y se ve en `/la-serena` del preview, en escritorio y en móvil
+   (HU-SUC-002, HU-EXP-004).
+2. Ninguna imagen servida pesa más de 300 KB, y el CLS de `/la-serena` sigue en 0,1 o menos (`CP-PERF-002`, `CP-PERF-004`).
+3. El texto sobre las fotos tiene un contraste de 4,5:1 o más (`CP-A11Y-004`), y con `prefers-reduced-motion` la sección se
+   ve quieta.
+4. La portada de Coquimbo no cambia (captura antes y después).
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -6308,11 +6343,12 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
-| BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Propuesta | BR-115, BR-130 |
+| BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | En curso | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | En curso | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
+| BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | Propuesta | BR-116 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
