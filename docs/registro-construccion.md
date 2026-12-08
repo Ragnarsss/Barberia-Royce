@@ -2348,3 +2348,23 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Verificado:** el CI del PR #90 en verde (lint, tipos, tests, build y auditoría) y el criterio 3 en el preview de Vercel (navegación, cambio de sucursal y 404), revisado por el usuario.
 
 **Cierre (2026-12-06):** PR #90 integrado con merge commit (`9415d33`) y su rama borrada. El despliegue de producción de ese commit terminó bien, y en `https://barberiaroyce.cl` la home, `/servicios` y `/la-serena` responden 200.
+
+<a id="br-140"></a>
+
+## BR-140 — Prerender del `<head>` de cada ruta en el build
+
+**Notas de construcción (2026-12-06, rama `feat/br-140-prerender-head`, PR #95):**
+- **Decisión:** opción A de las que comparó `BR-034` (el `<head>` de cada ruta se escribe en el build); el HTML completo con SSR queda como spike `BR-034`. React Router en modo framework y un middleware en el borde se descartaron. Todo está en `ADR-011`.
+- **Una sola fuente:** `routeHead(key, content)` (`src/seo/routeHead.ts`) arma título, descripción, canonical, Open Graph, Twitter Card, `robots` y JSON-LD. Lo usan `SEOHelmet` (en el navegador) y `prerenderPages` (en el build), así que no divergen. `ROUTES` tiene claves tipadas (`RouteKey`) y la tabla de JSON-LD es exhaustiva sobre ellas.
+- **Build:** `vite-plugins/routeHeadPlugin.ts` carga el código de `src/` con un servidor de Vite interno, toma el contenido de `siteContentPlugin` (por su `api`) y escribe un HTML por ruta (más `/privacidad` solo con analítica) y un `404.html` con `noindex`. `index.html` trae solo el marcador `<!-- prerender:head -->`, y el plugin falla con un mensaje claro si falta.
+- **Sin duplicados:** con React 19, `react-helmet-async` v3 no administra etiquetas que ya existen. Las del build llevan `data-prerendered` y `main.tsx` las quita antes de montar (`clearPrerenderedHead`). Se comprobó que sin esa llamada el e2e falla con 2 de cada etiqueta. La ficha decía `data-rh`; se corrigió.
+- **Vercel:** `vercel.json` sin rewrite a `index.html`, con `cleanUrls: true` y `trailingSlash: false`. Una dirección inexistente responde 404 con la «no encontrada», `/servicios/` redirige a `/servicios` y `/coquimbo` sigue dando 301.
+- **Test-first:** `routeHead`, `prerenderPages` y `clearPrerenderedHead`, sí. El plugin y el e2e se escribieron después. `src/test/headPrerender.e2e.test.ts` corre en Chrome real contra el sitio construido y servido como Vercel (`staticSite.ts`); `SITE_DIST` permite usar un `dist/` ya construido, porque en Windows construir dentro de vitest falla (`vite:html-inline-proxy`, también en `master`).
+- **Verificado en local:** lint, tipos y build en verde; 146 archivos y 1.590 tests en verde antes del e2e, y 11 tests e2e en Chrome real.
+- **Verificado en el preview de Vercel (usuario):** 404 en `/no-existe`, redirección de `/servicios/`, 301 de `/coquimbo` y el fuente de `/la-serena`.
+- **Verificado en producción (`master` `0cb3035`):** `/coquimbo99` 404 con `noindex`; `/servicios/` 308 a `/servicios`; `/coquimbo` 301 a `/`; cada ruta con su título y su canonical; JSON-LD válido y distinto por página (`/` HairSalon de Coquimbo, `/la-serena` el de La Serena, `/ubicacion` ambos, `/preguntas-frecuentes` FAQPage con 12 preguntas, `/servicios` ninguno). El depurador de compartir de Facebook sobre `/la-serena` lo probó el usuario.
+- **Lighthouse móvil (mediana de 3, antes → después):** `/` SEO 100 → 100, accesibilidad 96 → 96, LCP 6.001 → 5.936 ms, TBT 281 → 207 ms, CLS 0 → 0. `/la-serena` SEO 100 → 100, accesibilidad 100 → 100, LCP 5.534 → 5.569 ms, TBT 166 → 164 ms, CLS 0 → 0. Sin regresión; las diferencias están dentro del ruido. El LCP de unos 6 s lo trata `BR-034`.
+- **Requisitos:** `RNF-SEO-003` pasa a `Verificado` y el defecto de metas duplicadas de `RF-SEO-001` queda cerrado. `RF-SEO-004` sigue `Propuesto` (`BR-137`).
+- **Pendiente:** la prueba de resultados enriquecidos de Google (criterio 4) la hace el usuario desde su navegador; el JSON-LD ya se validó a mano en producción. Los errores de la consola del preview (`vercel.live`, manifest tras el login de Vercel) son propios del preview; el preload sin usar de `hero_mobile_780w.webp` en `/la-serena` es el punto 1 de `BR-111`.
+
+**Cierre (2026-12-06):** PR #95 integrado con merge commit (`0cb3035`) y despliegue de producción terminado bien.
