@@ -33,7 +33,8 @@ export async function buildToTempDir(env: Record<string, string> = {}, options: 
       plugins: (config.plugins ?? []).flat().filter((plugin) => {
         const name = plugin && "name" in plugin ? String(plugin.name) : "";
         // `route-head` parte del `index.html` del sitio (BR-140): con otra entrada (un fixture) no hay HTML del que partir.
-        return !name.includes("image-optimizer") && !(options.input && name === "route-head");
+        // `brand-assets` (BR-137) no aporta a un fixture y toma un par de segundos.
+        return !name.includes("image-optimizer") && !(options.input && (name === "route-head" || name === "brand-assets"));
       }),
       ...(options.logger ? { customLogger: options.logger } : {}),
       build: {

@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 import { siteContentPlugin } from "./vite-plugins/siteContentPlugin";
 import { routeHeadPlugin } from "./vite-plugins/routeHeadPlugin";
+import { brandAssetsPlugin } from "./vite-plugins/brandAssetsPlugin";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,6 +16,8 @@ export default defineConfig({
     siteContentPlugin(),
     // Un HTML por ruta con su propio <head>, para quien no ejecuta JavaScript (BR-140)
     routeHeadPlugin(),
+    // Íconos e imágenes para compartir, generados desde el logo vectorial y las sucursales (BR-137)
+    brandAssetsPlugin(),
     // Optimización automática de imágenes en build
     ViteImageOptimizer({
       // PNG optimization
