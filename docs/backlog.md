@@ -5156,7 +5156,7 @@ Criterios de aceptación:
 #### BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-106, BR-133 (desde 2026-11-30)
-- Estado: Propuesta
+- Estado: En curso (2026-12-10, rama `fix/br-111-rendimiento-seo-portadas`)
 - Historia de usuario: no aplica — deuda técnica de rendimiento y SEO.
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-SEO-001`, `RNF-SEO-002`
 
@@ -5193,6 +5193,24 @@ Alcance (cada punto con su medición antes y después, y de a uno):
 > - **Punto 6:** el `srcset` de las fotos del selector sigue vigente, ahora dentro del modal.
 > - Los criterios 1 a 3 se leen con `/` como portada de Coquimbo: en `/la-serena` no se descarga ninguna imagen del hero
 >   de Coquimbo, y Lighthouse se mide en `/` y `/la-serena`. Depende además de `BR-133`.
+
+> **Alcance ajustado (2026-12-10, decisión del usuario, al arrancar):**
+> - **Punto 1:** desde `BR-138`, el LCP móvil de `/la-serena` es la foto del local. El preload que se quita de esa ruta
+>   se reemplaza, si la medición lo respalda, por el de esa foto.
+> - **Punto 3:** además de la redirección, con La Serena guardada `HomePage` alcanza a montarse bajo la cortina antes de
+>   `/la-serena` (hallazgo del cierre de `BR-133`). Precargar el trozo de `LaSerenaPage` apunta también a eso.
+> - **Punto 4:** `/ubicacion` y `/nosotros` nombran las dos sucursales en el título y la descripción.
+> - **Punto 5:** el `url` de cada `HairSalon` es la portada de su sucursal (`/` y `/la-serena`), y su `@id` sale de
+>   esa URL.
+> - **Punto 6:** el `ItemList` de servicios sale de `index.html`. Lo genera `routeHead` desde los servicios de la hoja,
+>   solo en `/servicios`, que es donde se ven, en vez de compararlo con un test. El `srcset` de las fotos del selector
+>   pasa a `BR-134`, que decide el tamaño del modal; hoy el selector no se monta en ninguna ruta.
+>
+> **Alcance ajustado (2026-12-10, al medir):** el **punto 2 no aplica**. Desde `BR-138` la portada de La Serena usa `CTA1`
+> y `SocialProof2`, así que no es código de Coquimbo. Lo exclusivo de `HomePage` pesa 4,6 KB de JS y 3,1 KB de CSS
+> comprimidos, y sacarlo de `/la-serena` obliga a cargar `HomePage` con `lazy`, lo que la nota del 2026-11-30 descarta.
+> Por lo mismo, el criterio 2 y la mención de `CTA1` en el criterio 1 se leen sin `CTA1`: `/la-serena` baja su foto
+> `hero_model_left_profile` porque `CTA1` es parte de esa portada.
 
 Criterios de aceptación:
 1. En `/` y `/la-serena` no se descarga ninguna imagen del hero de Coquimbo (pestaña Network en el preview) (RNF-PERF-001).
@@ -5989,6 +6007,10 @@ Alcance:
 > **Decidido (2026-12-01, decisión del usuario):** sin aviso para visitantes nuevos («¿Vas a La Serena?»). El único
 > camino para cambiar de sucursal es el botón de la barra.
 
+> **Alcance ajustado (2026-12-10, decisión del usuario, desde `BR-111` punto 6):** las fotos del selector llevan
+> `srcset` y `sizes` según el ancho que tengan en el modal; hoy hay un solo tamaño de cada una
+> (`branch_coquimbo_697w`, `branch_la_serena_874w`).
+
 Criterios de aceptación:
 1. En cualquier página, tocar el botón abre el modal con las dos mitades y la sucursal activa marcada. Elegir la otra lo
    cierra y cambia la sucursal como en CA-05 y CA-06 (HU-SUC-001 CA-14, `CP-SUC-016`).
@@ -6332,7 +6354,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-107 | Equipo de La Serena: tarjetas rectangulares en carrusel | M | P2 | M | Hecho | BR-103, BR-104 |
 | BR-108 | Enredaderas laterales del tema La Serena | M | P2 | M | Hecho | BR-104 |
 | BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | En curso | BR-042, BR-106 |
-| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Propuesta | BR-106, BR-133 |
+| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | En curso | BR-106, BR-133 |
 | BR-112 | Verde hoja mate para los hover y los contornos del tema La Serena | M | P2 | XS | En curso | BR-104 |
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
