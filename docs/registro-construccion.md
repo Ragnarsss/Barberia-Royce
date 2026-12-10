@@ -2407,3 +2407,25 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **No verificado:** el usuario no dejó constancia de haber visto el arco del título más largo en el preview, que era la casilla pendiente del PR #92. Lo cierra el usuario al pedir este cierre (2026-12-09).
 
 **Cierre (2026-12-09):** el código está en producción desde `1b002a0`.
+
+<a id="br-138"></a>
+
+## BR-138 — Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio
+
+**Notas de construcción (2026-12-09, rama `feat/br-138-hero-movil-la-serena`, PR #101):**
+- **Diseño:** `HeroLaSerena.tsx` pasa a ser un selector que elige con `useMediaQuery(MEDIA.desktop)` entre `HeroLaSerenaDesktop.tsx` (la secuencia de antes, movida con `git mv` y sin cambios de lógica) y `HeroLaSerenaMobile.tsx`. Como `useMediaQuery` usa `useSyncExternalStore`, el primer render ya elige la variante correcta y no hay parpadeo.
+- **Variante móvil:** sección de `calc(100svh - 80px)` con la foto del local (`LA_SERENA_PHOTOS[0]`, `loading="eager"`, `fetchPriority="high"`) fuera de la animación, para que se pinte de inmediato, bajo un velo espresso al 70 % (`HeroLaSerenaMobile.module.css`, sin media queries). Encima, el lettering como `h1` con el texto accesible «Barbería Royce en La Serena», el título con sus líneas, el subtítulo completo y las tres tarjetas, que se comparten con escritorio desde `heroPoints.ts`. La entrada usa `staggerContainer` y `fadeInUp`, espera al neón y a Lenis, y con reducir movimiento aparece quieta.
+- **Logo de la barra:** en el móvil, `useHeroCompleteJump(ref, false)` deja la página arriba. `Navbar` y `logoTarget` no cambian. `RF-SUC-013` lleva la nota.
+- **Sin `lazy` para las partículas (alcance 4):** `useBrandParticles` con sus módulos pesa unos 4 kB minificado (2 kB con gzip). Separarlo exigía cargar un hook con `import()` dentro de un efecto, a cambio de 2 kB. El trabajo pesado del móvil (muestrear el lettering y dibujar el lienzo) ya no corre, porque el componente de escritorio no se monta.
+- **Contraste (criterio 4):** `contrast.e2e.test.ts` salta el texto sobre imágenes y solo exige 1,5:1. Por eso el 4,5:1 se calcula en `HeroLaSerena.test.tsx` con el peor caso, la foto blanca bajo el velo: 5,8:1. El e2e suma `/la-serena` a 390 px.
+- **Tests (después, componente de presentación):** `HeroLaSerena.test.tsx` simula `matchMedia` y suma un bloque para el móvil: sin lienzo, carruseles, botones ni indicador; título, subtítulo y tarjetas en el DOM; atributos de la foto; sin `data-hero-intro`; alto normal en el CSS; el salto del logo; el mismo `h1` en las dos variantes; reducir movimiento. `textsLineBreaks.test.ts` apunta a `HeroLaSerenaDesktop.tsx`.
+
+**Verificación de cierre (2026-12-10, sobre `master` `65ba3ee`):**
+- **Tests, lint y build:** el CI del PR #101 pasó.
+- **Criterios 1 y 2:** en producción, la captura de Lighthouse a 412 px muestra la barra, la foto, el lettering, el título y el subtítulo completo; la primera tarjeta queda bajo el aviso de privacidad. El usuario lo revisó en su celular y lo dio por bueno (2026-12-10). Sin `<canvas>` en el móvil, cubierto por test.
+- **Criterio 3:** la captura de producción a 1280 px al cargar es idéntica byte a byte antes y después. La secuencia con el scroll no se recorrió en esta verificación; el componente de escritorio no cambió de lógica y sus tests siguen en verde.
+- **Criterio 5, Lighthouse móvil de `/la-serena` en producción (mediana de 3):** antes, LCP 5.787 ms (corridas de 5.588 a 6.063), TBT 782 ms, CLS 0. Después, LCP 5.846 ms, TBT 156 ms, CLS 0,0002; rendimiento 72, accesibilidad, SEO y buenas prácticas 100. El LCP sube 59 ms (1 %), dentro de la dispersión de la línea base; en local, con las mismas condiciones, la rama lo bajaba frente a `master` (6.525 → 6.428 ms). El usuario lo aceptó como «no empeora». El elemento LCP pasa a ser la foto del local; su precarga va con `BR-111` punto 1, que también quita la precarga de la foto de Coquimbo en `/la-serena`.
+- **Criterio 6:** cubierto por test; el usuario lo revisó en su celular.
+- **Requisitos:** `RF-SUC-017` pasa a `Verificado`.
+
+**Cierre (2026-12-10):** el código está en producción desde `65ba3ee`.
