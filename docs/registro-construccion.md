@@ -2493,3 +2493,47 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Lighthouse móvil de `/`** (mediana de 3, antes → después): accesibilidad 96 → 96 (el fallo de `color-contrast` ya estaba), TBT 100 → 97 ms, LCP 6.324 → 6.194 ms, CLS 0 → 0.
 - **Suite:** 1.687 tests; dos e2e (`contrast` y `headPrerender`) fallaron una vez con la suite completa y pasan al correrlos solos. Lint sin errores.
 - **Pendiente:** revisión en el preview de Vercel (usuario, en celular real) y `accesibilidad-auditor` (criterio 5), que no se ejecutó.
+
+<a id="br-034"></a>
+
+## BR-034 — Spike: prerender del HTML completo (opción B)
+
+**Prototipo (2026-12-10, rama `feat/br-034-spike-prerender`, commit `1272936`, no se fusiona):**
+- `src/entry-server.tsx` renderiza la aplicación con `prerender` de `react-dom/static` y `StaticRouter`. `App` recibe el router como prop, `main.tsx` usa `hydrateRoot` si `#root` ya trae contenido, y `routeHeadPlugin` no corre en el build SSR.
+- Pasos para repetirlo: `vite build --manifest`, luego `vite build --ssr src/entry-server.tsx`, y pegar el HTML de `render(url)` dentro de `<div id="root">` del archivo de la ruta, sin las etiquetas `<title>`, `<meta>` y `<link>` que React pone al principio (el `<head>` ya lo escribe `BR-140`) y sumando el CSS de los trozos diferidos según el manifiesto.
+- Rutas probadas: `/`, `/la-serena` y `/servicios`. El código corre en el servidor sin errores.
+
+**Dos problemas que hubo que resolver para que midiera bien:**
+- Con HTML grande, React manda un «cargando» y un script en línea que lo reemplaza. La CSP del sitio bloquearía ese script. Se evita con `progressiveChunkSize: Infinity`.
+- El HTML no enlaza el CSS de los trozos diferidos (las páginas `lazy` y el aviso de privacidad). Sin él, el CLS llegaba a 0,43.
+
+**Lighthouse móvil (local, `vite preview`, mediana de 3, sin → con prerender):**
+
+| Ruta | LCP (ms) | FCP (ms) | Speed Index (ms) | TBT (ms) | CLS | Puntaje |
+|---|---|---|---|---|---|---|
+| `/` | 6.422 → 6.226 | 3.143 → 3.190 | 3.822 → 4.021 | 106 → 30 | 0 → 0,006 | 69 → 70 |
+| `/la-serena` | 6.584 → 6.397 | 3.299 → 3.324 | 4.264 → 4.216 | 42 → 71 | 0 → 0,006 | 69 → 69 |
+| `/servicios` | 6.971 → 6.893 | 3.099 → 3.217 | 3.998 → 4.260 | 39 → 51 | 0 → 0,022 | 69 → 68 |
+
+El LCP baja entre 1 y 3 %, lejos del objetivo de 2,5 s (`RNF-PERF-001`).
+
+**Chrome real (390x844, CPU 4x, 1,6 Mbps, 150 ms de latencia, sin → con prerender; valores de la última corrida):**
+
+| Ruta | LCP observado (ms) | El letrero de neón se empieza a apagar (ms) |
+|---|---|---|
+| `/` | 3.288 → 2.548 | 2.775 → 2.310 |
+| `/la-serena` | 3.136 → 1.860 | 3.293 → 3.424 |
+| `/servicios` | 4.312 → 4.240 | 2.431 → 3.920 |
+
+El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo del letrero de neón**: el visitante no la ve antes. Lo que sí ve es cuándo se apaga el letrero: antes en `/`, algo después en `/la-serena` y 1,5 s después en `/servicios`. No se aisló la causa de `/servicios`.
+
+**Otros costos:**
+- **Hidratación:** error 418 de React (el HTML no coincide y React vuelve a dibujar) en dos casos: quien tiene La Serena guardada y abre `/` o `/servicios`, porque el HTML sale con Coquimbo; y `/` con puntero fino (computador), porque el foco del hero y el botón magnético leen `matchMedia` en el primer render. La página termina bien, pero arreglarlo toca la sucursal guardada y esos componentes.
+- **Peso del HTML (gzip):** `/` 7,0 → 30,3 KB; `/la-serena` 6,9 → 30,9 KB; `/servicios` 7,6 → 22,8 KB.
+- **Build:** un segundo build de unos 6 s más 0,1 s por ruta.
+
+**Recomendación:** no adoptar B ahora. El `<head>` por ruta (`BR-140`) ya cubre el SEO de las vistas previas, la mejora que mide Lighthouse no llega al 3 % y la ganancia real queda tapada por el letrero. Vale la pena volver a medir si se decide acortar o quitar el letrero, que es una decisión de diseño.
+
+**Límite de la medición:** todo es local. No se probó en el preview de Vercel ni con la analítica de producción.
+
+**Pendiente:** la decisión del usuario.
