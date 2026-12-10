@@ -5927,7 +5927,8 @@ Criterios de aceptación:
 #### BR-133 — `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-106, BR-130
-- Estado: En curso (rama `feat/br-133-portada-coquimbo`)
+- Estado: Hecho (2026-12-10, rama `feat/br-133-portada-coquimbo` → master, PR #91; criterio 6 con excepción, decisión del
+  usuario). Construcción en el [registro](registro-construccion.md#br-133).
 - Historia de usuario: HU-SUC-001 (CA-06 actualizada, CA-12, CA-13)
 - RF/RNF: `RF-SUC-015`, `RF-SUC-001`, `RNF-SEO-001`, `RNF-SEO-002`, `RNF-PERF-008`
 
@@ -6360,7 +6361,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-130 | Migrar la URL del sitio a `https://barberiaroyce.cl` | B | P0 | S | Hecho | BR-002, BR-006 |
 | BR-131 | Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1) | G | P2 | XS | Propuesta | BR-061 |
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
-| BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | En curso | BR-106, BR-130 |
+| BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Hecho | BR-106, BR-130 |
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
