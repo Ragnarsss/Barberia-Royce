@@ -6005,7 +6005,8 @@ Criterios de aceptación:
 #### BR-138 — Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-114, BR-127, BR-128
-- Estado: En curso (rama `feat/br-138-hero-movil-la-serena`)
+- Estado: Hecho (2026-12-10, rama `feat/br-138-hero-movil-la-serena` → master, PR #101). Construcción en el
+  [registro](registro-construccion.md#br-138).
 - Historia de usuario: HU-SUC-002 (CA-17, CA-08)
 - RF/RNF: `RF-SUC-017`, `RF-SUC-009`, `RF-SUC-013`, `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-A11Y-004`
 
@@ -6066,23 +6067,6 @@ Criterios de aceptación:
    ≤ 0,1 (HU-SUC-002 CA-08, `CP-PERF-001` .. `CP-PERF-003`).
 6. En el móvil, el logo de la barra desde `/servicios` deja `/la-serena` arriba. En escritorio sigue aterrizando con el
    hero completo (HU-SUC-002 CA-16).
-
-**Avance (2026-12-09):**
-- `HeroLaSerena.tsx` elige con `useMediaQuery(MEDIA.desktop)` entre `HeroLaSerenaDesktop` (la secuencia de antes, sin
-  cambios de lógica) y `HeroLaSerenaMobile` (foto del local con un velo espresso al 70 %, lettering como `h1`, título,
-  subtítulo y tarjetas). Las tarjetas se comparten desde `heroPoints.ts`. El logo de la barra en el móvil deja la página
-  arriba con `useHeroCompleteJump(ref, false)`; `Navbar` y `logoTarget` no cambian.
-- **Sin `lazy` para las partículas (alcance 4):** `useBrandParticles` con sus módulos pesa unos 4 kB minificado (2 kB con
-  gzip). Separarlo exigiría cargar un hook con `import()` dentro de un efecto, a cambio de 2 kB. El trabajo pesado del
-  móvil, que era muestrear el lettering y dibujar el lienzo, ya no corre: el componente de escritorio no se monta.
-- **Criterio 4:** `contrast.e2e.test.ts` salta el texto sobre imágenes y exige solo 1,5:1. El 4,5:1 se calcula en
-  `HeroLaSerena.test.tsx` con el peor caso (la foto blanca bajo el velo): 5,8:1. El e2e suma `/la-serena` a 390 px.
-- **Criterio 5, medido en local** (`vite preview`, Lighthouse móvil, mediana de 3, mismo equipo y servidor): en `master`,
-  LCP 6.525 ms, TBT 445 ms y CLS 0, con el texto del aviso de privacidad como LCP. En la rama, LCP 6.428 ms, TBT 68 ms y
-  CLS 0,0002, con la foto del local como LCP. El 85 % del LCP es demora de render: la foto llega a los ~0,2 s y se pinta
-  cuando sale el letrero de neón. `index.html` aún precarga la foto de Coquimbo en `/la-serena` (`BR-111` punto 1). La
-  línea base de producción (2026-12-09) fue LCP 5.787 ms, TBT 782 ms y CLS 0.
-- **Criterio 3:** la captura a 1280 px al cargar es idéntica byte a byte en producción, en `master` local y en la rama.
 
 #### BR-139 — Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título
 
@@ -6360,7 +6344,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Hecho | BR-115, BR-130 |
-| BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | En curso | BR-114, BR-127, BR-128 |
+| BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Hecho | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Hecho | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
