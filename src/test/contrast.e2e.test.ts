@@ -32,7 +32,11 @@ const chromePath = CHROME_CANDIDATES.find((candidate) => candidate && existsSync
 const MIN_CONTRAST = 1.5;
 const routes = [...Object.values(ROUTES).map((route) => route.path), "/ruta-que-no-existe"];
 // Las dos sucursales (ADR-010, BR-104): el mismo recorrido con el tema de Coquimbo y con el de La Serena.
-const cases = (["coquimbo", "la-serena"] as const).flatMap((branch) => routes.map((route) => [branch, route] as const));
+// Todo a 1280 px; además, la portada de La Serena a 390 px, porque en el móvil tiene otro hero (BR-138).
+const cases = [
+  ...(["coquimbo", "la-serena"] as const).flatMap((branch) => routes.map((route) => [branch, route, 1280] as const)),
+  ["la-serena", ROUTES.laSerena.path, 390] as const,
+];
 
 interface Finding {
   tag: string;
@@ -60,9 +64,9 @@ describe.skipIf(!chromePath)("texto legible en todas las rutas (BR-045, RNF-A11Y
     cleanup?.();
   });
 
-  it.each(cases)("%s · %s: ningún texto se confunde con su fondo", async (branch, route) => {
+  it.each(cases)("%s · %s · %i px: ningún texto se confunde con su fondo", async (branch, route, width) => {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1280, height: 800 });
+    await page.setViewport({ width, height: width < 769 ? 844 : 800 });
     await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
     // El modal de bienvenida (BR-100) cuenta como ya cerrado y el letrero de neón como ya visto en la sesión (sin su
     // mínimo de 2,2 s, BR-123): este test mide la página en reposo, no la entrada.
