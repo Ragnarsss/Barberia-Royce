@@ -6154,7 +6154,7 @@ Criterios de aceptación:
 #### BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-116
-- Estado: Propuesta
+- Estado: En curso (2026-12-10, rama `feat/br-142-bento-la-serena`)
 - Historia de usuario: HU-SUC-002, HU-EXP-004
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`, `RNF-A11Y-004`
 
@@ -6162,6 +6162,13 @@ Criterios de aceptación:
 `nico_og.png`, `almighty.png`, `dref.png`, `platense_jugadores.png` y `lettering.png`. El usuario quiere usarlas para
 «hacer algo interesante» con la prueba social de la portada de La Serena (`SocialProof1` y `SocialProof2` en
 `LaSerenaPage.tsx`). Se descartaron como fondo de las imágenes para compartir de `BR-137`.
+
+> **Dirección elegida (2026-12-10, decisión del usuario):** en La Serena, «Respaldados por los mejores» (`SocialProof1`)
+> pasa a ser un **bento** que ocupa casi todo el alto de la pantalla, con las fotos de los artistas (`nico_og`,
+> `almighty`, `platense_jugadores` y `dref`). Los textos van **sobre** las fotos, en paneles con efecto de vidrio
+> (`backdrop-filter`), en vez de ir al lado. Los adornos de fondo de la sección (los cuadrados) se cambian por otros
+> más minimalistas, el estilo principal de La Serena. El lenguaje de adornos del resto de la portada lo define otra
+> sesión, con su propio ticket; esta sección lo adopta cuando esté decidido.
 
 Alcance:
 1. **Dirección visual primero:** con la skill `diseno-visual`, tres propuestas para la prueba social de La Serena con
@@ -6347,7 +6354,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Hecho | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
-| BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | Propuesta | BR-116 |
+| BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
