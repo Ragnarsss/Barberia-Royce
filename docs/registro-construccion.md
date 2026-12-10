@@ -2450,6 +2450,13 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Lighthouse móvil, `/la-serena`:** con la simulación por defecto (mediana de 5, alternando), LCP 6.406 → 6.821 ms, TBT 35 → 43 ms, CLS 0 → 0. El elemento LCP es la foto del local en las dos, con la misma demora de pintado (5,6 s, el letrero de neón); las fotos nuevas empiezan a bajar después de que termina la del local. Con limitación real (`--throttling-method=devtools`, mediana de 3): LCP 4.561 → 4.565 ms, TBT 479 → 502 ms, CLS 0. La subida de la simulación sale del modelo, no de la carga real.
 - **Tests:** 153 archivos; todos pasan salvo `contrast.e2e` en `/` de Coquimbo a 1280 px, que pasa al correrlo solo (la falla intermitente conocida).
 
+**Segunda vuelta (2026-12-10, dirección B elegida por el usuario entre tres):** el usuario pidió que los textos quedaran fuera de las fotos, como celdas del bento, y que el armado y el fondo guiaran la vista (referencia: un mosaico de fotos de varios tamaños).
+- **Recorrido en Z**, que es también el orden del documento: título → 01 DrefQuila (grande) → 02 Nico OG (alta) → cita → 03 Almighty → 04 Platense → «Agenda tu hora» (enlace a la reserva de la sucursal, `trackReserve("prueba-social")`).
+- **Sin vidrio:** el título va sobre el fondo, la cita en una celda espresso y la reserva en una celda verde hoja.
+- **Cada foto** lleva debajo su número y su oficio; encima, la etiqueta con nombre e ícono, que con cursor aparece al pasar por encima. El nombre también está en la leyenda, oculto a la vista, para el lector de pantalla.
+- **Líneas guía:** desde 1025 px la sección es una grilla con una pista de margen en cada borde, y cada junta entre celdas se prolonga con una línea de 1 px hasta el borde de la sección. Es el único adorno.
+- **Verificación:** axe sin violaciones a 390, 769 y 1440 px. Lighthouse móvil con limitación real (mediana de 3, alternando con `master`): LCP 4.586 → 4.588 ms, TBT 749 → 724 ms, CLS 0, accesibilidad 100. Tests en verde, salvo `contrast.e2e` en rutas de Coquimbo, que pasa al correrlo solo.
+
 **Pendiente antes de integrar:**
 - El dueño confirma los nombres y oficios, y el permiso de las personas que aparecen.
 - Revisarlo en el preview, en escritorio y en el celular, y ver la entrada en movimiento.
