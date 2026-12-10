@@ -1680,7 +1680,8 @@ Criterios de aceptación:
 #### BR-137 — Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-115, BR-130
-- Estado: En curso (2026-12-07, rama `feat/br-137-iconografia-og`)
+- Estado: Hecho (2026-12-08, rama `feat/br-137-iconos-og` → master, PR #98). Construcción en el
+  [registro](registro-construccion.md#br-137).
 - Historia de usuario: HU-SEO-001 (CA-04)
 - RF/RNF: `RF-SEO-004`, `RF-SEO-001`, `RNF-SEO-001`, `RNF-DATOS-001`
 
@@ -6339,7 +6340,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
-| BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | En curso | BR-115, BR-130 |
+| BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Hecho | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Propuesta | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | En curso | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
