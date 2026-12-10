@@ -1,12 +1,12 @@
 /*
- * «Respaldados por los mejores» de La Serena (BR-142). Mobile-first (ADR-009): en el celular la foto grande va arriba, a
- * todo el ancho, y las demás en dos columnas; desde 769 px, tres columnas; desde 1025 px, el bento llena la pantalla.
- * Fondo limpio: el adorno es el propio bento. Solo se animan transform y opacity.
+ * «Respaldados por los mejores» de La Serena (BR-142, dirección B: recorrido en Z). Mobile-first (ADR-009): en el
+ * celular las celdas se apilan en el orden del recorrido; desde 769 px, una grilla de tres columnas; desde 1025 px, el
+ * bento llena la pantalla bajo la barra y las juntas de la grilla se prolongan con líneas finas hasta el borde, el único
+ * adorno de la sección. Solo se animan transform y opacity.
  */
 .section {
+  --bento-gap: 0.75rem;
   position: relative;
-  display: flex;
-  align-items: center;
   padding: var(--spacing-4);
   background-color: var(--color-brand-background);
   color: var(--color-espresso);
@@ -15,20 +15,55 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  width: 100%;
-  max-width: 90rem;
-  margin: 0 auto;
+  gap: var(--bento-gap);
 }
 
-/* ---------- Celdas ---------- */
 .cell {
   position: relative;
   margin: 0;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* Las celdas que no son las dos fotos chicas ocupan todo el ancho en el celular. */
+.intro,
+.dref,
+.nico,
+.quote,
+.cta {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Líneas guía (solo escritorio) ---------- */
+.guideRow,
+.guideColumn {
+  display: none;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--color-espresso) 14%, transparent);
+}
+
+/* ---------- Celdas con foto: la foto y, debajo, su número y su oficio ---------- */
+.photoCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.frame {
+  position: relative;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background-color: var(--color-sand);
   aspect-ratio: 3 / 4;
+}
+
+.dref .frame {
+  aspect-ratio: 4 / 3;
+}
+
+.nico .frame {
+  aspect-ratio: 4 / 5;
 }
 
 .photo {
@@ -39,105 +74,41 @@
   object-fit: cover;
 }
 
-.nico {
-  grid-column: 1 / -1;
-  aspect-ratio: 4 / 5;
-}
-
-/* La celda grande: la foto de fondo y, encima, el título, la etiqueta y el testimonio en una grilla. */
-.feature {
-  grid-column: 1 / -1;
-  aspect-ratio: auto;
-  display: grid;
-  grid-template-areas:
-    "header"
-    "tag"
-    "quote";
-  grid-template-rows: auto minmax(14rem, 1fr) auto;
-  gap: 0.75rem;
-  padding: 0.75rem;
-}
-
-/* Los paneles son hijos directos de la grilla de la celda. */
-.featureContent {
-  display: contents;
-}
-
-/* ---------- Vidrio ---------- */
-.glass {
-  position: relative;
-  z-index: 1;
-  padding: 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--color-bone) 60%, transparent);
-  border-radius: var(--radius-lg);
-  /* Hueso al 80 %: el texto espresso cumple 4,5:1 aun sobre la parte más oscura de la foto (lo comprueba el test). */
-  background-color: color-mix(in srgb, var(--color-bone) 80%, transparent);
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-}
-
-.header {
-  grid-area: header;
-  align-self: start;
-}
-
-.title {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-family-heading);
-  font-size: clamp(1.75rem, 4vw, 2.625rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--color-espresso);
-}
-
-/* Filete fino bajo el título: el único adorno de la sección. */
-.title::after {
-  content: "";
-  display: block;
-  width: 3rem;
-  height: 1px;
-  margin-top: 0.75rem;
-  background-color: var(--color-leaf);
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--color-espresso);
-}
-
-.quote {
-  grid-area: quote;
-  align-self: end;
-  margin: 0;
-}
-
-.quoteText {
-  margin: 0 0 1rem;
-  font-family: var(--font-family-heading);
-  font-size: 1.0625rem;
-  font-style: italic;
-  line-height: 1.5;
-}
-
-.quoteAuthor {
+.caption {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  font-size: 0.875rem;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-espresso) 14%, transparent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.quoteBadge {
-  font-weight: 600;
-  color: var(--color-leaf-deep);
+.index {
+  font-family: var(--font-family-heading);
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--color-leaf);
 }
 
-/* ---------- Etiqueta de cada foto ---------- */
+.role {
+  color: var(--color-bark);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Etiqueta sobre la foto: nombre e ícono. */
 .tag {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   left: 0.75rem;
   bottom: 0.75rem;
   display: inline-flex;
@@ -152,26 +123,11 @@
   pointer-events: none;
 }
 
-.tagFeature {
-  position: relative;
-  left: auto;
-  bottom: auto;
-  grid-area: tag;
-  align-self: end;
-  justify-self: start;
-}
-
 .tagIcon {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
   color: var(--color-amber);
-}
-
-.tagText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 
 .tagName {
@@ -180,12 +136,96 @@
   line-height: 1.2;
 }
 
-.tagRole {
-  font-size: 0.75rem;
-  line-height: 1.3;
+/* ---------- Celdas de texto ---------- */
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0 1rem;
 }
 
-/* ---------- Tablet: tres columnas ---------- */
+.title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--color-espresso);
+  /* Nunca partir una palabra: en escritorio la columna del título es angosta. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-bark);
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background-color: var(--color-espresso);
+  color: var(--color-bone);
+}
+
+.quoteText {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.quoteAuthor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.quoteBadge {
+  font-weight: 600;
+  color: var(--color-amber);
+}
+
+.cta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 5rem;
+  padding: 1.25rem;
+  background-color: var(--color-brand-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-family-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background-color: var(--color-brand-primary-hover);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.ctaIcon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ---------- Tablet: tres columnas, el recorrido ya se lee en Z ---------- */
 @media (min-width: 769px) {
   .section {
     padding: 1.5rem;
@@ -193,53 +233,16 @@
 
   .bento {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
   }
 
-  .nico {
-    grid-column: auto;
-    aspect-ratio: 3 / 4;
-  }
-
-  .feature {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "header tag"
-      "header quote";
-    grid-template-rows: auto 1fr;
-    min-height: 28rem;
-    padding: 1.25rem;
-  }
-
-  .tagFeature {
-    align-self: start;
-    justify-self: end;
-  }
-}
-
-/* ---------- Escritorio: el bento llena la pantalla bajo la barra de 80 px ---------- */
-@media (min-width: 1025px) {
-  .section {
-    min-height: calc(100vh - 80px);
-    min-height: calc(100svh - 80px);
-    padding: 1.5rem 2rem;
-  }
-
-  .bento {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
-    grid-template-rows: minmax(26rem, 1.3fr) minmax(16rem, 1fr);
-    height: calc(100svh - 80px - 3rem);
-    min-height: 44rem;
-  }
-
-  .cell {
-    aspect-ratio: auto;
-  }
-
-  .feature {
+  .intro {
     grid-column: 1 / 3;
     grid-row: 1;
-    min-height: 0;
+  }
+
+  .dref {
+    grid-column: 1 / 3;
+    grid-row: 2;
   }
 
   .nico {
@@ -247,39 +250,146 @@
     grid-row: 1 / 3;
   }
 
-  .almighty {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .platense {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .header {
-    max-width: 30rem;
+  .nico .frame {
+    flex: 1;
+    aspect-ratio: auto;
   }
 
   .quote {
-    max-width: 26rem;
-    justify-self: end;
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .almighty {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .platense {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .cta {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
 
-/* ---------- Con cursor: la etiqueta aparece al pasar por encima, y la foto se acerca apenas ---------- */
+/*
+ * ---------- Escritorio: el bento llena la pantalla bajo la barra de 80 px ----------
+ * Una pista de margen a cada lado y arriba y abajo: las líneas guía la cruzan hasta el borde de la sección.
+ *   título | 01 DrefQuila (2 col.) | 02 Nico OG (2 filas)
+ *   cita   | 03 Almighty | 04 Platense | 02
+ *   cita   | 03          | 04          | Agenda tu hora
+ */
+@media (min-width: 1025px) {
+  .section {
+    padding: 0;
+  }
+
+  .bento {
+    grid-template-columns:
+      minmax(1.5rem, 1fr) minmax(0, 19rem) minmax(0, 22rem) minmax(0, 22rem)
+      minmax(0, 19rem) minmax(1.5rem, 1fr);
+    grid-template-rows: 1.25rem minmax(0, 1.2fr) minmax(0, 0.8fr) 6rem 1.25rem;
+    height: calc(100vh - 80px);
+    height: calc(100svh - 80px);
+    min-height: 44rem;
+  }
+
+  /* Cada línea va a mitad del espacio entre celdas, detrás de ellas: se ve solo entre las celdas y en los márgenes. */
+  .guideRow {
+    display: block;
+    grid-column: 1 / -1;
+    align-self: start;
+    height: 1px;
+    margin-top: calc(var(--bento-gap) / -2 - 0.5px);
+  }
+
+  .guideColumn {
+    display: block;
+    grid-row: 1 / -1;
+    justify-self: start;
+    width: 1px;
+    margin-left: calc(var(--bento-gap) / -2 - 0.5px);
+  }
+
+  .photoCell,
+  .quote,
+  .cta {
+    z-index: 1;
+  }
+
+  /* Las celdas con foto tapan la línea que pasa por detrás. */
+  .photoCell {
+    background-color: var(--color-brand-background);
+  }
+
+  .frame,
+  .dref .frame,
+  .nico .frame {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+
+  .title {
+    font-size: clamp(1.875rem, 2.5vw, 2.5rem);
+  }
+
+  .intro {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0.25rem 1rem 0 0;
+    background-color: var(--color-brand-background);
+  }
+
+  .dref {
+    grid-column: 3 / 5;
+    grid-row: 2;
+  }
+
+  .nico {
+    grid-column: 5;
+    grid-row: 2 / 4;
+  }
+
+  .quote {
+    grid-column: 2;
+    grid-row: 3 / 5;
+  }
+
+  .almighty {
+    grid-column: 3;
+    grid-row: 3 / 5;
+  }
+
+  .platense {
+    grid-column: 4;
+    grid-row: 3 / 5;
+  }
+
+  .cta {
+    grid-column: 5;
+    grid-row: 4;
+    min-height: 0;
+  }
+}
+
+/* ---------- Con cursor: la etiqueta aparece al pasar por encima y la foto se acerca apenas ---------- */
 @media (hover: hover) and (pointer: fine) {
   .tag {
     opacity: 0;
     transform: translateY(0.375rem);
   }
 
-  .cell:hover .tag {
+  .photoCell:hover .tag {
     opacity: 1;
     transform: none;
   }
 
-  .cell:hover .photo {
+  .photoCell:hover .photo {
     transform: scale(1.04);
   }
 }
@@ -293,5 +403,9 @@
 
   .photo {
     transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cta {
+    transition: background-color 200ms ease;
   }
 }
