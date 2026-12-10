@@ -1,7 +1,8 @@
 import type { Location } from "../types/location.types";
 import { parseCsv, toTable } from "./csv";
 import { buildBusiness } from "./business";
-import { readBusiness, readFaq, readLocations, readProducts, readServices, readTeam, readTexts, type TabResult } from "./schemas";
+import type { TabResult } from "./rowReader";
+import { readBusiness, readFaq, readLocations, readProducts, readServices, readTeam, readTexts } from "./schemas";
 import { BRANCHES, type Branch } from "../config/branches";
 import { BRANCH_TEXT_TAB, CONTENT_TABS, type ContentIssue, type ContentTab, type SiteContent, type TabReport } from "./types";
 

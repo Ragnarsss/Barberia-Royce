@@ -7,7 +7,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { LenisContext } from "@/contexts/lenisContextValue";
 import { resolveContent, type SheetCsv } from "@/content/resolveContent";
-import { contentToSheet } from "@/content/sheetFormat";
+import { contentToSheet } from "./sheetFormat";
 import { snapshot } from "@/content/snapshot";
 import { TEXTS } from "@/content/texts";
 import { CONTENT_TABS, type SiteContent } from "@/content/types";
