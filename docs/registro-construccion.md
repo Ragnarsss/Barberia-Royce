@@ -2429,3 +2429,27 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Requisitos:** `RF-SUC-017` pasa a `Verificado`.
 
 **Cierre (2026-12-10):** el código está en producción desde `65ba3ee`.
+
+<a id="br-142"></a>
+
+## BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
+
+**Notas de construcción (2026-12-10, rama `feat/br-142-bento-la-serena`):**
+- **Dirección (decisión del usuario, 2026-12-10):** bento que ocupa casi toda la pantalla, con el texto sobre las fotos en paneles de vidrio y fondo minimalista. Después pidió una etiqueta al pasar el cursor con el nombre del artista y un ícono.
+- **Componente nuevo** `SocialProofLaSerena`, que reemplaza a `SocialProof1` solo en `LaSerenaPage`; Coquimbo no se toca.
+  - La foto grande es la de DrefQuila (la misma de siempre), con el título y el subtítulo editables y el testimonio en paneles de vidrio. Las otras tres son Nico OG, Almighty y los jugadores de Platense.
+  - Desde 1025 px es un bento de 3×2 del alto de la pantalla menos la barra; desde 769 px, tres columnas; en el celular, la foto grande arriba y las demás en dos columnas.
+  - Sin las figuras con parallax; el único adorno es un filete fino bajo el título. El lenguaje de adornos de toda la portada queda para otra sesión (`docs/prompts/handoff-adornos-minimalistas.md`, fuera del repo).
+- **Etiqueta de cada foto:** `figcaption` con ícono (micrófono para artistas, trofeo para deportistas), nombre y oficio. Con cursor aparece al pasar por encima; en pantallas táctiles está siempre a la vista. El lector de pantalla la lee siempre como nombre de la figura. Con el teclado no se ve, porque las fotos no son enfocables.
+- **Datos** en `src/data/laSerenaArtists.ts`. Nombres y oficios **provisorios**, sacados del nombre de cada archivo.
+- **Fotos:** capturas de Instagram recortadas sin las marcas del carrusel (flechas, puntos e ícono de persona), en WebP de 480 y 800 px de ancho: de 22 a 108 KB. Los PNG originales no entran al repo. Van con `loading="lazy"` y `fetchpriority="low"`.
+- **Test-first:** no; es un componente de presentación con su test de render, más el contraste del vidrio y de la etiqueta calculado con los tokens reales sobre foto negra y blanca.
+
+**Verificación (2026-12-10, local con `vite preview`):**
+- **Capturas** a 390, 769 y 1440 px con reducir movimiento, y la etiqueta al pasar el cursor a 1440 px. axe sin violaciones en la sección en los tres anchos.
+- **Lighthouse móvil, `/la-serena`:** con la simulación por defecto (mediana de 5, alternando), LCP 6.406 → 6.821 ms, TBT 35 → 43 ms, CLS 0 → 0. El elemento LCP es la foto del local en las dos, con la misma demora de pintado (5,6 s, el letrero de neón); las fotos nuevas empiezan a bajar después de que termina la del local. Con limitación real (`--throttling-method=devtools`, mediana de 3): LCP 4.561 → 4.565 ms, TBT 479 → 502 ms, CLS 0. La subida de la simulación sale del modelo, no de la carga real.
+- **Tests:** 153 archivos; todos pasan salvo `contrast.e2e` en `/` de Coquimbo a 1280 px, que pasa al correrlo solo (la falla intermitente conocida).
+
+**Pendiente antes de integrar:**
+- El dueño confirma los nombres y oficios, y el permiso de las personas que aparecen.
+- Revisarlo en el preview, en escritorio y en el celular, y ver la entrada en movimiento.

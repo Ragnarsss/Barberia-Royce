@@ -6154,7 +6154,8 @@ Criterios de aceptación:
 #### BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-116
-- Estado: En curso (2026-12-10, rama `feat/br-142-bento-la-serena`)
+- Estado: En curso (2026-12-10, rama `feat/br-142-bento-la-serena`; falta el permiso del dueño y el preview). Construcción
+  en el [registro](registro-construccion.md#br-142).
 - Historia de usuario: HU-SUC-002, HU-EXP-004
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`, `RNF-A11Y-004`
 
