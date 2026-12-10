@@ -2387,3 +2387,23 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Requisitos:** `RF-SEO-004` pasa a `Verificado`.
 
 **Cierre (2026-12-08):** PR #98 integrado con merge commit (`f64fd95`) y su rama borrada. Producción despliega ese commit y la home y `/la-serena` responden 200.
+
+<a id="br-139"></a>
+
+## BR-139 — Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título
+
+**Notas de construcción (2026-12-06, rama `fix/br-139-hueco-hero-la-serena`, PR #92):**
+- **Línea base primero:** `src/test/heroSerenaGap.e2e.test.ts` mide en Chrome real, a 1440x900 y 1280x720, el último punto del scroll con un píxel del lienzo de opacidad ≥ 10 % y el primero en que asoma la primera línea del título. Con `title: [0,34, 0,44]` daba 58,6 y 54,9 svh en blanco (unas 4 a 5 vueltas de rueda) y quedó en rojo hasta el ajuste. La tabla completa está en la ficha.
+- **Arreglo (decisión del usuario):** `HERO_SERENA_TIMELINE.title` pasa a `[0,14, 0,44]` (`src/config/animations.config.ts`), para que el título entre «cuando quedan pocas partículas». El fin del tramo no cambia, así que el subtítulo, las tarjetas, el neón, los carruseles, la barra y el aterrizaje del logo (`complete`, `BR-128`) quedan donde estaban. Cada línea del título dura unos 90 svh en vez de 61.
+- **Tests:** el e2e anterior (≤ 10 svh en blanco y ≤ 15 % de partículas al asomar el título) y `heroTimeline.test.ts`, que fija que el título arranca antes de que termine el tramo de la explosión y que el subtítulo, el neón, las tarjetas, los carruseles y el aterrizaje del logo conservan sus puntos.
+- **Integración:** el PR #92 se apiló sobre la rama de `BR-133` y entró a `master` con ella (`1b002a0`, 2026-12-06). La ficha quedó «En curso» hasta este cierre.
+
+**Verificación de cierre (2026-12-09, sobre `master` `b85560b`):**
+- **Criterio 1:** el e2e en Chrome real pasa. Con 1440x900 el título asoma en 0,158 y la última partícula se apaga en 0,250; con 1280x720, en 0,162 y 0,258. Es decir, el título entra antes de que se apague la última chispa y no hay tramo en blanco (−56 y −59 svh). Al asomar quedan el 5 % y el 3 % de las partículas (tope: 15 %).
+- **Criterio 2:** `heroTimeline.test.ts` pasa, y con él los 87 tests de `HeroLaSerena/` (10 archivos).
+- **Criterio 3:** con reducir movimiento no hay secuencia y el ajuste no la toca; los tests del hero quieto siguen en verde.
+- **Criterio 4, Lighthouse de `/la-serena` en producción:** escritorio, mediana de 3: rendimiento 86, accesibilidad 100, SEO 100, LCP 1.931 ms, TBT 104 ms, CLS 0,001. Móvil, mediana de 5: LCP 5.672 ms, TBT 763 ms (corridas de 228 a 811 ms), CLS 0. No hay una medición de antes de `BR-139`, porque se integró sin cerrarlo. El ajuste no puede mover el TBT ni el CLS de la carga: solo cambia en qué punto del avance del scroll entra el título, y Lighthouse no hace scroll, así que al cargar el avance es 0 antes y después. La dispersión del TBT móvil es la misma que muestran las mediciones anteriores de esta página en esta máquina (166 a 438 ms en `BR-137`).
+- **Requisitos:** `RF-SUC-018` pasa a `Verificado`.
+- **No verificado:** el usuario no dejó constancia de haber visto el arco del título más largo en el preview, que era la casilla pendiente del PR #92. Lo cierra el usuario al pedir este cierre (2026-12-09).
+
+**Cierre (2026-12-09):** el código está en producción desde `1b002a0`.
