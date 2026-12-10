@@ -2453,3 +2453,25 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Pendiente del dueño, fuera del repo:** apuntar la ficha de Google Business Profile de Coquimbo a `/` y la de La Serena a `/la-serena`.
 
 **Cierre (2026-12-10):** el código está en producción desde `4093816`.
+
+<a id="br-111"></a>
+
+## BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
+
+**Notas de construcción (2026-12-10, rama `fix/br-111-rendimiento-seo-portadas`):**
+- **Orden:** los puntos 4 a 6 primero; los 1 a 3 después de integrar `BR-138`, que cambió qué es el LCP móvil de `/la-serena`. Por decisión del usuario no se trabajó en paralelo en otra carpeta.
+- **Punto 1, precargas por ruta:** desde `BR-140`, `index.html` es la plantilla del HTML de **todas** las rutas, así que la precarga del hero de Coquimbo llegaba también a `/la-serena`, `/servicios`, el 404 y las demás. Cada precarga lleva ahora `data-route-preload="<ruta>"`, y `keepRoutePreloads` (`src/seo/prerenderPages.ts`) la deja solo en el HTML de esa ruta. Una marca con una ruta que no está en `ROUTES` hace fallar el build. En `/la-serena` se suma la precarga de la foto del local (`branch_la_serena_874w`), solo en el móvil; un test la compara con `LA_SERENA_PHOTOS[0]`.
+- **Punto 2, no aplica (medido):** se probó `HomePage` con `lazy`. El JS inicial baja de 57,7 a 42,8 KB comprimidos, pero casi todo pasa a trozos que `/la-serena` también usa (`SocialProof2`, 10,5 KB; `CTA1`). Lo exclusivo de Coquimbo es `HomePage`, con 4,6 KB de JS y 3,1 KB de CSS. No compensa cargar en diferido la portada principal, que la nota del 2026-11-30 descarta. Queda en la ficha.
+- **Punto 3:** `storedCoverRedirect` (`src/branch/resolveBranch.ts`) dice adónde va quien entra a `/` con otra sucursal guardada. `App.tsx` lo consulta al cargarse y, con La Serena guardada, pide el código de `LaSerenaPage` en paralelo con el arranque, sin esperar a que `HomePage` redirija.
+- **Punto 4:** `/ubicacion` («Ubicación, Horarios y Contacto | Royce Barbería») y `/nosotros` nombran las dos sucursales; un test exige que nombren las dos o ninguna.
+- **Punto 5:** el `url` de cada `HairSalon` es la portada de su sucursal (`/` y `/la-serena`) y su `@id` es `<url>#<id>`. Una sucursal sin portada propia queda en `/ubicacion`.
+- **Punto 6:** se borró de `index.html` el `ItemList` escrito a mano, que estaba en todas las rutas y tenía 5 de los 15 servicios con otros nombres. `serviceListJsonLd` lo arma desde los servicios de la hoja (nombre, descripción, precio «$4.000» → `4000` CLP; sin un monto, sin `offers`), y `routeHead` lo pone solo en `/servicios`. `HeadContent` suma `services`. El `srcset` del selector pasó a `BR-134` (decisión del usuario).
+- **Test-first:** sí, en `routes`, `structuredData`, `routeHead`, `prerenderPages` (`keepRoutePreloads`), `resolveBranch` (`storedCoverRedirect`) y `lcpPreload`. Se ajustaron dos tests que fijaban la forma anterior: `servicios.html` sin JSON-LD y el `lazy(() => import(...))` literal de `portadas.test.tsx`.
+
+**Mediciones (2026-12-10, local con `vite preview`, Lighthouse móvil, alternando versiones):**
+- **Punto 1, quitar la precarga** (mediana de 3, antes → después): `/` LCP 6.402 → 6.449 ms, TBT 104 → 108 ms, CLS 0 → 0. `/la-serena` LCP 6.311 → 6.322 ms, TBT 41 → 49 ms, CLS 0 → 0. Dentro del ruido; `/la-serena` deja de bajar `hero_mobile_780w` (32 KB) y las demás rutas también.
+- **Punto 1, precargar la foto de La Serena:** LCP 6.343 → 6.309 ms (mediana de 3, sin cambio). La foto es el LCP en todas las corridas, y su demora de carga baja de 201 a 9 ms, pero el LCP lo domina la demora de pintado (1.100 a 1.300 ms), que es el letrero de neón de entrada (`BR-034`). Se deja: no le cuesta nada a las demás rutas.
+- **Punto 3** (Chrome real, 390x844, CPU 4x, 1,6 Mbps y 150 ms de latencia, La Serena guardada, mediana de 5): el título de La Serena aparece en 3.087 ms en vez de 3.260, y la portada de Coquimbo queda montada bajo la cortina 895 ms en vez de 1.140. Sigue montándose porque la cortina conserva la página anterior mientras llega la nueva; quitarlo del todo toca la transición entre rutas y queda fuera.
+- **HTML construido:** `servicios.html` con el `ItemList` de los 15 servicios; `index.html` y `la-serena.html` con el `HairSalon` de su sucursal apuntando a su portada; ninguna otra página con `ItemList`; solo `index.html` con la precarga del hero.
+
+**Verificado en local:** tipos y lint sin errores; 152 archivos de test y 1.676 tests en verde.
