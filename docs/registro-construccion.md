@@ -2407,3 +2407,27 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **No verificado:** el usuario no dejó constancia de haber visto el arco del título más largo en el preview, que era la casilla pendiente del PR #92. Lo cierra el usuario al pedir este cierre (2026-12-09).
 
 **Cierre (2026-12-09):** el código está en producción desde `1b002a0`.
+
+<a id="br-133"></a>
+
+## BR-133 — `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301
+
+**Notas de construcción (2026-12-06, rama `feat/br-133-portada-coquimbo`, PR #91):**
+- **Rutas:** `/` carga la portada de Coquimbo (`HomePage`, sin `lazy`), y `/coquimbo` redirige con un 301 a `/`, tanto en `vercel.json` como con `<Navigate>` en la SPA. `/la-serena` no cambia. Se borró `BranchPickerPage`, así que la barra se muestra siempre. `BranchPicker` se conserva para el modal de `BR-134`.
+- **Sucursal guardada y cambio de sucursal:** `resolveBranch` y `BranchProvider` llevan de `/` a `/la-serena` a quien tiene La Serena guardada. `swapBranchInPath` convierte `/` ↔ `/la-serena`, y el logo (`logoTarget`) y el pie apuntan a `/`.
+- **SEO:** `ROUTES.home` toma el título y la descripción de Coquimbo; el `sitemap.xml` ya no lleva `/coquimbo`.
+- **Docs:** enmienda de `ADR-010`, HU-SUC-001 CA-12 a CA-14, `RF-SUC-015` y `RF-SUC-016`, y las fichas de `BR-133` y `BR-134`.
+- **Integración:** el PR #91 entró a `master` el 2026-12-06 (`4093816`), con su casilla de verificación en el preview sin marcar. La ficha quedó «En curso» hasta este cierre.
+
+**Verificación de cierre (2026-12-10, producción `https://barberiaroyce.cl`):**
+- **Criterio 1:** `/` trae el título «Royce Barbería Coquimbo - Cortes Premium y Estilo Clásico», la descripción de Coquimbo, canonical a `/` y un solo `HairSalon`, el de Coquimbo.
+- **Criterio 2:** `/coquimbo` responde 301 a `/`. `/coquimbo/` responde 308 a `/coquimbo` (`trailingSlash: false`, `BR-140`) y de ahí 301 a `/`. `/COQUIMBO` responde 404.
+- **Criterio 3:** en Chrome real (puppeteer, 390x844 y 1280x800), con `royce:branch` en `la-serena`, entrar a `/` termina en `/la-serena`. Mientras la dirección es `/` no se pinta ningún `h1`, y `data-branch` ya está en `la-serena` antes de montar la app. Grabé la pantalla cuadro a cuadro a 390 px: desde el primer cuadro se ve la presentación del neón con el tema de La Serena (bambú y madera), sin nada de Coquimbo.
+- **Hallazgo del criterio 3:** al llegar a `/la-serena`, `HomePage` alcanza a montarse un instante, unos 230 ms en el móvil y 700 ms en escritorio, debajo de la cortina que aparece, mientras baja el trozo de `LaSerenaPage`. No se ve, pero se procesa. Lo resuelve `BR-111` punto 3: precargar el trozo de la sucursal guardada.
+- **Criterio 4:** en Chrome real, desde `/la-serena`, elegir Coquimbo deja la URL en `/` y `royce:branch` en `coquimbo`; desde `/`, elegir La Serena lleva a `/la-serena` y guarda `la-serena`.
+- **Criterio 5:** el `sitemap.xml` tiene 8 URLs, sin `/coquimbo`, y su test pasa. La prueba de resultados enriquecidos de Google sobre `/` queda para el usuario, desde su navegador.
+- **Criterio 6, excepción por decisión del usuario (2026-12-10):** el CLS sigue en 0, pero el TBT móvil es mayor que la línea base de `BR-106`. En `/` pasó de 150 ms (cuando la portada de Coquimbo estaba en `/coquimbo`) a 247 ms (mediana del 2026-12-08). En `/la-serena` pasó de 103 ms a entre 413 y 763 ms antes de `BR-138`, y a 156 ms después. La subida de `/la-serena` venía de la secuencia de partículas en el móvil, que quitó `BR-138`. Lo que queda, junto con lo de `/`, lo atienden `BR-111` (preload y código de cada portada) y `BR-034` (LCP). No se midió la versión de justo antes y justo después de este ticket.
+- **Requisitos:** `RF-SUC-015` pasa a `Verificado`.
+- **Pendiente del dueño, fuera del repo:** apuntar la ficha de Google Business Profile de Coquimbo a `/` y la de La Serena a `/la-serena`.
+
+**Cierre (2026-12-10):** el código está en producción desde `4093816`.
