@@ -1,23 +1,5 @@
 /* Mobile-first (ADR-009): una mitad sobre la otra; desde 769 px, lado a lado. */
-.picker {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Un título para lectores de pantalla y buscadores; las mitades ya dicen todo lo que ve el visitante */
-.title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .halves {
-  flex: 1;
   display: grid;
   grid-template-columns: 1fr;
 }
@@ -26,18 +8,14 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: 50svh;
-  padding: var(--spacing-8) var(--spacing-6);
+  min-height: 12rem;
+  padding: var(--spacing-5) var(--spacing-6);
   overflow: hidden;
+  border: 0;
   background-color: var(--color-charcoal);
   color: var(--color-bone);
-  text-decoration: none;
-}
-
-/* El selector a:hover global cambia el color del texto: la mitad lo fija también con el cursor encima */
-.half:hover,
-.half:focus-visible {
-  color: var(--color-bone);
+  text-align: left;
+  cursor: pointer;
 }
 
 .half:focus-visible {
@@ -53,7 +31,12 @@
   --half-accent: var(--color-neon);
 }
 
-/* La foto del local: en escala de grises hasta que el cursor o el foco la iluminan */
+/* La sucursal activa lleva una franja del color de marca (el tema activo es el suyo) */
+.half[aria-current="true"] {
+  box-shadow: inset 0 -6px 0 var(--color-brand-primary);
+}
+
+/* La foto del local: en escala de grises hasta que el cursor o el foco la iluminan; la activa ya va en color */
 .photo {
   position: absolute;
   inset: 0;
@@ -65,7 +48,8 @@
 }
 
 .half:hover .photo,
-.half:focus-visible .photo {
+.half:focus-visible .photo,
+.half[aria-current="true"] .photo {
   filter: none;
 }
 
@@ -74,7 +58,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--color-espresso) 85%, transparent), transparent 55%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-espresso) 85%, transparent), transparent 65%);
+  box-shadow: inherit;
   pointer-events: none;
 }
 
@@ -83,7 +68,7 @@
   top: 6%;
   right: -4%;
   z-index: 1;
-  width: 9rem;
+  width: 7rem;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -108,18 +93,17 @@
 }
 
 .half:hover .figure polygon,
-.half:focus-visible .figure polygon {
+.half:focus-visible .figure polygon,
+.half[aria-current="true"] .figure polygon {
   stroke: var(--half-accent);
 }
 
-/* Los h1 a h6 globales son oscuros: el nombre fija su color sobre la foto */
 .name {
   position: relative;
   z-index: 1;
-  margin: 0;
-  color: inherit;
   font-family: var(--font-family-heading);
-  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: var(--font-weight-bold);
   line-height: 1.05;
 }
 
@@ -132,18 +116,18 @@
 }
 
 @media (min-width: 769px) {
-  .figures {
-    top: 8%;
-    right: -8%;
-    width: min(70%, 22rem);
-  }
-
   .halves {
     grid-template-columns: 1fr 1fr;
   }
 
   .half {
-    min-height: 100svh;
-    padding: var(--spacing-12) var(--spacing-10);
+    min-height: 24rem;
+    padding: var(--spacing-8);
+  }
+
+  .figures {
+    top: 8%;
+    right: -8%;
+    width: min(70%, 16rem);
   }
 }
