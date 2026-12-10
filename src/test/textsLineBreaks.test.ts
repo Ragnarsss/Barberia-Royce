@@ -20,7 +20,7 @@ const MULTILINE: Partial<Record<TextKey, string>> = {
 // Desde BR-126 el título del hero de La Serena no usa `pre-line`: el componente parte el texto por sus líneas
 // (`splitTitle`) y cada una es un bloque que entra por su cuenta.
 const SPLIT_BY_COMPONENT: Partial<Record<TextKey, string>> = {
-  "heroserena.titulo": "components/sections/HeroLaSerena/HeroLaSerena.tsx",
+  "heroserena.titulo": "components/sections/HeroLaSerena/HeroLaSerenaDesktop.tsx",
 };
 
 describe("títulos de varias líneas (BR-042)", () => {
