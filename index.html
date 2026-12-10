@@ -28,106 +28,24 @@
     <!-- prerender:head -->
 
     <!--
-      SEO: Datos estructurados (BR-006). El HairSalon de las dos sucursales y el FAQPage ya no están aquí: los genera cada
-      página con SEOHelmet (src/seo/structuredData.ts), con los mismos datos que muestra el sitio, para que no diverjan.
+      SEO: Datos estructurados (BR-006, BR-111). Ninguno se copia aquí a mano: cada página genera los suyos desde los
+      mismos datos que muestra (src/seo/structuredData.ts), el HairSalon de cada sucursal, el FAQPage y, en /servicios,
+      el catálogo. El build los escribe en el HTML de cada ruta (BR-140).
     -->
-
-    <!-- SEO: Service Catalog Schema for Rich Snippets -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "itemListElement": [
-          {
-            "@type": "Service",
-            "name": "Corte de Cabello Premium",
-            "description": "El clásico corte a nuestro estilo. Incluye asesoramiento completo, perfilado de cejas y diseños simples, finalizado con lavado de cabello y aplicación de productos.",
-            "provider": {
-              "@type": "HairSalon",
-              "name": "Royce Barbería"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "4000",
-              "priceCurrency": "CLP",
-              "availability": "https://schema.org/InStock"
-            }
-          },
-          {
-            "@type": "Service",
-            "name": "Corte + Barba",
-            "description": "Servicio completo de corte y arreglo de barba profesional. Incluye perfilado, diseño y acabado impecable con productos premium.",
-            "provider": {
-              "@type": "HairSalon",
-              "name": "Royce Barbería"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "6000",
-              "priceCurrency": "CLP",
-              "availability": "https://schema.org/InStock"
-            }
-          },
-          {
-            "@type": "Service",
-            "name": "Afeitado Premium",
-            "description": "Experiencia de afeitado con toallas calientes, productos de alta calidad y técnicas tradicionales para un acabado perfecto.",
-            "provider": {
-              "@type": "HairSalon",
-              "name": "Royce Barbería"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "5000",
-              "priceCurrency": "CLP",
-              "availability": "https://schema.org/InStock"
-            }
-          },
-          {
-            "@type": "Service",
-            "name": "Diseño de Barba",
-            "description": "Perfilado y diseño personalizado de barba según tu estilo. Incluye recorte, delineado y aplicación de productos.",
-            "provider": {
-              "@type": "HairSalon",
-              "name": "Royce Barbería"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "3500",
-              "priceCurrency": "CLP",
-              "availability": "https://schema.org/InStock"
-            }
-          },
-          {
-            "@type": "Service",
-            "name": "Corte Fade",
-            "description": "Degradado profesional con transiciones perfectas. Estilo moderno y fresco que realza tus rasgos con técnicas avanzadas de barbería.",
-            "provider": {
-              "@type": "HairSalon",
-              "name": "Royce Barbería"
-            },
-            "offers": {
-              "@type": "Offer",
-              "price": "4500",
-              "priceCurrency": "CLP",
-              "availability": "https://schema.org/InStock"
-            }
-          }
-        ]
-      }
-    </script>
 
     <!-- Performance: Fonts self-hosted, Google Fonts removido -->
 
     <!-- Performance: Preload de la imagen del LCP (BR-011).
          Mismo srcset y sizes que el <picture> del Hero, para que el navegador
          descargue exactamente el mismo archivo y no dos. Si cambias uno,
-         cambia el otro. -->
+         cambia el otro. Solo para la portada de Coquimbo: data-route-preload
+         hace que el build lo deje únicamente en su HTML (BR-111). -->
     <link
       rel="preload"
       as="image"
       type="image/webp"
       fetchpriority="high"
+      data-route-preload="home"
       media="not all and (min-width: 769px)"
       imagesrcset="/src/assets/optimized/hero_mobile_780w.webp 780w, /src/assets/optimized/hero_mobile_1170w.webp 1170w"
       imagesizes="100vw"
@@ -137,9 +55,21 @@
       as="image"
       type="image/webp"
       fetchpriority="high"
+      data-route-preload="home"
       media="(min-width: 769px)"
       imagesrcset="/src/assets/optimized/hero_model_left_profile_842w.webp 842w, /src/assets/optimized/hero_model_left_profile_1060w.webp 1060w, /src/assets/optimized/hero_model_left_profile_1684w.webp 1684w"
       imagesizes="(max-width: 1400px) 50vw, 842px"
+    />
+    <!-- La foto del local, LCP del hero de La Serena en el móvil (BR-138), solo en el HTML de /la-serena (BR-111).
+         Mismo archivo que LA_SERENA_PHOTOS[0] (src/data/laSerenaPhotos.ts); un test los compara. -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      data-route-preload="laSerena"
+      media="not all and (min-width: 769px)"
+      href="/src/assets/optimized/branch_la_serena_874w.webp"
     />
     <!-- Letrero de neón de entrada (BR-054, BR-057, BR-123): se pinta antes del JavaScript, colgado sobre una pared de
          ladrillo; src/loader/neonLoader.ts lo apaga cuando la primera página ya está pintada. Los trazados son los de

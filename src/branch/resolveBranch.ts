@@ -21,6 +21,17 @@ export function resolveBranch(pathname: string, stored: Branch | null): { branch
 }
 
 /**
+ * A qué portada se va quien entra a `/` con otra sucursal guardada (HU-SUC-001 CA-13): `/la-serena` si guardó La Serena,
+ * `null` si se queda. Es la regla con la que `HomePage` redirige (con el estado del provider); la app la usa al arrancar,
+ * antes de montar nada, para pedir el código de esa portada sin esperar la redirección (BR-111 punto 3).
+ */
+export function storedCoverRedirect(pathname: string, stored: Branch | null): string | null {
+  if (pathname !== BRANCH_PATH.coquimbo || !stored) return null;
+  const target = BRANCH_PATH[stored];
+  return target === pathname ? null : target;
+}
+
+/**
  * La ruta de la portada de la otra sucursal: `/` ↔ `/la-serena` (BR-133). Una página común (`/servicios`) queda igual: ahí
  * cambia el tema, no la URL.
  */

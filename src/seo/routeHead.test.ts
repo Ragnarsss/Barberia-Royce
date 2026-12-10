@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ROUTES } from "@/config/routes";
+import { ROUTES, type RouteKey } from "@/config/routes";
 import { SITE } from "@/config/constants";
 import { BRANCH_LOCATION_ID } from "@/config/branches";
 import { snapshot } from "@/content/snapshot";
-import { hairSalonJsonLd, faqPageJsonLd } from "./structuredData";
+import { hairSalonJsonLd, faqPageJsonLd, serviceListJsonLd } from "./structuredData";
 import { notFoundHead, prerenderedRoutes, renderHeadTags, routeHead, PRERENDERED_ATTR } from "./routeHead";
 
 // BR-140 (RNF-SEO-003, RF-SEO-001, RF-SEO-002): el <head> de cada ruta sale de una sola función, que usan la página
 // (SEOHelmet) y el build (routeHeadPlugin). Los casos vienen de los criterios de aceptación de la ficha.
-const content = { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq };
+const content = { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq, services: snapshot.services };
 const own = (id: string) => snapshot.locations.filter((location) => location.id === id);
 
 describe("routeHead (BR-140)", () => {
@@ -55,6 +55,20 @@ describe("routeHead (BR-140)", () => {
   it("CA-4: /ubicacion declara las dos sucursales y /preguntas-frecuentes el FAQPage", () => {
     expect(routeHead("location", content).jsonLd).toHaveLength(snapshot.locations.length);
     expect(routeHead("faq", content).jsonLd).toEqual([faqPageJsonLd(snapshot.faq)]);
+  });
+
+  it("BR-111 punto 6: /servicios declara el ItemList de los servicios de la hoja, y ninguna otra ruta lo declara", () => {
+    expect(routeHead("services", content).jsonLd).toEqual([serviceListJsonLd({ site: SITE, services: snapshot.services })]);
+
+    const others = (Object.keys(ROUTES) as RouteKey[]).filter((key) => key !== "services");
+    for (const key of others) {
+      const types = routeHead(key, content).jsonLd.map((block) => (block as { "@type": string })["@type"]);
+      expect(types, key).not.toContain("ItemList");
+    }
+  });
+
+  it("BR-111 punto 6: sin servicios en la hoja, /servicios no declara una lista vacía", () => {
+    expect(routeHead("services", { ...content, services: [] }).jsonLd).toEqual([]);
   });
 
   it("CA-4: sin preguntas no hay FAQPage, y una página sin datos propios no declara JSON-LD", () => {

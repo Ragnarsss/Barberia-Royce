@@ -22,6 +22,20 @@ describe("ROUTES (RF-SEO-001, RF-NAV-001)", () => {
     expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 
+  it.each(["location", "about"] as const)(
+    "BR-111 punto 4: %s es de las dos sucursales, así que su título y su descripción no nombran solo una",
+    (key) => {
+      const { title, description } = ROUTES[key];
+      for (const text of [title, description]) {
+        const coquimbo = text.includes("Coquimbo");
+        const laSerena = text.includes("La Serena");
+        expect(coquimbo, `«${text}»`).toBe(laSerena);
+      }
+      // Y, entre las dos, sí dicen dónde está la barbería
+      expect(`${title} ${description}`).toContain("La Serena");
+    },
+  );
+
   it("navbar y footer se arman solo con las rutas marcadas para cada uno", () => {
     expect(getNavRoutes()).toEqual(routes.filter((route) => route.showInNav));
     expect(getFooterRoutes()).toEqual(routes.filter((route) => route.showInFooter && !route.requiresAnalytics));

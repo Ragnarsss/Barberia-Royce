@@ -27,7 +27,7 @@ describe("el dominio del sitio (BR-130)", () => {
   });
 
   it("CA-02: og:image y twitter:image de cada HTML cuelgan de SITE.domain (RNF-DATOS-001; BR-140: las escribe routeHead)", () => {
-    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq }));
+    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq, services: snapshot.services }));
     const images = [...head.matchAll(/<meta[^>]*(?:property="og:image"|name="twitter:image")[^>]*content="([^"]+)"/g)].map((match) => match[1]);
 
     expect(images.length).toBeGreaterThanOrEqual(2);

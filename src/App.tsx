@@ -11,6 +11,8 @@ import { CatastrophicError, reportError } from "./components/common/ErrorBoundar
 import { analyticsEnabled } from "./analytics/enabled";
 import { ContentProvider } from "./content/ContentProvider";
 import { BranchProvider } from "./branch/BranchProvider";
+import { readStoredBranch } from "./branch/branchStorage";
+import { storedCoverRedirect } from "./branch/resolveBranch";
 import { BRANCH_PATH } from "./config/branches";
 import "lenis/dist/lenis.css";
 import "./styles/global.css";
@@ -18,7 +20,11 @@ import "./styles/variables.css";
 
 // Lazy loading optimizado con code splitting
 // La portada de La Serena es otra página y otro trozo de código: con Coquimbo no se descarga (BR-106).
-const LaSerenaPage = lazy(() => import("./pages/LaSerenaPage").then(m => ({ default: m.LaSerenaPage })));
+const loadLaSerenaPage = () => import("./pages/LaSerenaPage");
+const LaSerenaPage = lazy(() => loadLaSerenaPage().then(m => ({ default: m.LaSerenaPage })));
+// Quien guardó La Serena y entra a `/` termina en `/la-serena` (HU-SUC-001 CA-13). Su código se pide ya, en paralelo con el
+// arranque, y no recién cuando `HomePage` redirige: acorta la espera bajo la cortina (BR-111 punto 3).
+if (storedCoverRedirect(window.location.pathname, readStoredBranch()) === BRANCH_PATH["la-serena"]) void loadLaSerenaPage();
 const LocationPage = lazy(() => import("./pages/LocationPage").then(m => ({ default: m.LocationPage })));
 const ProductsPage = lazy(() => import("./pages/ProductsPage").then(m => ({ default: m.ProductsPage })));
 const ServicesPage = lazy(() => import("./pages/ServicesPage").then(m => ({ default: m.ServicesPage })));
