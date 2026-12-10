@@ -2451,3 +2451,21 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **HTML construido:** `servicios.html` con el `ItemList` de los 15 servicios; `index.html` y `la-serena.html` con el `HairSalon` de su sucursal apuntando a su portada; ninguna otra página con `ItemList`; solo `index.html` con la precarga del hero.
 
 **Verificado en local:** tipos y lint sin errores; 152 archivos de test y 1.676 tests en verde.
+
+<a id="br-134"></a>
+
+## BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
+
+**Notas de construcción (2026-12-10, rama `feat/br-134-selector-modal`, apilada sobre la de `BR-111`):**
+- **Componentes:** `BranchSwitcher` (el botón, con la figura del tema y «Sucursal: <nombre>») y `BranchDialog` (`<dialog>` nativo con `showModal()`, portado a `body`) reemplazan a `BranchSwitch`, que se borró. El diálogo se monta solo al abrirse, así sus fotos no se descargan antes. `ModalDialog` (`BR-063`) no se reutilizó porque la ficha pide el elemento nativo.
+- **`BranchPicker`:** sus mitades pasan de enlaces a botones (elegir en una página común no navega), con `aria-current` y una franja del color de marca en la activa. Pierde el `h1`, porque vive dentro del diálogo. Las fotos tienen dos anchos (`branch_coquimbo_400w` y `branch_la_serena_480w`, generados con `sharp`) con `srcset` y `sizes` (`BR-111` punto 6).
+- **Cierre y foco:** Escape llega como `cancel` y lo cierra React; el clic en el fondo se reconoce porque su destino es el propio `<dialog>`. El foco vuelve al botón por referencia, porque Safari no enfoca un botón al tocarlo. Mientras está abierto, Lenis se detiene y `html` no se desplaza.
+- **Hallazgo en Chrome real:** el reinicio global (`margin: 0`) anulaba el centrado de `showModal()` y el diálogo quedaba en la esquina. jsdom no lo muestra; se corrigió con `margin: auto`.
+- **Tests:** test-first en `BranchSwitcher.test.tsx`; `BranchPicker.test.tsx` y `Navbar.test.tsx` reescritos. `src/test/setup.ts` agrega `showModal` y `close`, que jsdom no implementa.
+
+**Verificación (2026-12-10, local, build servido con `vite preview`):**
+- **Chrome real, 390, 769 y 1280 px en las dos sucursales:** el diálogo queda modal y centrado, el foco entra, Tab no sale de él, Escape lo cierra y el foco vuelve al botón. Elegir la otra sucursal cambia el tema, guarda la elección y, en móvil, cierra el menú.
+- **axe** con el diálogo abierto: 0 violaciones en las seis combinaciones.
+- **Lighthouse móvil de `/`** (mediana de 3, antes → después): accesibilidad 96 → 96 (el fallo de `color-contrast` ya estaba), TBT 100 → 97 ms, LCP 6.324 → 6.194 ms, CLS 0 → 0.
+- **Suite:** 1.687 tests; dos e2e (`contrast` y `headPrerender`) fallaron una vez con la suite completa y pasan al correrlos solos. Lint sin errores.
+- **Pendiente:** revisión en el preview de Vercel (usuario, en celular real) y `accesibilidad-auditor` (criterio 5), que no se ejecutó.
