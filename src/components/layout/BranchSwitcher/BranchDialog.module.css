@@ -1,0 +1,81 @@
+/* Mobile-first (ADR-009). `showModal()` lo centra y lo pone sobre todo; aquí van la caja y el fondo. */
+.dialog {
+  /* El reinicio global pone margin: 0 y le quitaría el centrado de showModal() */
+  margin: auto;
+  width: min(60rem, calc(100% - 2 * var(--spacing-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--spacing-4));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-brand-white) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-900);
+  color: var(--color-brand-white);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-primary-900) 72%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+/* El contenido llena el diálogo: así un clic «en el diálogo» solo puede venir del fondo */
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--spacing-4));
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-5);
+}
+
+/* Los h1 a h6 globales son oscuros: el título fija su color */
+.title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-brand-white) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--color-brand-white);
+  background: var(--color-hover-fill);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* Con «reducir movimiento» aparece sin animación (HU-SUC-001 CA-08) */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: branch-dialog-in var(--duration-slow) var(--ease-smooth);
+  }
+}
+
+@keyframes branch-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+}

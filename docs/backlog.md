@@ -5977,7 +5977,8 @@ Criterios de aceptación:
 #### BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-133
-- Estado: Propuesta
+- Estado: En curso (2026-12-10, rama `feat/br-134-selector-modal`; falta verificarlo en el preview). Construcción en el
+  [registro](registro-construccion.md#br-134).
 - Historia de usuario: HU-SUC-001 (CA-14, CA-05, CA-08, CA-09)
 - RF/RNF: `RF-SUC-016`, `RNF-A11Y-002`, `RNF-A11Y-003`
 
@@ -6362,7 +6363,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-131 | Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1) | G | P2 | XS | Propuesta | BR-061 |
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Hecho | BR-106, BR-130 |
-| BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Propuesta | BR-133 |
+| BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | En curso | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Hecho | BR-115, BR-130 |
