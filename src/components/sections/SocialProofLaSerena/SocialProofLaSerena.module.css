@@ -1,0 +1,297 @@
+/*
+ * «Respaldados por los mejores» de La Serena (BR-142). Mobile-first (ADR-009): en el celular la foto grande va arriba, a
+ * todo el ancho, y las demás en dos columnas; desde 769 px, tres columnas; desde 1025 px, el bento llena la pantalla.
+ * Fondo limpio: el adorno es el propio bento. Solo se animan transform y opacity.
+ */
+.section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-4);
+  background-color: var(--color-brand-background);
+  color: var(--color-espresso);
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+}
+
+/* ---------- Celdas ---------- */
+.cell {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-sand);
+  aspect-ratio: 3 / 4;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nico {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 5;
+}
+
+/* La celda grande: la foto de fondo y, encima, el título, la etiqueta y el testimonio en una grilla. */
+.feature {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-areas:
+    "header"
+    "tag"
+    "quote";
+  grid-template-rows: auto minmax(14rem, 1fr) auto;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+/* Los paneles son hijos directos de la grilla de la celda. */
+.featureContent {
+  display: contents;
+}
+
+/* ---------- Vidrio ---------- */
+.glass {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 60%, transparent);
+  border-radius: var(--radius-lg);
+  /* Hueso al 80 %: el texto espresso cumple 4,5:1 aun sobre la parte más oscura de la foto (lo comprueba el test). */
+  background-color: color-mix(in srgb, var(--color-bone) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+.header {
+  grid-area: header;
+  align-self: start;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-family-heading);
+  font-size: clamp(1.75rem, 4vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-espresso);
+}
+
+/* Filete fino bajo el título: el único adorno de la sección. */
+.title::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin-top: 0.75rem;
+  background-color: var(--color-leaf);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-espresso);
+}
+
+.quote {
+  grid-area: quote;
+  align-self: end;
+  margin: 0;
+}
+
+.quoteText {
+  margin: 0 0 1rem;
+  font-family: var(--font-family-heading);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.quoteAuthor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.quoteBadge {
+  font-weight: 600;
+  color: var(--color-leaf-deep);
+}
+
+/* ---------- Etiqueta de cada foto ---------- */
+.tag {
+  position: absolute;
+  z-index: 2;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-lg);
+  /* Espresso al 85 %: el texto hueso cumple 4,5:1 aun sobre la parte más clara de la foto (lo comprueba el test). */
+  background-color: color-mix(in srgb, var(--color-espresso) 85%, transparent);
+  color: var(--color-bone);
+  pointer-events: none;
+}
+
+.tagFeature {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  grid-area: tag;
+  align-self: end;
+  justify-self: start;
+}
+
+.tagIcon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-amber);
+}
+
+.tagText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tagName {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tagRole {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+/* ---------- Tablet: tres columnas ---------- */
+@media (min-width: 769px) {
+  .section {
+    padding: 1.5rem;
+  }
+
+  .bento {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .nico {
+    grid-column: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "header tag"
+      "header quote";
+    grid-template-rows: auto 1fr;
+    min-height: 28rem;
+    padding: 1.25rem;
+  }
+
+  .tagFeature {
+    align-self: start;
+    justify-self: end;
+  }
+}
+
+/* ---------- Escritorio: el bento llena la pantalla bajo la barra de 80 px ---------- */
+@media (min-width: 1025px) {
+  .section {
+    min-height: calc(100vh - 80px);
+    min-height: calc(100svh - 80px);
+    padding: 1.5rem 2rem;
+  }
+
+  .bento {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-rows: minmax(26rem, 1.3fr) minmax(16rem, 1fr);
+    height: calc(100svh - 80px - 3rem);
+    min-height: 44rem;
+  }
+
+  .cell {
+    aspect-ratio: auto;
+  }
+
+  .feature {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .nico {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .almighty {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .platense {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .header {
+    max-width: 30rem;
+  }
+
+  .quote {
+    max-width: 26rem;
+    justify-self: end;
+  }
+}
+
+/* ---------- Con cursor: la etiqueta aparece al pasar por encima, y la foto se acerca apenas ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .tag {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+
+  .cell:hover .tag {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cell:hover .photo {
+    transform: scale(1.04);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tag {
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .photo {
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
