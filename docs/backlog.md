@@ -1512,7 +1512,8 @@ Criterios de aceptación:
 #### BR-034 — Spike: prerender de rutas para SEO
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-006
-- Estado: Propuesta (spike)
+- Estado: En curso (2026-12-10: medido; falta la decisión del usuario). Resultados y recomendación en el
+  [registro](registro-construccion.md#br-034).
 - Historia de usuario: HU-SEO-001 (CA-01)
 - RF/RNF: `RNF-SEO-003`
 
@@ -2268,7 +2269,8 @@ Criterios de aceptación:
 #### BR-141 — Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts`
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-140
-- Estado: Propuesta
+- Estado: En curso (2026-12-10, rama `refactor/br-141-limpieza-content`; falta el criterio 3). Construcción en el
+  [registro](registro-construccion.md#br-141).
 - Historia de usuario: no aplica — deuda técnica, sin cambios para el visitante ni para el dueño.
 - RF/RNF: `RNF-MANT-001`
 
@@ -6265,7 +6267,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-031 | Lighthouse CI | H | P2 | S | Propuesta | BR-029, BR-002 |
 | BR-032 | Actualizar README | A | P2 | S | En curso | BR-001 |
 | BR-033 | Accesibilidad | G | P1 | S | Propuesta | — |
-| BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | Propuesta (spike) | BR-006, BR-140 |
+| BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | En curso | BR-006, BR-140 |
 | BR-036 | Vercel Analytics por variable | I | P2 | S | En curso | BR-010 |
 | BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | En curso | BR-044, BR-030 |
 | BR-038 | Eventos de conversión y vistas por ruta | I | P2 | S | En curso | BR-037 |
@@ -6370,7 +6372,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Hecho | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Hecho | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
-| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Propuesta | BR-140 |
+| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | En curso | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | Propuesta | BR-116 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se

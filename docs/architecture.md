@@ -561,6 +561,11 @@ No hay gestor de estado global (ADR-004).
   `public/sitemap.xml` y los archivos generados cubren las mismas rutas (`prerenderPages.test.ts`). El `ItemList` fijo de
   servicios sigue en todas las páginas (`BR-111`, punto 6). Desde `BR-137`, cada portada declara su propia imagen para
   compartir (`shareImageFor` en `src/seo/shareImages.ts`).
+> **Resultado del spike `BR-034` (2026-12-10), pendiente de decisión del usuario:** B funciona, pero el LCP que mide
+> Lighthouse baja menos de un 3 % y la ganancia real queda tapada por el letrero de neón; además aparecen errores de
+> hidratación con la sucursal guardada. La recomendación es no adoptarlo ahora. Cifras en
+> [`registro-construccion.md`](registro-construccion.md#br-034).
+
 - **Disparador para revisar:** que el spike `BR-034` mida una mejora real del LCP con HTML completo; que se necesiten
   rutas con parámetros (`/servicios/:id`), que este esquema de un archivo por ruta no cubre; o que Vercel cambie cómo
   sirve `404.html`.

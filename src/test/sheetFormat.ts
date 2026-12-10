@@ -1,9 +1,9 @@
-import { businessToEntries } from "./business";
-import { toCsv } from "./csv";
-import { formatDays } from "./days";
-import { parseClp } from "./format";
-import type { SheetCsv } from "./resolveContent";
-import type { SiteContent } from "./types";
+import { businessToEntries } from "@/content/business";
+import { toCsv } from "@/content/csv";
+import { formatDays } from "@/content/days";
+import { parseClp } from "@/content/format";
+import type { SheetCsv } from "@/content/resolveContent";
+import type { SiteContent } from "@/content/types";
 
 const yesNo = (value: boolean) => (value ? "SI" : "NO");
 
@@ -33,9 +33,9 @@ function uniqueIds(labels: string[]): string[] {
 }
 
 /**
- * Convierte contenido en el formato de la hoja: un CSV por pestaña, con los mismos encabezados que espera
- * `resolveContent`. Sirve para (1) comprobar que el respaldo cumple el mismo esquema que la hoja (ida y
- * vuelta sin pérdidas) y (2) generar las plantillas que el dueño importa en Google Sheets.
+ * Utilidad de pruebas (BR-141): convierte contenido en el formato de la hoja, un CSV por pestaña con los mismos
+ * encabezados que espera `resolveContent`. Sirve para comprobar que el respaldo cumple el mismo esquema que la
+ * hoja (ida y vuelta sin pérdidas). El sitio no la usa.
  * Los `id` salen del nombre de cada fila (`corte-de-cabello`), salvo los de las sucursales y los productos, que traen
  * el suyo: el equipo nombra a las sucursales por id (BR-063) y los productos pueden repetir el nombre (BR-067).
  * En la hoja real los elige el dueño.
