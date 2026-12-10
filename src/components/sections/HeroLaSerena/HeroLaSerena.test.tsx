@@ -12,8 +12,9 @@ import { SITE } from "@/config/constants";
 import { TEXTS } from "@/content/texts";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { LETTERING_NAME_PATHS, LETTERING_NAME_TEXT, LETTERING_PREFIX_PATHS, LETTERING_PREFIX_TEXT, LETTERING_VIEWBOX } from "@/components/common/BrandLettering/letteringPaths";
+import { MEDIA } from "@/config/breakpoints";
 
-const state = vi.hoisted(() => ({ reducedMotion: false }));
+const state = vi.hoisted(() => ({ reducedMotion: false, desktop: true }));
 vi.mock("framer-motion", async (importOriginal) => ({
   ...(await importOriginal<typeof import("framer-motion")>()),
   useReducedMotion: () => state.reducedMotion,
@@ -44,6 +45,24 @@ function renderHeroWithState(navState: unknown) {
   return vi.mocked(lenis.scrollTo);
 }
 
+/** `matchMedia` de jsdom no existe: el ancho de la pantalla sale de `state.desktop` (BR-138 elige la variante con él). */
+const matchMedia = window.matchMedia;
+beforeAll(() => {
+  window.matchMedia = ((query: string) => ({
+    matches: query === MEDIA.desktop && state.desktop,
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+});
+afterAll(() => {
+  window.matchMedia = matchMedia;
+});
+
 /** Lo que oye un lector de pantalla: el texto sin los nodos `aria-hidden`. */
 function audible(container: HTMLElement): string {
   const clone = container.cloneNode(true) as HTMLElement;
@@ -52,8 +71,8 @@ function audible(container: HTMLElement): string {
 }
 
 // BR-114 (HU-SUC-002 CA-10, RF-SUC-009, CP-SUC-009): marca que estalla, título, subtítulo letra por letra, tarjetas y
-// carruseles, todo con el scroll; con «reducir movimiento», todo quieto y completo.
-describe("HeroLaSerena (BR-114)", () => {
+// carruseles, todo con el scroll; con «reducir movimiento», todo quieto y completo. Desde BR-138, solo en escritorio.
+describe("HeroLaSerena en escritorio (BR-114)", () => {
   const getContext = HTMLCanvasElement.prototype.getContext;
   const animate = Element.prototype.animate;
 
@@ -81,6 +100,7 @@ describe("HeroLaSerena (BR-114)", () => {
 
   beforeEach(() => {
     state.reducedMotion = false;
+    state.desktop = true;
   });
 
   it("CP-SUC-009: la marca de SITE.brand es el único h1, y nombra la sucursal", () => {
@@ -198,7 +218,7 @@ describe("HeroLaSerena (BR-114)", () => {
 
   it("CLAUDE.md regla 6: nada escucha el evento de scroll ni lee window.lenis; el scroll llega como MotionValue", () => {
     const here = dirname(fileURLToPath(import.meta.url));
-    for (const file of ["HeroLaSerena.tsx", "particles/useBrandParticles.ts", "heroIntroFlag.ts"]) {
+    for (const file of ["HeroLaSerena.tsx", "HeroLaSerenaDesktop.tsx", "HeroLaSerenaMobile.tsx", "particles/useBrandParticles.ts", "heroIntroFlag.ts"]) {
       const source = readFileSync(resolve(here, file), "utf8");
       expect(source, file).not.toMatch(/addEventListener\(\s*["']scroll/);
       expect(source, file).not.toMatch(/window\.lenis/);
@@ -277,5 +297,139 @@ describe("HeroLaSerena (BR-114)", () => {
     state.reducedMotion = true;
 
     expect(renderHeroWithState(HERO_COMPLETE_STATE)).toHaveBeenCalledWith(0, { immediate: true, force: true });
+  });
+});
+
+// BR-138 (HU-SUC-002 CA-17, RF-SUC-017, CP-SUC-017; decisión del usuario 2026-12-06): por debajo de 769 px, la estructura
+// del hero de Coquimbo, todo a la vista al cargar y sin la secuencia.
+describe("HeroLaSerena en el móvil (BR-138)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const mobileCss = readFileSync(resolve(here, "HeroLaSerenaMobile.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  beforeEach(() => {
+    state.reducedMotion = false;
+    state.desktop = false;
+  });
+
+  it("CP-SUC-017: no monta el lienzo de partículas, los carruseles, el botón de pausa ni el indicador de scroll", async () => {
+    const { container } = renderHero();
+
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(screen.queryByText("Desliza para descubrir")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    // Los carruseles del escritorio se montan con el navegador libre: tampoco aparecen después.
+    await new Promise((done) => setTimeout(done, 50));
+    expect(container.querySelector("[class*='rail']")).toBeNull();
+  });
+
+  it("CA-17, CP-SUC-017: al cargar están el título, el subtítulo completo y las tres tarjetas, con los textos de la hoja", () => {
+    const { container } = renderHero();
+
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(TEXTS["heroserena.titulo"].default.replace("\n", " "));
+    const subtitle = screen.getByText(TEXTS["heroserena.subtitulo"].default);
+    expect(subtitle.tagName).toBe("P");
+    expect(subtitle).not.toHaveAttribute("aria-hidden");
+    const cards = screen.getAllByRole("listitem");
+    expect(cards).toHaveLength(3);
+    const spoken = audible(container);
+    for (const key of ["heroserena.punto1", "heroserena.punto2", "heroserena.punto3"] as const) expect(spoken).toContain(TEXTS[key].default);
+  });
+
+  it("CA-17: el título conserva una línea por cada línea de la hoja, como en escritorio", () => {
+    renderHero();
+    const h2 = screen.getByRole("heading", { level: 2 });
+
+    expect(Array.from(h2.children).map((part) => part.textContent)).toEqual(TEXTS["heroserena.titulo"].default.split("\n"));
+  });
+
+  it("CA-17: el fondo es la foto del local, con carga prioritaria y un texto alternativo", () => {
+    const { container } = renderHero();
+    const photo = container.querySelector("section img");
+
+    expect(photo).toHaveAttribute("src", LA_SERENA_PHOTOS[0].src);
+    expect(photo).toHaveAttribute("loading", "eager");
+    expect(photo).toHaveAttribute("fetchpriority", "high");
+    expect(photo?.getAttribute("alt")).toMatch(/La Serena/);
+  });
+
+  it("CA-17: las barras se ven desde el inicio: no avisa la introducción", () => {
+    renderHero();
+
+    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
+  });
+
+  it("CA-17: es una sección de alto normal (una pantalla), sin el escenario alto de la secuencia", () => {
+    expect(mobileCss).toMatch(/\.hero\s*\{[^}]*min-height:\s*calc\(100svh - 80px\)/);
+    expect(mobileCss).not.toMatch(/\d+svh;/);
+    expect(mobileCss).not.toMatch(/position:\s*sticky/);
+    expect(mobileCss).not.toMatch(/margin-top:\s*-/);
+  });
+
+  it("BR-138, CA-16: con la marca del logo no hay secuencia que saltar: va arriba", () => {
+    expect(renderHeroWithState(HERO_COMPLETE_STATE)).toHaveBeenCalledWith(0, { immediate: true, force: true });
+  });
+
+  it("BR-138: sin la marca del logo no mueve el scroll", () => {
+    expect(renderHeroWithState(undefined)).not.toHaveBeenCalled();
+  });
+
+  it("el h1 dice lo mismo en el móvil y en escritorio, y es el único", () => {
+    const mobile = renderHero();
+    const [mobileH1, ...others] = screen.getAllByRole("heading", { level: 1 });
+    expect(others).toHaveLength(0);
+    const mobileName = mobileH1.textContent;
+    expect(mobileH1.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    mobile.unmount();
+
+    state.desktop = true;
+    renderHero();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(mobileName);
+    expect(mobileName).toBe(`${SITE.brand.prefix} ${SITE.brand.name} en La Serena`);
+  });
+
+  it("RNF-A11Y-003: con «reducir movimiento» se ve igual, sin entrada animada", () => {
+    state.reducedMotion = true;
+    const { container } = renderHero();
+
+    expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
+    for (const node of container.querySelectorAll<HTMLElement>("[style]")) {
+      expect(node.style.opacity, node.outerHTML.slice(0, 60)).not.toBe("0");
+      expect(["", "none"]).toContain(node.style.transform);
+    }
+  });
+
+  // --- Contraste del texto sobre la foto (BR-138 criterio 4, RNF-A11Y-004) ---------------------------------------------
+  // `contrast.e2e.test.ts` salta el texto sobre imágenes: aquí se calcula con el peor caso, la foto blanca bajo el velo.
+  it("RNF-A11Y-004: el texto claro sobre el velo cumple 4,5:1 aun con la foto blanca detrás", () => {
+    const tokens = readFileSync(resolve(here, "../../../styles/tokens/colors.css"), "utf8");
+    type Rgb = [number, number, number];
+    const token = (name: string): Rgb => {
+      const value = tokens.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+      if (!value) throw new Error(`token ${name} sin valor hex`);
+      return [1, 3, 5].map((i) => Number.parseInt(value.slice(i, i + 2), 16)) as Rgb;
+    };
+    const luminance = (rgb: Rgb) => {
+      const [r, g, b] = rgb.map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: Rgb, b: Rgb) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+
+    // El velo es el espresso al porcentaje de --hero-veil, sobre lo que haya en la foto.
+    expect(mobileCss).toMatch(/\.photo::after\s*\{[^}]*color-mix\(in srgb, var\(--color-espresso\) var\(--hero-veil\), transparent\)/);
+    const veil = Number(mobileCss.match(/--hero-veil:\s*(\d+)%/)?.[1]) / 100;
+    expect(veil).toBeGreaterThan(0);
+    const espresso = token("color-espresso");
+    const whitePhoto: Rgb = [255, 255, 255];
+    const backdrop = espresso.map((v, i) => v * veil + whitePhoto[i] * (1 - veil)) as Rgb;
+
+    // Todo el texto sobre la foto (título, subtítulo) usa --color-on-image; las tarjetas son sólidas.
+    expect(mobileCss).toMatch(/\.content\s*\{[^}]*color:\s*var\(--color-on-image\)/);
+    expect(contrast(token("color-on-image"), backdrop)).toBeGreaterThanOrEqual(4.5);
   });
 });
