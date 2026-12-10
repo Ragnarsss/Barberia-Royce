@@ -2537,3 +2537,19 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 **Límite de la medición:** todo es local. No se probó en el preview de Vercel ni con la analítica de producción.
 
 **Pendiente:** la decisión del usuario.
+
+<a id="br-141"></a>
+
+## BR-141 — Limpieza de `src/content/`
+
+**Notas de construcción (2026-12-10, rama `refactor/br-141-limpieza-content`):**
+- **Punto 1:** `sheetFormat.ts` y su test pasaron a `src/test/`. Ningún script ni la guía del dueño lo usaban; solo `resolveContent.test.ts` y `contentWiring.test.tsx`.
+- **Punto 2:** `siteContent.ts` y `snapshot.ts` se quedan, y su comentario dice por qué: el primero es el único que importa `virtual:site-content`, y al segundo los plugins del build lo cargan por su ruta.
+- **Punto 3:** `schemas.ts` (441 líneas) se partió en `rowReader.ts` (202, el lector genérico de filas y celdas) y `schemas.ts` (245, las reglas de cada pestaña). No se partió por pestaña: cada una ocupa entre 20 y 50 líneas.
+- **Punto 4:** sin dependencias nuevas.
+- **Test-first:** no aplica, es un refactor; los tests existentes pasan y solo cambiaron las rutas de sus `import`.
+
+**Verificación (2026-12-10, local):**
+- **Criterio 1:** con `grep`, todos los módulos de `src/content/` tienen al menos un importador que no es un test (`snapshot.ts`, los dos plugins de `vite-plugins/`).
+- **Criterio 2:** 152 archivos y 1.687 tests en verde, lint, tipos y build sin errores. El contenido que genera `virtual:site-content` leyendo la hoja es idéntico byte a byte antes y después.
+- **Criterio 3, pendiente:** no se corrió `calidad-codigo-auditor`; la revisión fue manual. Dos observaciones que quedan sin tocar porque cambiarían tests o mensajes: `readLocations` usa aserciones `!` después de comprobar con `some`, y el mensaje de largo máximo se repite en tres métodos de `RowReader`.
