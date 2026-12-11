@@ -2429,3 +2429,14 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Requisitos:** `RF-SUC-017` pasa a `Verificado`.
 
 **Cierre (2026-12-10):** el código está en producción desde `65ba3ee`.
+
+<a id="br-143"></a>
+
+## BR-143 — Barra de navegación siempre visible en la portada de La Serena
+
+**Notas de construcción (2026-12-10, rama `fix/br-143-barra-visible-la-serena`):**
+- Se borraron `heroIntroFlag.ts` y su test, `navbarHeroIntro.test.ts`, las reglas `html[data-hero-intro]` de `Navbar.module.css` y `ScrollProgressBar.module.css`, la llamada en `HeroLaSerenaDesktop.tsx` y la marca `navbar` de `HERO_SERENA_TIMELINE`, que solo usaba esa marca. Tres tests del hero que comprobaban la marca se quitaron; dos de la línea de tiempo pasaron a comparar con `title[1]`.
+- El hero no cambia: sigue subiendo 80 px y las partículas pasan por detrás de la barra.
+- **Test-first:** no; es quitar código. La barra visible se comprobó en Chrome real.
+
+**Verificación (2026-12-10, local con `vite preview`):** en Chrome real a 1440x900, la barra está arriba (`top: 0`, sin `transform`) y «Agendar Sesión» a la vista con el scroll en 0, 900 y 2.200 px, en plena introducción del hero.
