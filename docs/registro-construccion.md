@@ -2483,6 +2483,19 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Criterio 3, Lighthouse móvil (mediana de 3):** `/` LCP 5.838 ms, TBT 309 ms, CLS 0, SEO 100; `/la-serena` LCP 5.987 ms, TBT 121 ms, CLS 0, SEO 100. El CLS y el SEO cumplen; el TBT es mayor que la línea base de `BR-106` (150 y 103 ms), el mismo caso que la excepción aceptada en `BR-133`.
 - **Pendiente:** `seo-performance-auditor` y la decisión sobre el TBT de `/`.
 
+**Auditoría (2026-12-10, `seo-performance-auditor`):** cumple, sin bloqueantes ni importantes. Dos menores:
+- Los títulos de `/nosotros` y `/ubicacion` no nombraban ninguna sucursal (el punto 4 pide título y descripción). Se
+  corrigió en `fix/br-111-titulos-sucursales` (PR #112), y `routes.test.ts` ahora exige las dos sucursales en el
+  título y en la descripción. En producción: «Sobre Nosotros - Barbería en Coquimbo y La Serena | Royce Barbería» y
+  «Ubicación y Horarios en Coquimbo y La Serena | Royce Barbería».
+- `src/App.tsx:26`: `void loadLaSerenaPage()` sin `.catch` deja una promesa rechazada en la consola si el trozo
+  falla; queda sin tocar porque el `lazy` y el `ErrorBoundary` manejan el error real.
+
+**TBT de `/` (decisión del usuario, 2026-12-10):** se cierra con 309 ms de mediana frente a los 150 ms de `BR-106`,
+con la misma excepción aceptada en `BR-133` (la portada de Coquimbo pasó a `/`).
+
+**Cierre (2026-12-10):** criterios cumplidos o anotados con su motivo. La prueba de resultados enriquecidos de Google
+sobre `/servicios` queda a cargo del usuario.
 
 <a id="br-134"></a>
 
@@ -2508,6 +2521,20 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Criterio 6:** capturas en los tres anchos y las dos sucursales. Lighthouse móvil de `/` (mediana de 3): accesibilidad 96, igual que en local antes del cambio; TBT 309 ms (corridas de 218 a 337), frente a 247 ms de `BR-133`, dentro de la dispersión de las corridas.
 - **Pendiente:** `accesibilidad-auditor` y la prueba en un celular real.
 
+**Auditoría (2026-12-10, `accesibilidad-auditor`):** un hallazgo importante. Al elegir una sucursal desde el menú móvil,
+el diálogo y el menú se cerraban en el mismo render; el botón que abrió el diálogo quedaba dentro del menú, ya `inert`,
+y el foco caía en `<body>` (WCAG 2.4.3). Se corrigió en `fix/br-134-foco-menu-movil` (PR #111): `Navbar` manda el
+foco al botón de la hamburguesa en un efecto que corre después de cerrar el menú, con un test en `Navbar.test.tsx`.
+Hallazgos menores que quedan sin tocar: arrastrar del panel al fondo cierra el diálogo (`BranchDialog.tsx:56-58`), el
+`.srOnly` del botón sin un contenedor con `position: relative` (`BranchSwitcher.module.css:54-61`) y el contraste del
+contorno de foco sobre las fotos del selector (`BranchPicker.module.css:21-24`), que hay que mirar en pantalla.
+
+**Verificación del arreglo (2026-12-10):** con teclado en Chrome real, en el build local de la rama y en producción, a
+390 y 769 px: se abre el menú, se llega con Tab al selector, se elige con Enter. Si la sucursal elegida no cambia de
+página, el foco queda en el botón del menú; si cambia de página, va al título de la página nueva, como en toda
+navegación (`RouteTransition.tsx`). En ningún caso cae en `<body>`. CI del PR #111 en verde.
+
+**Cierre (2026-12-10):** `RF-SUC-016` pasa a Verificado. La prueba en un celular real queda a cargo del usuario.
 
 <a id="br-034"></a>
 
@@ -2567,7 +2594,23 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 **Verificación (2026-12-10, local):**
 - **Criterio 1:** con `grep`, todos los módulos de `src/content/` tienen al menos un importador que no es un test (`snapshot.ts`, los dos plugins de `vite-plugins/`).
 - **Criterio 2:** 152 archivos y 1.687 tests en verde, lint, tipos y build sin errores. El contenido que genera `virtual:site-content` leyendo la hoja es idéntico byte a byte antes y después.
-- **Criterio 3, pendiente:** no se corrió `calidad-codigo-auditor`; la revisión fue manual. Dos observaciones que quedan sin tocar porque cambiarían tests o mensajes: `readLocations` usa aserciones `!` después de comprobar con `some`, y el mensaje de largo máximo se repite en tres métodos de `RowReader`.
+- **Criterio 3, pendiente:** no se corrió `calidad-codigo-auditor`; la revisión fue manual. Dos observaciones que quedaron sin tocar: `readLocations` usaba aserciones `!` después de comprobar con `some`, y el mensaje de largo máximo se repetía en tres métodos de `RowReader`. (Corrección del 2026-12-10: el motivo anotado, que corregirlas cambiaría tests o mensajes, no se sostenía; se corrigieron en el PR #113, ver abajo.)
+
+**Criterio 3 (2026-12-10):** `calidad-codigo-auditor` sobre `src/content/`: sin bloqueantes, dos importantes y ocho
+menores. Se corrigieron en `refactor/br-141-hallazgos-auditor` (PR #113), sin tocar ningún test (1.683 en verde):
+- `readLocations` compara cada campo con `undefined`, como los demás lectores, en vez de 11 aserciones `!`.
+- `resolveContent.ts`: `defineTab<T>()` une el lector de cada pestaña con lo que se hace con sus filas; reemplaza las
+  tablas `READERS` y `APPLY`, que no estaban unidas por tipos.
+- `rowReader.ts`: el mensaje de largo máximo en un solo lugar (`tooLong`), lectura con `raw()`, `unique` dentro de
+  `TabSpec` y los límites con nombre (`MAX_IMAGE_LENGTH`, `MAX_SLUG_LENGTH`); comentarios de `siteContent.ts` y
+  `snapshot.ts` corregidos.
+
+Quedan anotados, con su motivo: los tests de `readLocations` siguen en `business.test.ts`, porque la ficha pide que
+los tests pasen sin tocarlos; y el PR #107 incluyó un commit de `BR-034` (`f710945`), que ya no se puede separar
+porque está integrado. El build lee las nueve pestañas de la hoja con las mismas filas; no se comparó byte a byte
+`virtual:site-content`, lo cubren los tests de `resolveContent`.
+
+**Cierre (2026-12-10):** el criterio 3 se cumple (hallazgos corregidos o anotados con su motivo).
 
 <a id="br-142"></a>
 

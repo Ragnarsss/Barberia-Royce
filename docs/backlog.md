@@ -2269,8 +2269,8 @@ Criterios de aceptación:
 #### BR-141 — Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts`
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-140
-- Estado: En curso (2026-12-10, rama `refactor/br-141-limpieza-content`; falta el criterio 3). Construcción en el
-  [registro](registro-construccion.md#br-141).
+- Estado: Hecho (2026-12-10, ramas `refactor/br-141-limpieza-content` y `refactor/br-141-hallazgos-auditor` → master, PR #107
+  y #113). Construcción y verificación en el [registro](registro-construccion.md#br-141).
 - Historia de usuario: no aplica — deuda técnica, sin cambios para el visitante ni para el dueño.
 - RF/RNF: `RNF-MANT-001`
 
@@ -5158,7 +5158,8 @@ Criterios de aceptación:
 #### BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-106, BR-133 (desde 2026-11-30)
-- Estado: En curso (2026-12-10, rama `fix/br-111-rendimiento-seo-portadas`)
+- Estado: Hecho (2026-12-10, ramas `fix/br-111-rendimiento-seo-portadas` y `fix/br-111-titulos-sucursales` → master, PR #112).
+  Construcción y verificación en el [registro](registro-construccion.md#br-111).
 - Historia de usuario: no aplica — deuda técnica de rendimiento y SEO.
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-SEO-001`, `RNF-SEO-002`
 
@@ -5984,8 +5985,8 @@ Criterios de aceptación:
 #### BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-133
-- Estado: En curso (2026-12-10, rama `feat/br-134-selector-modal`; falta verificarlo en el preview). Construcción en el
-  [registro](registro-construccion.md#br-134).
+- Estado: Hecho (2026-12-10, ramas `feat/br-134-selector-modal` y `fix/br-134-foco-menu-movil` → master, PR #111). Construcción
+  y verificación en el [registro](registro-construccion.md#br-134).
 - Historia de usuario: HU-SUC-001 (CA-14, CA-05, CA-08, CA-09)
 - RF/RNF: `RF-SUC-016`, `RNF-A11Y-002`, `RNF-A11Y-003`
 
@@ -6379,7 +6380,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-107 | Equipo de La Serena: tarjetas rectangulares en carrusel | M | P2 | M | Hecho | BR-103, BR-104 |
 | BR-108 | Enredaderas laterales del tema La Serena | M | P2 | M | Hecho | BR-104 |
 | BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | En curso | BR-042, BR-106 |
-| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | En curso | BR-106, BR-133 |
+| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Hecho | BR-106, BR-133 |
 | BR-112 | Verde hoja mate para los hover y los contornos del tema La Serena | M | P2 | XS | En curso | BR-104 |
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
@@ -6402,14 +6403,14 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-131 | Contraste insuficiente del texto «Barbería» en la marca en texto de la barra (4,09:1) | G | P2 | XS | Propuesta | BR-061 |
 | BR-132 | ~~Contenido indexable en `/` debajo del selector de sucursal~~ | M | P2 | S | Descartado (por BR-133) | BR-106 |
 | BR-133 | `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301 | M | P1 | M | Hecho | BR-106, BR-130 |
-| BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | En curso | BR-133 |
+| BR-134 | El control de sucursal pasa a ser un botón que abre el selector en un modal | M | P2 | M | Hecho | BR-133 |
 | BR-135 | Cortina entre rutas más simple y declarativa (refactor sin cambio de comportamiento) | E | P2 | M | Hecho | BR-018 |
 | BR-136 | Actualizar `react-router` a 7.18.7 por dos alertas de seguridad altas | H | P0 | XS | Hecho | BR-029 |
 | BR-137 | Íconos y OG nuevos desde el logo SVG, con una imagen para compartir por sucursal | G | P2 | M | Hecho | BR-115, BR-130 |
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Hecho | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Hecho | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
-| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | En curso | BR-140 |
+| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
 
