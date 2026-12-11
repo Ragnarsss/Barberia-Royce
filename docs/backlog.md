@@ -386,7 +386,8 @@ Criterios de aceptación:
 #### BR-007 — Enlaces externos y de reserva seguros y correctos
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: —
-- Estado: En curso (rama `fix/br-007-enlaces-seguros`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `30930c2` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-RES-001 (CA-02)
 - RF/RNF: `RF-RES-001`, `RNF-SEG-002`
 
@@ -607,7 +608,8 @@ Criterios de aceptación:
 #### BR-045 — Títulos invisibles sobre fondo oscuro (404, error de página, privacidad)
 
 - Prioridad: P0 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `fix/br-045-titulos-ilegibles`; hecho en local; el defecto de la 404 sigue en producción hasta integrarlo)
+- Estado: Hecho (2026-12-11, commits `db8431c` y `4d519c5` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-EXP-003 (CA-02, CA-03), HU-EXP-002
 - RF/RNF: `RF-NAV-002`, `RF-NAV-003`, `RNF-A11Y-004`
 
@@ -2002,7 +2004,8 @@ Criterios de aceptación:
 #### BR-036 — Vercel Analytics, activable por variable
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-010
-- Estado: En curso (rama `feat/br-036-vercel-analytics`; código hecho en local, faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commits `753b078` y `b16647e` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-MED-001 (CA-01, CA-02, CA-03)
 - RF/RNF: `RF-MED-001`, `RNF-PRIV-001`, `RNF-PERF-007`, `RNF-SEG-004`
 
@@ -2060,7 +2063,8 @@ Criterios de aceptación:
 #### BR-037 — Consentimiento y Google Analytics 4
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-044, BR-030
-- Estado: En curso (rama `feat/br-037-consentimiento-ga4`; código hecho en local, faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commit `687faa6` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-MED-003 (CA-01, CA-02, CA-03, CA-04), HU-MED-002 (CA-01, CA-02)
 - RF/RNF: `RF-MED-002`, `RF-MED-003`, `RF-MED-005`, `RNF-PRIV-001`, `RNF-PERF-007`, `RNF-SEG-004`, `RNF-A11Y-002`
 
@@ -2131,7 +2135,8 @@ Criterios de aceptación:
 #### BR-039 — Núcleo de contenido: CSV, validación y respaldo
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-030
-- Estado: En curso (rama `feat/br-039-contenido-nucleo`; hecho en local; sin pasos manuales)
+- Estado: Hecho (2026-12-11, commits `c43b9ea` y `09f3c2b` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-02, CA-03)
 - RF/RNF: `RF-CNT-002`, `RF-CNT-003`, `RNF-CONF-003`, `RNF-DATOS-002`
 
@@ -2158,7 +2163,8 @@ Criterios de aceptación:
 #### BR-040 — Descarga de la hoja al construir
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-039
-- Estado: En curso (rama `feat/br-040-descarga-hoja-build`; código hecho en local; faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commit `c489919` en master; la hoja se publica en producción desde 2026-10). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-01, CA-02, CA-05)
 - RF/RNF: `RF-CNT-001`, `RF-CNT-003`, `RNF-CONF-003`, `RNF-SEG-004`
 
@@ -2191,7 +2197,8 @@ variables en Vercel (`CONTENT_SHEET_ID`, `CONTENT_SHEET_GIDS`). Guía en
 #### BR-041 — Servicios, productos, equipo y preguntas desde el contenido generado
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-040
-- Estado: En curso (rama `feat/br-041-catalogo-desde-contenido`; hecho en local; sin pasos manuales)
+- Estado: Hecho (2026-12-11, commits `2247f64` y `8c7a7e3` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-01, CA-04)
 - RF/RNF: `RF-CNT-004`, `RNF-DATOS-002`, `RNF-PERF-001`
 
@@ -6286,7 +6293,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-004 | Lint sin errores | B | P0 | S | Hecho | BR-001 |
 | BR-005 | Datos del negocio: fuente única y reales | B | P0 | M | En curso (horarios hechos; resto bloqueado) | — |
 | BR-006 | SEO técnico | B | P0 | S | En curso (parte sin dueño) | BR-005 |
-| BR-007 | Enlaces externos seguros | B | P0 | XS | En curso | — |
+| BR-007 | Enlaces externos seguros | B | P0 | XS | Hecho | — |
 | BR-008 | Fotos propias en lugar de Unsplash | B | P0 | M | Bloqueada | — |
 | BR-009 | Quitar el botón "Comprar" (decidido) | B | P1 | XS | Hecho | — |
 | BR-010 | Variables de entorno | B | P1 | XS | Hecho | — |
@@ -6315,16 +6322,16 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-032 | Actualizar README | A | P2 | S | En curso | BR-001 |
 | BR-033 | Accesibilidad | G | P1 | S | Propuesta | — |
 | BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | Hecho (no se adopta) | BR-006, BR-140 |
-| BR-036 | Vercel Analytics por variable | I | P2 | S | En curso | BR-010 |
-| BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | En curso | BR-044, BR-030 |
+| BR-036 | Vercel Analytics por variable | I | P2 | S | Hecho | BR-010 |
+| BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | Hecho | BR-044, BR-030 |
 | BR-038 | Eventos de conversión y vistas por ruta | I | P2 | S | En curso | BR-037 |
-| BR-039 | Núcleo de contenido: CSV, validación y respaldo | J | P2 | M | En curso | BR-030 |
-| BR-040 | Descarga de la hoja al construir | J | P2 | M | En curso | BR-039 |
-| BR-041 | Catálogo desde el contenido generado | J | P2 | M | En curso | BR-040 |
+| BR-039 | Núcleo de contenido: CSV, validación y respaldo | J | P2 | M | Hecho | BR-030 |
+| BR-040 | Descarga de la hoja al construir | J | P2 | M | Hecho | BR-039 |
+| BR-041 | Catálogo desde el contenido generado | J | P2 | M | Hecho | BR-040 |
 | BR-042 | Textos y títulos desde la hoja | J | P3 | M | Hecho | BR-041 |
 | BR-043 | Guía para publicar desde la hoja | J | P2 | S | Hecho | BR-040 |
 | BR-044 | Política de privacidad (borrador) | I | P2 | S | En curso | — |
-| BR-045 | Títulos invisibles sobre fondo oscuro | C | P0 | S | En curso | — |
+| BR-045 | Títulos invisibles sobre fondo oscuro | C | P0 | S | Hecho | — |
 | BR-046 | Leer la hoja desde `.env` y en desarrollo | J | P2 | S | Hecho | BR-040 |
 | BR-047 | El navegador relee la hoja: cambios sin desplegar | J | P1 | M | Hecho | BR-040 |
 | BR-048 | Datos de contacto, sucursales y redes desde la hoja | J | P1 | M | Hecho | BR-047 |

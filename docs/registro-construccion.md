@@ -1956,6 +1956,36 @@ Integrados desde el 2026-10-12, sin verificar en producción. Comprobado en `htt
   detecta 18 elementos que cambian.
 - **Pendiente:** la prueba en un celular real.
 
+<a id="cierre-analitica-contenido"></a>
+
+## Cierre de BR-007, BR-036, BR-037, BR-039 a BR-041 y BR-045 (2026-12-11)
+
+Integrados en octubre, sin verificar en producción. Comprobado el 2026-12-11:
+- **BR-007:**
+  - los 16 `<a target="_blank">` de `src/` llevan `rel="noopener noreferrer"` (CP-SEG-002), revisado con una
+    búsqueda multilínea;
+  - en producción, «Conocer Servicios» de la home lleva a `/servicios` sin recargar la página (una marca en `window`
+    sobrevive a la navegación).
+- **BR-036:**
+  - CA-01: lo cubren los tests de `src/analytics`;
+  - CA-02: producción pide `/_vercel/insights/script.js`, y el usuario habilitó Analytics y la variable (ver más arriba);
+  - CA-03 (`RNF-PERF-007`): Lighthouse móvil sobre `/` en producción, alternando con y sin el script (bloqueado con
+    `--blocked-url-patterns`), mediana de 3. Con analítica, LCP 6.080 ms y TBT 262 ms; sin ella, 6.580 y 260 ms. No
+    empeora: la diferencia está dentro del ruido de las corridas.
+- **BR-037:**
+  - en producción, sin aceptar, la página no hace ninguna petición a Google Analytics ni a Tag Manager, y no hay
+    cookies `_ga*` (CP-MED-002, CP-PRIV-001). Las peticiones a `docs.google.com` y `googleusercontent.com` son la
+    lectura de la hoja (`ADR-008`), no analítica;
+  - los dos botones del aviso son iguales (152 × 54, mismo color y borde), y con solo teclado se llega a «Rechazar» y se
+    guarda `denied` (CP-MED-003);
+  - la CSP de producción no tiene `unsafe-inline` ni `unsafe-eval` en `script-src` (CP-SEG-004); `style-src` sí usa
+    `unsafe-inline`, que la ficha no cubre.
+- **BR-039, BR-040 y BR-041:** los tests de `src/content` y `vite-plugins` pasan (CP-CNT-001 a 004, CP-CONF-003,
+  CP-DATOS-002). El build lee la hoja publicada, y producción la consulta además en el navegador.
+- **BR-045:** `contrast.e2e.test.ts` pasa sobre el build de `master` en sus 21 casos (todas las rutas, las dos
+  sucursales y la 404). El criterio 2 se comprobó al construirlo (ver la entrada de BR-045). La 404 responde 404 en
+  producción.
+
 <a id="br-091"></a>
 
 ## BR-091 — Hero y CTA1: figuras de fondo en SVG con geometría fija
