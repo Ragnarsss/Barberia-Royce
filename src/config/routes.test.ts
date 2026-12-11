@@ -23,16 +23,13 @@ describe("ROUTES (RF-SEO-001, RF-NAV-001)", () => {
   });
 
   it.each(["location", "about"] as const)(
-    "BR-111 punto 4: %s es de las dos sucursales, así que su título y su descripción no nombran solo una",
+    "BR-111 punto 4: %s es de las dos sucursales, así que su título y su descripción nombran las dos",
     (key) => {
       const { title, description } = ROUTES[key];
       for (const text of [title, description]) {
-        const coquimbo = text.includes("Coquimbo");
-        const laSerena = text.includes("La Serena");
-        expect(coquimbo, `«${text}»`).toBe(laSerena);
+        expect(text).toContain("Coquimbo");
+        expect(text).toContain("La Serena");
       }
-      // Y, entre las dos, sí dicen dónde está la barbería
-      expect(`${title} ${description}`).toContain("La Serena");
     },
   );
 
