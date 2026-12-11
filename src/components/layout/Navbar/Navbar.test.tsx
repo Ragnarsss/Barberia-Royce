@@ -77,6 +77,18 @@ describe("Navbar: el menú móvil tras elegir sucursal (BR-105, BR-134)", () => 
 
     expect(getMobileMenu()).toHaveAttribute("inert");
   });
+
+  // El botón que abrió el diálogo queda dentro del menú, ya inerte: el foco no puede volver a él y se perdería en
+  // <body> (WCAG 2.4.3). Va al botón de la hamburguesa, que sigue a la vista.
+  it.each(["La Serena", "Coquimbo"])("al elegir %s, el foco vuelve al botón del menú, no se pierde", (name) => {
+    renderNavbar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
+    fireEvent.click(getMobileMenu()!.querySelector('[aria-haspopup="dialog"]')!);
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
+
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Abrir menú" }));
+  });
 });
 
 describe("Navbar: adónde lleva el logo (BR-128, HU-SUC-002 CA-16)", () => {

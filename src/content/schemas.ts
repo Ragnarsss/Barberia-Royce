@@ -27,6 +27,7 @@ export function readServices(table: CsvTable): TabResult<Service> {
     table,
     {
       required: ["id", "nombre", "descripcion", "precio", "duracion", "categoria"],
+      unique: "id",
       read: (r) => {
         r.slug("id");
         const name = r.text("nombre", 60);
@@ -40,7 +41,6 @@ export function readServices(table: CsvTable): TabResult<Service> {
         return { name, description, price: formatClp(price), duration, includes, image, category };
       },
     },
-    { unique: "id" },
   );
 }
 
@@ -50,6 +50,7 @@ export function readProducts(table: CsvTable): TabResult<Product> {
     table,
     {
       required: ["id", "nombre", "descripcion", "precio", "categoria"],
+      unique: "id",
       read: (r) => {
         const id = r.slug("id");
         const name = r.text("nombre", 60);
@@ -61,7 +62,6 @@ export function readProducts(table: CsvTable): TabResult<Product> {
         return { id, name, description, price: formatClp(price), image, category };
       },
     },
-    { unique: "id" },
   );
 }
 
@@ -75,6 +75,7 @@ export function readTeam(table: CsvTable, branchIds?: readonly string[]): TabRes
     table,
     {
       required: ["id", "nombre", "cargo", "experiencia"],
+      unique: "id",
       read: (r) => {
         r.slug("id");
         const name = r.text("nombre", 60);
@@ -99,7 +100,6 @@ export function readTeam(table: CsvTable, branchIds?: readonly string[]): TabRes
         return { name, role, experience, image, isLead, specialties, description, bookingUrl, instagram, works, quote, workDays, branchIds: branches };
       },
     },
-    { unique: "id" },
   );
 
   // Como máximo un líder: la página lo destaca.
@@ -116,6 +116,7 @@ export function readFaq(table: CsvTable): TabResult<FAQ> {
     table,
     {
       required: ["id", "categoria", "pregunta", "respuesta"],
+      unique: "id",
       read: (r) => {
         r.slug("id");
         const category = r.oneOf("categoria", FAQ_CATEGORIES);
@@ -125,7 +126,6 @@ export function readFaq(table: CsvTable): TabResult<FAQ> {
         return { category, question, answer };
       },
     },
-    { unique: "id" },
   );
 }
 
@@ -143,6 +143,7 @@ export function readTexts(table: CsvTable, tab: ContentTab = "textos"): TabResul
     table,
     {
       required: ["clave", "valor"],
+      unique: "clave",
       read: (r) => {
         const key = r.text("clave", 60);
         if (key === undefined) return undefined;
@@ -158,7 +159,6 @@ export function readTexts(table: CsvTable, tab: ContentTab = "textos"): TabResul
         return [key, value];
       },
     },
-    { unique: "clave" },
   );
 }
 
@@ -173,6 +173,7 @@ export function readBusiness(table: CsvTable): TabResult<[string, string]> {
     table,
     {
       required: ["clave", "valor"],
+      unique: "clave",
       read: (r) => {
         const key = r.text("clave", 60);
         if (key === undefined) return undefined;
@@ -187,7 +188,6 @@ export function readBusiness(table: CsvTable): TabResult<[string, string]> {
         return [key, value];
       },
     },
-    { unique: "clave" },
   );
 }
 
@@ -198,6 +198,7 @@ export function readLocations(table: CsvTable): TabResult<Location> {
     table,
     {
       required: ["id", "nombre", "direccion", "ciudad", "telefono", "email", "whatsapp", "mapa", "horario_semana", "horario_sabado", "horario_domingo"],
+      unique: "id",
       read: (r) => {
         const id = r.slug("id");
         const name = r.text("nombre", 60);
@@ -212,26 +213,40 @@ export function readLocations(table: CsvTable): TabResult<Location> {
         const sunday = r.text("horario_domingo", 40);
         // Columna opcional (BR-103): vacía o ausente, la sucursal conserva el enlace de respaldo.
         const bookingUrl = r.optionalUrl("reserva", 500);
-        if ([id, name, address, city, phone, email, whatsapp, mapUrl, weekdays, saturday, sunday].some((value) => value === undefined)) return undefined;
+        // Una comparación por campo, como en las demás pestañas: así TypeScript sabe que ninguno queda `undefined`.
+        if (
+          id === undefined ||
+          name === undefined ||
+          address === undefined ||
+          city === undefined ||
+          phone === undefined ||
+          email === undefined ||
+          whatsapp === undefined ||
+          mapUrl === undefined ||
+          weekdays === undefined ||
+          saturday === undefined ||
+          sunday === undefined
+        ) {
+          return undefined;
+        }
         return {
-          id: id!,
-          name: name!,
-          address: address!,
-          city: city!,
-          phone: phone!,
-          email: email!,
-          whatsapp: whatsapp!,
-          mapUrl: mapUrl!,
+          id,
+          name,
+          address,
+          city,
+          phone,
+          email,
+          whatsapp,
+          mapUrl,
           ...(bookingUrl ? { bookingUrl } : {}),
           schedule: [
-            { day: "Lunes - Viernes", hours: weekdays! },
-            { day: "Sábado", hours: saturday! },
-            { day: "Domingo", hours: sunday! },
+            { day: "Lunes - Viernes", hours: weekdays },
+            { day: "Sábado", hours: saturday },
+            { day: "Domingo", hours: sunday },
           ],
         };
       },
     },
-    { unique: "id" },
   );
 }
 
