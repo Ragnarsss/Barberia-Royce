@@ -2508,6 +2508,20 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Criterio 6:** capturas en los tres anchos y las dos sucursales. Lighthouse móvil de `/` (mediana de 3): accesibilidad 96, igual que en local antes del cambio; TBT 309 ms (corridas de 218 a 337), frente a 247 ms de `BR-133`, dentro de la dispersión de las corridas.
 - **Pendiente:** `accesibilidad-auditor` y la prueba en un celular real.
 
+**Auditoría (2026-12-10, `accesibilidad-auditor`):** un hallazgo importante. Al elegir una sucursal desde el menú móvil,
+el diálogo y el menú se cerraban en el mismo render; el botón que abrió el diálogo quedaba dentro del menú, ya `inert`,
+y el foco caía en `<body>` (WCAG 2.4.3). Se corrigió en `fix/br-134-foco-menu-movil` (PR #111): `Navbar` manda el
+foco al botón de la hamburguesa en un efecto que corre después de cerrar el menú, con un test en `Navbar.test.tsx`.
+Hallazgos menores que quedan sin tocar: arrastrar del panel al fondo cierra el diálogo (`BranchDialog.tsx:56-58`), el
+`.srOnly` del botón sin un contenedor con `position: relative` (`BranchSwitcher.module.css:54-61`) y el contraste del
+contorno de foco sobre las fotos del selector (`BranchPicker.module.css:21-24`), que hay que mirar en pantalla.
+
+**Verificación del arreglo (2026-12-10):** con teclado en Chrome real, en el build local de la rama y en producción, a
+390 y 769 px: se abre el menú, se llega con Tab al selector, se elige con Enter. Si la sucursal elegida no cambia de
+página, el foco queda en el botón del menú; si cambia de página, va al título de la página nueva, como en toda
+navegación (`RouteTransition.tsx`). En ningún caso cae en `<body>`. CI del PR #111 en verde.
+
+**Cierre (2026-12-10):** `RF-SUC-016` pasa a Verificado. La prueba en un celular real queda a cargo del usuario.
 
 <a id="br-034"></a>
 
