@@ -194,6 +194,19 @@ export const slideInUp: Variants = {
 };
 
 /**
+ * Celda del bento de La Serena (BR-142): sube un poco y se asienta. Sin escala grande: el bento llena la pantalla y un
+ * salto de tamaño se sentiría brusco.
+ */
+export const bentoCell: Variants = {
+    hidden: { opacity: 0, y: 24 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: smoothTransition
+    }
+};
+
+/**
  * Contenedor con stagger para animar hijos
  */
 export const staggerContainer: Variants = {

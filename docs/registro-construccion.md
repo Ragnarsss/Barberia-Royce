@@ -2554,6 +2554,37 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 - **Criterio 2:** 152 archivos y 1.687 tests en verde, lint, tipos y build sin errores. El contenido que genera `virtual:site-content` leyendo la hoja es idéntico byte a byte antes y después.
 - **Criterio 3, pendiente:** no se corrió `calidad-codigo-auditor`; la revisión fue manual. Dos observaciones que quedan sin tocar porque cambiarían tests o mensajes: `readLocations` usa aserciones `!` después de comprobar con `some`, y el mensaje de largo máximo se repite en tres métodos de `RowReader`.
 
+<a id="br-142"></a>
+
+## BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
+
+**Notas de construcción (2026-12-10, rama `feat/br-142-bento-la-serena`):**
+- **Dirección (decisión del usuario, 2026-12-10):** bento que ocupa casi toda la pantalla, con el texto sobre las fotos en paneles de vidrio y fondo minimalista. Después pidió una etiqueta al pasar el cursor con el nombre del artista y un ícono.
+- **Componente nuevo** `SocialProofLaSerena`, que reemplaza a `SocialProof1` solo en `LaSerenaPage`; Coquimbo no se toca.
+  - La foto grande es la de DrefQuila (la misma de siempre), con el título y el subtítulo editables y el testimonio en paneles de vidrio. Las otras tres son Nico OG, Almighty y los jugadores de Platense.
+  - Desde 1025 px es un bento de 3×2 del alto de la pantalla menos la barra; desde 769 px, tres columnas; en el celular, la foto grande arriba y las demás en dos columnas.
+  - Sin las figuras con parallax; el único adorno es un filete fino bajo el título. El lenguaje de adornos de toda la portada queda para otra sesión (`docs/prompts/handoff-adornos-minimalistas.md`, fuera del repo).
+- **Etiqueta de cada foto:** `figcaption` con ícono (micrófono para artistas, trofeo para deportistas), nombre y oficio. Con cursor aparece al pasar por encima; en pantallas táctiles está siempre a la vista. El lector de pantalla la lee siempre como nombre de la figura. Con el teclado no se ve, porque las fotos no son enfocables.
+- **Datos** en `src/data/laSerenaArtists.ts`. Nombres y oficios **provisorios**, sacados del nombre de cada archivo.
+- **Fotos:** capturas de Instagram recortadas sin las marcas del carrusel (flechas, puntos e ícono de persona), en WebP de 480 y 800 px de ancho: de 22 a 108 KB. Los PNG originales no entran al repo. Van con `loading="lazy"` y `fetchpriority="low"`.
+- **Test-first:** no; es un componente de presentación con su test de render, más el contraste del vidrio y de la etiqueta calculado con los tokens reales sobre foto negra y blanca.
+
+**Verificación (2026-12-10, local con `vite preview`):**
+- **Capturas** a 390, 769 y 1440 px con reducir movimiento, y la etiqueta al pasar el cursor a 1440 px. axe sin violaciones en la sección en los tres anchos.
+- **Lighthouse móvil, `/la-serena`:** con la simulación por defecto (mediana de 5, alternando), LCP 6.406 → 6.821 ms, TBT 35 → 43 ms, CLS 0 → 0. El elemento LCP es la foto del local en las dos, con la misma demora de pintado (5,6 s, el letrero de neón); las fotos nuevas empiezan a bajar después de que termina la del local. Con limitación real (`--throttling-method=devtools`, mediana de 3): LCP 4.561 → 4.565 ms, TBT 479 → 502 ms, CLS 0. La subida de la simulación sale del modelo, no de la carga real.
+- **Tests:** 153 archivos; todos pasan salvo `contrast.e2e` en `/` de Coquimbo a 1280 px, que pasa al correrlo solo (la falla intermitente conocida).
+
+**Segunda vuelta (2026-12-10, dirección B elegida por el usuario entre tres):** el usuario pidió que los textos quedaran fuera de las fotos, como celdas del bento, y que el armado y el fondo guiaran la vista (referencia: un mosaico de fotos de varios tamaños).
+- **Recorrido en Z**, que es también el orden del documento: título → 01 DrefQuila (grande) → 02 Nico OG (alta) → cita → 03 Almighty → 04 Platense → «Agenda tu hora» (enlace a la reserva de la sucursal, `trackReserve("prueba-social")`).
+- **Sin vidrio:** el título va sobre el fondo, la cita en una celda espresso y la reserva en una celda verde hoja.
+- **Cada foto** lleva debajo su número y su oficio; encima, la etiqueta con nombre e ícono, que con cursor aparece al pasar por encima. El nombre también está en la leyenda, oculto a la vista, para el lector de pantalla.
+- **Líneas guía:** desde 1025 px la sección es una grilla con una pista de margen en cada borde, y cada junta entre celdas se prolonga con una línea de 1 px hasta el borde de la sección. Es el único adorno.
+- **Verificación:** axe sin violaciones a 390, 769 y 1440 px. Lighthouse móvil con limitación real (mediana de 3, alternando con `master`): LCP 4.586 → 4.588 ms, TBT 749 → 724 ms, CLS 0, accesibilidad 100. Tests en verde, salvo `contrast.e2e` en rutas de Coquimbo, que pasa al correrlo solo.
+
+**Pendiente antes de integrar:**
+- El dueño confirma los nombres y oficios, y el permiso de las personas que aparecen.
+- Revisarlo en el preview, en escritorio y en el celular, y ver la entrada en movimiento.
+
 <a id="br-143"></a>
 
 ## BR-143 — Barra de navegación siempre visible en la portada de La Serena

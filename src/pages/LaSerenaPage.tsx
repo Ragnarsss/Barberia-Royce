@@ -6,7 +6,7 @@ import { CTA1 } from "../components/sections/CTA1/CTA1";
 import { CTA2 } from "../components/sections/CTA2/CTA2";
 import { Features } from "../components/sections/Features/Features";
 import { Reviews } from "../components/sections/Reviews/Reviews";
-import { SocialProof1 } from "../components/sections/SocialProof1/SocialProof1";
+import { SocialProofLaSerena } from "../components/sections/SocialProofLaSerena/SocialProofLaSerena";
 import { SocialProof2 } from "../components/sections/SocialProof2/SocialProof2";
 import { HeroLaSerena } from "../components/sections/HeroLaSerena/HeroLaSerena";
 
@@ -21,7 +21,7 @@ export function LaSerenaPage() {
       <SEOHelmet route="laSerena" />
       <HeroLaSerena />
       <CTA1 />
-      <SocialProof1 />
+      <SocialProofLaSerena />
       <BenefitsLaSerena />
       <Reviews />
       <BranchVines sides="both">

@@ -20,6 +20,7 @@ vi.mock("../components/sections/Hero/Hero", () => ({ Hero: () => null }));
 vi.mock("../components/sections/HeroLaSerena/HeroLaSerena", () => ({ HeroLaSerena: () => null }));
 vi.mock("../components/sections/Reviews/Reviews", () => ({ Reviews: () => null }));
 vi.mock("../components/sections/SocialProof1/SocialProof1", () => ({ SocialProof1: () => null }));
+vi.mock("../components/sections/SocialProofLaSerena/SocialProofLaSerena", () => ({ SocialProofLaSerena: () => null }));
 vi.mock("../components/sections/SocialProof2/SocialProof2", () => ({ SocialProof2: () => null }));
 vi.mock("@/components/common/BackToTop/BackToTop", () => ({ BackToTop: () => null }));
 
