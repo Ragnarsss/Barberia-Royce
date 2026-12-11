@@ -420,6 +420,13 @@ Criterios de aceptación:
 `images.unsplash.com`: riesgo de licencia y de disponibilidad, y no pasan
 por la optimización del build.
 
+> **Alcance ajustado (2026-12-11, decisión del usuario):** las fotos ya no
+> se optimizan con `scripts/optimize-images.js`, que `BR-144` elimina. El
+> original entra a `src/assets/photos/` y se registra en `photos.ts`; las
+> variantes (WebP, y AVIF si `BR-144` lo adopta) las genera el build. Si las
+> fotos llegan antes de que `BR-144` esté Hecho, se espera a ese ticket o se
+> usa el script actual y se migran después dentro de `BR-144`.
+
 Alcance:
 1. Fotos reales en `src/assets/`, optimizadas a AVIF y WebP con el script
    existente.
@@ -1478,6 +1485,96 @@ Criterios de aceptación:
    CP-PERF-002 no empeoran.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-013).
+
+#### BR-144 — Imágenes: originales ordenados, variantes generadas en el build y prueba de AVIF
+
+- Prioridad: P1 · Esfuerzo: L · Depende de: — (coordinar con `BR-011`, En curso, que toca el preload del LCP; y con
+  `BR-142` para las fotos de los artistas)
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica de mantenibilidad y rendimiento, sin cambios visibles.
+- RF/RNF: `RNF-MANT-005`, `RNF-PERF-004`, `RNF-PERF-001`, `RNF-MANT-003`
+
+> **Decisión del usuario (2026-12-11):** sube de P2 a P1, para que el proceso de imágenes quede listo antes de que lleguen las
+> fotos del dueño de `BR-008` y `BR-121`, y esas fotos entren directamente al flujo nuevo.
+
+**Origen (2026-12-11, auditoría de imágenes en producción; decisión del usuario el mismo día):**
+- **Carpeta mezclada:** `src/assets/` junta originales PNG (unos en git y otros no), fuentes SVG de la marca y los WebP
+  de `optimized/`, que se commitean a mano.
+- **Nombres por sección, no por contenido:** `hero_model_left_profile` se usa en CTA1, `cta1_model` en la promo y
+  `social_proof_1` en el bento de La Serena. Además, `royce_ls.png` sale como `branch_la_serena_*.webp`.
+- **Proceso que no se puede repetir:** `scripts/optimize-images.js` tiene una lista fija que no incluye `artist_*` ni
+  `branch_*_400w/480w`, generados aparte. Si una imagen falla, la salta y sigue.
+- **Doble compresión con pérdida:** el script codifica WebP con calidad 85 y `vite-plugin-image-optimizer`
+  (`vite.config.ts:22-38`) lo vuelve a codificar con calidad 80. Producción sirve `hero_mobile_780w` con 32,6 KB, contra
+  los 39,6 KB del repo.
+- **Cada componente arma su `<picture>`:** importa los WebP uno por uno. Hero y CTA1 importan los mismos tres archivos.
+  El preload de `index.html` repite a mano el `srcset` del Hero («si cambias uno, cambia el otro»).
+- **Sobrantes:** `dref.png` es un duplicado exacto de `social_proof_1.png` (mismo SHA-256, sin seguimiento). No se usan
+  `lettering.png` ni `royce-barber-logo.png` con sus WebP de 46 y 92 px.
+- **AVIF:** `BR-011` lo descartó comparando AVIF con calidad 80, que equivale a una calidad visual mayor que WebP 80.
+  Con AVIF calidad 55 pesan menos:
+  - `hero_mobile_780w`: 31 → 20 KB;
+  - `branch_la_serena_874w`: 65 → 49 KB;
+  - `hero_model_left_profile_1060w`: 114 → 70 KB;
+  - `cta1_model_700w`: 42 → 28 KB.
+
+  Falta una comparación visual.
+
+Alcance:
+1. **Carpetas por tipo y por contenido**, con nombres en inglés:
+   - `src/assets/brand/` (los SVG de la marca);
+   - `src/assets/photos/coquimbo/`, `src/assets/photos/la-serena/` y `src/assets/photos/artists/` (los originales).
+
+   Los originales se versionan en git. **Las fotos de los artistas**, solo cuando el dueño dé el permiso que pide
+   `BR-142` (punto 4), porque el repo es público. Hasta entonces siguen sus WebP de hoy, como excepción anotada en
+   `photos.ts`.
+2. **Catálogo único `src/assets/photos.ts`:** cada foto con sus anchos, sus medidas y su `srcset`. Ningún componente
+   importa archivos de imagen sueltos.
+3. **Componente `<Photo>`:** recibe la entrada del catálogo, los `sizes` y si es la imagen del LCP. Pone siempre
+   `width`, `height`, `loading`, `fetchpriority` y `decoding`, y arma el `<picture>`. Reemplaza los `<picture>` de Hero,
+   CTA1, Benefits, CTA2, SocialProof1, `SocialProofLaSerena`, `HeroLaSerena`, `BenefitsLaSerena`, `BranchPicker` y
+   `WelcomePromo`, con los mismos `sizes` de hoy.
+4. **Variantes generadas en el build con `vite-imagetools`**, con ADR nuevo en `architecture.md` §9:
+   - se quitan `scripts/optimize-images.js`, `npm run optimize:images`, la carpeta `optimized/` y
+     `vite-plugin-image-optimizer`;
+   - `sharp` se queda, porque lo usa `brandAssetsPlugin`;
+   - cada imagen se codifica una sola vez.
+5. **El preload del LCP sale del catálogo:** `routeHeadPlugin` lo escribe en el HTML de cada ruta a partir de
+   `photos.ts`, en vez de copiarlo a mano en `index.html`. Se adapta `src/test/lcpPreload.test.ts`.
+6. **Prueba de AVIF:**
+   - Codificar las fotos del LCP (`/` en móvil y escritorio, `/la-serena` en móvil) y CTA1 en AVIF y en WebP, con
+     calidades de nitidez equivalente (SSIM o comparación lado a lado a 390 px con DPR 3 y a 1440 px con DPR 2).
+   - Registrar en el ADR una tabla de peso y calidad.
+   - Se adopta AVIF (como primer `<source>`, con WebP de respaldo) solo si pesa al menos un 15 % menos con la misma
+     nitidez y el LCP no empeora.
+7. **Limpieza:** borrar `dref.png`, `lettering.png` y `royce-barber-logo*`.
+
+Fuera de alcance:
+- corregir los `sizes` de CTA1 y SocialProof1 en el móvil;
+- las fotos del catálogo de la hoja, sus 404 y el LCP de `/servicios`.
+
+Cada uno va en su propio ticket.
+
+Criterios de aceptación:
+1. No existen `src/assets/optimized/` ni `scripts/optimize-images.js`, y `vite-plugin-image-optimizer` no está en
+   `package.json`. El build codifica cada imagen una sola vez: el tamaño servido coincide con el que genera el
+   plugin (`CP-MANT-005`).
+2. Un test recorre `src/` y falla si un componente importa una imagen fuera de `src/assets/photos.ts`, o un PNG o JPG
+   sin procesar (`CP-MANT-005`).
+3. Sin cambios visibles: capturas antes y después de `/`, `/la-serena` y la promo de bienvenida a 390, 769, 1280 y
+   1440 px. En cada ancho se elige la misma variante o una de mayor resolución.
+4. El preload de `/` y de `/la-serena` coincide con el `<picture>` de su LCP, y en `/la-serena` no se precarga nada de
+   Coquimbo (`lcpPreload.test.ts`).
+5. `CP-PERF-004` y `CP-PERF-002` siguen pasando. El LCP móvil de Lighthouse en producción, mediana de 3, no empeora
+   frente a la línea base del 2026-12-11:
+   - simulación: `/` 6.331 ms y `/la-serena` 6.044 ms;
+   - devtools: 4.689 ms y 4.522 ms.
+6. El ADR registra la decisión sobre AVIF con su tabla de peso y nitidez. Si se adopta, las imágenes del LCP se sirven
+   en AVIF a los navegadores que lo aceptan.
+7. `deuda-tecnica-auditor` no encuentra imágenes huérfanas ni duplicadas en `src/assets/` (`CP-MANT-003`).
+8. Se registra el tiempo de build en Vercel antes y después.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-144).
 
 ---
 
@@ -5525,6 +5622,11 @@ Criterios de aceptación:
 **Origen (2026-11-27):** `/la-serena` usa fotos de Coquimbo (CTA1, SocialProof2, CTA2) y una sola foto del local repetida en los
 carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún rediseño evita que parezca la otra sucursal.
 
+> **Alcance ajustado (2026-12-11, decisión del usuario):** las fotos ya no se optimizan con `npm run optimize:images`, que `BR-144`
+> elimina. Los originales entran a `src/assets/photos/la-serena/` y se registran en `photos.ts`; las variantes las genera el build.
+> Si las fotos llegan antes de que `BR-144` esté Hecho, se espera a ese ticket o se usa el script actual y se migran después dentro
+> de `BR-144`.
+
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
    el hero, CTA1, SocialProof2, CTA2 y la variante de Beneficios (`BR-117`), por sucursal (nivel 2 de `ADR-010`).
@@ -6436,6 +6538,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
+| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
