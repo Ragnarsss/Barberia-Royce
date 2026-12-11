@@ -154,7 +154,7 @@ No hay gestor de estado global (ADR-004).
   imagen inexistente y FAQ duplicado a mano; sitemap sin `/nosotros` ni
   `/preguntas-frecuentes`; `ProductsPage` sin `SEOHelmet` (`BR-006`).
 - **Gap:** el cuerpo de la página sigue armándose en el navegador; el HTML
-  completo prerenderizado es el spike `BR-034` (el `<head>` ya sale por ruta,
+  completo prerenderizado se midió en `BR-034` y no se adoptó (el `<head>` ya sale por ruta,
   `ADR-011`).
 
 ## 9. Decisiones de arquitectura (ADR)
@@ -561,12 +561,13 @@ No hay gestor de estado global (ADR-004).
   `public/sitemap.xml` y los archivos generados cubren las mismas rutas (`prerenderPages.test.ts`). El `ItemList` fijo de
   servicios sigue en todas las páginas (`BR-111`, punto 6). Desde `BR-137`, cada portada declara su propia imagen para
   compartir (`shareImageFor` en `src/seo/shareImages.ts`).
-> **Resultado del spike `BR-034` (2026-12-10), pendiente de decisión del usuario:** B funciona, pero el LCP que mide
+> **Resultado del spike `BR-034` (2026-12-10). Decisión del usuario (2026-12-11): no se adopta B.** B funciona, pero el LCP que mide
 > Lighthouse baja menos de un 3 % y la ganancia real queda tapada por el letrero de neón; además aparecen errores de
-> hidratación con la sucursal guardada. La recomendación es no adoptarlo ahora. Cifras en
+> hidratación con la sucursal guardada. El prototipo no se fusiona y su rama se borró. Cifras en
 > [`registro-construccion.md`](registro-construccion.md#br-034).
 
-- **Disparador para revisar:** que el spike `BR-034` mida una mejora real del LCP con HTML completo; que se necesiten
+- **Disparador para revisar:** que se acorte o se quite el letrero de neón de las portadas (con eso, volver a medir B
+  según `BR-034`); que se necesiten
   rutas con parámetros (`/servicios/:id`), que este esquema de un archivo por ruta no cubre; o que Vercel cambie cómo
   sirve `404.html`.
 
@@ -579,7 +580,7 @@ No hay gestor de estado global (ADR-004).
 | Imágenes de productos y servicios desde Unsplash | Abierta, bloqueada por fotos reales | `BR-008` |
 | ~~`asyncCSSPlugin` difería todo el CSS, incluido el crítico~~ | Cerrada: plugin retirado, CSP sin hashes | `BR-013` |
 | Prerender del `<head>` por ruta | Implementado, falta verificar en el preview (`ADR-011`) | `BR-140` |
-| Prerender del HTML completo (SSG) | Spike | `BR-034` |
+| Prerender del HTML completo (SSG) | Medido, no se adopta (2026-12-11); se revisa si cambia el letrero de neón | `BR-034` |
 | Monitoreo de errores | Diferida | backlog §4 |
 | Analítica (Vercel Analytics y GA4) | Planificada, por confirmar (`ADR-007`) | `BR-036`..`BR-038`, `BR-044` |
 | Contenido editable desde una hoja | Planificada, por confirmar (`ADR-008`) | `BR-039`..`BR-043` |

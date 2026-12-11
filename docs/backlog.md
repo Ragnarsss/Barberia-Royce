@@ -1512,8 +1512,8 @@ Criterios de aceptación:
 #### BR-034 — Spike: prerender de rutas para SEO
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-006
-- Estado: En curso (2026-12-10: medido; falta la decisión del usuario). Resultados y recomendación en el
-  [registro](registro-construccion.md#br-034).
+- Estado: Hecho (2026-12-11, decisión del usuario: no se adopta B; el prototipo de `feat/br-034-spike-prerender` no se
+  fusiona y la rama se borra). Resultados y decisión en el [registro](registro-construccion.md#br-034) y en `ADR-011`.
 - Historia de usuario: HU-SEO-001 (CA-01)
 - RF/RNF: `RNF-SEO-003`
 
@@ -6305,7 +6305,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-031 | Lighthouse CI | H | P2 | S | Propuesta | BR-029, BR-002 |
 | BR-032 | Actualizar README | A | P2 | S | En curso | BR-001 |
 | BR-033 | Accesibilidad | G | P1 | S | Propuesta | — |
-| BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | En curso | BR-006, BR-140 |
+| BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | Hecho (no se adopta) | BR-006, BR-140 |
 | BR-036 | Vercel Analytics por variable | I | P2 | S | En curso | BR-010 |
 | BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | En curso | BR-044, BR-030 |
 | BR-038 | Eventos de conversión y vistas por ruta | I | P2 | S | En curso | BR-037 |

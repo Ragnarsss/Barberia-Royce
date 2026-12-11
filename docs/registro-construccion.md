@@ -2578,7 +2578,9 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 
 **Límite de la medición:** todo es local. No se probó en el preview de Vercel ni con la analítica de producción.
 
-**Pendiente:** la decisión del usuario.
+**Decisión (2026-12-11, usuario):** no se adopta B. Se cierra el spike y se borra la rama `feat/br-034-spike-prerender`;
+el commit `1272936` queda descrito arriba con los pasos para repetirlo. Se vuelve a medir si se decide acortar o quitar el
+letrero de neón (disparador en `ADR-011`).
 
 <a id="br-141"></a>
 
