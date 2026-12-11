@@ -1986,6 +1986,50 @@ Integrados en octubre, sin verificar en producción. Comprobado el 2026-12-11:
   sucursales y la 404). El criterio 2 se comprobó al construirlo (ver la entrada de BR-045). La 404 responde 404 en
   producción.
 
+<a id="cierre-visuales"></a>
+<a id="br-087"></a>
+<a id="br-088"></a>
+<a id="br-090"></a>
+<a id="br-096"></a>
+<a id="br-097"></a>
+
+## Cierre de BR-087, BR-088, BR-090, BR-096, BR-097, BR-116 y BR-122 (2026-12-11)
+
+BR-087, BR-088, BR-090, BR-096 y BR-097 no tenían entrada propia en el registro. Lo que se construyó está en sus
+commits; las notas de BR-096 y BR-097 quedaron en sus fichas, con la medición local del 2026-10-22 (`c26e825`).
+- **BR-087** (`fefccc4`, `29c91d3`): filtros, buscador y fichas con chaflán, vidrio y brillo. En producción, en
+  `/servicios`, `/productos` y `/ubicacion` a 390 px, con reducir movimiento: axe `color-contrast` sin violaciones en
+  `main` y ningún control con transición.
+- **BR-088** (`58f9abc`, `a1ce8eb`): cabecera de página con el título en Anton y diagonales compactas. En producción,
+  cada una de las 8 rutas tiene un solo `<h1>`; `contrast.e2e.test.ts` pasa en todas las rutas y en las dos sucursales.
+- **BR-090** (`1ecf7e9`, `01eba74`): 50 productos de prueba. En producción, `/productos` muestra 50 celdas con 50 fotos
+  cargadas y ninguna sin foto; el lector del sitio los acepta (tests de `src/content`). **Aviso:** son fotos de stock
+  de Unsplash con marcas reales. La ficha dice que se reemplazan por fotos propias antes de publicar el catálogo real,
+  y hoy se ven en producción. Queda para el usuario y el dueño (`BR-008`).
+- **BR-096** (`a973c1c`, `24ca7a5`): el borde de cada figura se dibuja una vez. Los tests de `edgeDraw` pasan (5), con
+  el que impide `vector-effect: non-scaling-stroke` en una figura que se dibuja. En producción, con reducir
+  movimiento, ningún trazo con `stroke-dasharray` queda sin dibujar en `/` ni en `/la-serena` a 1440 px.
+- **BR-097** (`bdb9963`): los hexágonos de CTA1 se ensamblan con el scroll. `fixedShapes.e2e.test.ts` y los tests de
+  `src/styles` pasan (15). Con reducir movimiento, ningún `transform` cambia con el scroll en `/` (ver el cierre de
+  rendimiento).
+- **BR-116:** `contrast.e2e.test.ts` cubre SocialProof1 y CTA1 con La Serena activa y pasa sobre el build de `master`
+  (21 casos).
+- **BR-122:** en producción, el pie de las dos sucursales lleva el lettering como SVG `aria-hidden` de 13 trazados
+  (112 × 68, en una sola pieza, así que no se parte en dos líneas) y el nombre «Royce Barbería» en texto para lectores
+  de pantalla. El logo del pie tiene nombre accesible y toma el color de la sucursal (rojo en Coquimbo; verde
+  `rgb(78, 99, 71)` con La Serena). Ninguna ruta pide un archivo de fuente para la marca: Coquimbo carga Montserrat y
+  Anton, y La Serena, Montserrat y Fraunces. CLS 0 al cargar las dos portadas.
+
+**Quedan abiertos del mismo grupo:**
+- **BR-089:** al desplazarse por `/productos` en el celular, el CLS llega a 1,365 (ver el cierre de rendimiento), lo
+  que incumple el criterio 5.
+- **BR-099:** el criterio 3 pide que el usuario vea la tarjeta. Los anchos ya cumplen: a 768, 1024, 1440 y 1902 px mide
+  720, 976, 1120 y 1120 px, sobre el objetivo y sin desborde.
+- **BR-112 y BR-115:** piden `design-tokens-auditor`. Una búsqueda solo encuentra colores hex en
+  `Button.module.css`, que es código muerto (`BR-025`), y los tests de tokens y tema pasan (160). Lo demás está
+  verificado en producción: el logo de la barra no pide ninguna imagen, tiene nombre accesible y usa el color de cada
+  sucursal.
+
 <a id="br-091"></a>
 
 ## BR-091 — Hero y CTA1: figuras de fondo en SVG con geometría fija

@@ -3997,7 +3997,8 @@ Criterios de aceptación:
 #### BR-087 — Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-067, BR-063
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, commits `fefccc4` y `29c91d3` → master, PR #40; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-31)
 - RF/RNF: `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-003`
 
@@ -4036,7 +4037,8 @@ Criterios de aceptación:
 #### BR-088 — Cabecera de página unificada: título en Anton y diagonales compactas
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-087
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, commits `58f9abc` y `a1ce8eb` → master, PR #40; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-32)
 - RF/RNF: `RNF-A11Y-004`, `RNF-PERF-003`
 
@@ -4127,7 +4129,8 @@ Criterios de aceptación:
 #### BR-090 — Productos de prueba: 50 filas con fotos de stock que cargan
 
 - Prioridad: P3 · Esfuerzo: XS · Depende de: —
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `chore/br-090-productos-prueba-con-fotos` → master, PR #40). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: no aplica — contenido de prueba para el catálogo (el contenido real lo pone el dueño en la hoja).
 - RF/RNF: `RF-INFO-002`
 
@@ -4423,7 +4426,8 @@ Criterios de aceptación:
 #### BR-096 — Filos que se encienden: el borde de cada figura se dibuja
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-091, BR-092
-- Estado: En curso
+- Estado: Hecho (2026-12-11, commits `a973c1c` y `24ca7a5` → master, PR #44; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-38)
 - RF/RNF: `RNF-PERF-003`, `RNF-A11Y-003`, `RNF-A11Y-005`
 
@@ -4492,7 +4496,8 @@ Criterios de aceptación:
 #### BR-097 — CTA1: los hexágonos se ensamblan con el scroll
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-096
-- Estado: En curso
+- Estado: Hecho (2026-12-11, rama `feat/br-097-cta1-ensamble` → master, PR #44; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-39)
 - RF/RNF: `RNF-PERF-003`, `RNF-A11Y-003`, `RNF-A11Y-005`
 
@@ -5395,7 +5400,8 @@ Criterios de aceptación:
 #### BR-116 — Contraste de «Respaldados por los mejores» y de CTA1 en La Serena
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: BR-113
-- Estado: En curso (rama `fix/br-116-contraste-la-serena`; código y tests listos, falta verificarlo en el preview de Vercel y cerrar con `cerrar-ticket`)
+- Estado: Hecho (2026-12-11, commits `816e304` y `28ef529` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-SUC-002 (CA-01)
 - RF/RNF: `RNF-A11Y-004`
 
@@ -5533,7 +5539,8 @@ Criterios de aceptación:
 #### BR-122 — El lettering del dueño en el hero de Coquimbo y en el pie de página
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114
-- Estado: En curso (rama `feat/br-122-lettering-coquimbo-y-pie`)
+- Estado: Hecho (2026-12-11, ramas `feat/br-122-lettering-coquimbo-y-pie` y `fix/br-122-lettering-desde-svg` → master, PR #75 y #76;
+  verificado en producción el 2026-12-11). Ver el [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-SUC-002 (CA-12)
 - RF/RNF: `RF-SUC-011`, `RNF-A11Y-003`, `RNF-PERF-002`
 
@@ -6373,17 +6380,17 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-084 | Footer: títulos invisibles, marca desde SITE y colores a tokens | K | P1 | XS | Hecho | BR-080 |
 | BR-085 | Navbar móvil: área táctil de 44 px y menú desplazable | K | P1 | XS | Hecho | BR-080 |
 | BR-086 | Navbar: hamburguesa hasta 1024 px | K | P1 | XS | Hecho | BR-085 |
-| BR-087 | Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo | K | P3 | S | Propuesta | BR-067, BR-063 |
-| BR-088 | Cabecera de página unificada: título en Anton y diagonales compactas | K | P3 | S | Propuesta | BR-087 |
+| BR-087 | Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo | K | P3 | S | Hecho | BR-067, BR-063 |
+| BR-088 | Cabecera de página unificada: título en Anton y diagonales compactas | K | P3 | S | Hecho | BR-087 |
 | BR-089 | Productos: encendido en ola, parallax interior, contador y botón de volver arriba | K | P3 | M | Propuesta | BR-068, BR-088 |
-| BR-090 | Productos de prueba: 50 filas con fotos de stock que cargan | K | P3 | XS | Propuesta | — |
+| BR-090 | Productos de prueba: 50 filas con fotos de stock que cargan | K | P3 | XS | Hecho | — |
 | BR-091 | Hero y CTA1: figuras de fondo en SVG con geometría fija | K | P3 | M | Hecho | BR-055, BR-058 |
 | BR-092 | SocialProof1 y 2: hexágonos de fondo en SVG por capa, con borde y rotación reales | K | P3 | M | Hecho | BR-091 |
 | BR-093 | Hero y CTA1: fotos centradas en el rostro y alto de sección acotado | K | P3 | S | Hecho | BR-091 |
 | BR-094 | Benefits: cuñas rojas con ángulo fijo | K | P3 | XS | Hecho | BR-071 |
 | BR-095 | Los e2e de Chrome real no corren en paralelo | H | P2 | S | Hecho | — |
-| BR-096 | Filos que se encienden: el borde de cada figura se dibuja | K | P3 | M | En curso | BR-091, BR-092 |
-| BR-097 | CTA1: los hexágonos se ensamblan con el scroll | K | P3 | M | En curso | BR-096 |
+| BR-096 | Filos que se encienden: el borde de cada figura se dibuja | K | P3 | M | Hecho | BR-091, BR-092 |
+| BR-097 | CTA1: los hexágonos se ensamblan con el scroll | K | P3 | M | Hecho | BR-096 |
 | BR-098 | Footer: lenguaje de la marca y franja de cierre con llamado a agendar | K | P3 | M | En curso | BR-084, BR-087, BR-088 |
 | BR-099 | Sucursales: la tarjeta de cada sucursal usa el ancho disponible | K | P3 | XS | En curso | — |
 | BR-100 | Modal de bienvenida con una mascarilla facial gratis | K | P3 | M | En curso | BR-037, BR-042 |
@@ -6401,13 +6408,13 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
 | BR-115 | Logo BR en SVG en la barra y el pie, con el color de marca de cada sucursal | M | P2 | S | En curso | BR-104 |
-| BR-116 | Contraste de «Respaldados por los mejores» y de CTA1 en La Serena | M | P1 | S | En curso | BR-113 |
+| BR-116 | Contraste de «Respaldados por los mejores» y de CTA1 en La Serena | M | P1 | S | Hecho | BR-113 |
 | BR-117 | Beneficios de La Serena: carrusel horizontal automático con tarjetas y textos encima | M | P2 | M | En curso | BR-113, BR-121 |
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
 | BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Bloqueada | BR-110 |
-| BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | En curso | BR-114 |
+| BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Hecho | BR-114, BR-115 |
