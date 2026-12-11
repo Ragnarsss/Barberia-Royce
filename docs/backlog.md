@@ -2269,8 +2269,8 @@ Criterios de aceptación:
 #### BR-141 — Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts`
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-140
-- Estado: En curso (2026-12-10, rama `refactor/br-141-limpieza-content`; falta el criterio 3). Construcción en el
-  [registro](registro-construccion.md#br-141).
+- Estado: Hecho (2026-12-10, ramas `refactor/br-141-limpieza-content` y `refactor/br-141-hallazgos-auditor` → master, PR #107
+  y #113). Construcción y verificación en el [registro](registro-construccion.md#br-141).
 - Historia de usuario: no aplica — deuda técnica, sin cambios para el visitante ni para el dueño.
 - RF/RNF: `RNF-MANT-001`
 
@@ -5158,7 +5158,8 @@ Criterios de aceptación:
 #### BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-106, BR-133 (desde 2026-11-30)
-- Estado: En curso (2026-12-10, rama `fix/br-111-rendimiento-seo-portadas`)
+- Estado: Hecho (2026-12-10, ramas `fix/br-111-rendimiento-seo-portadas` y `fix/br-111-titulos-sucursales` → master, PR #112).
+  Construcción y verificación en el [registro](registro-construccion.md#br-111).
 - Historia de usuario: no aplica — deuda técnica de rendimiento y SEO.
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`, `RNF-PERF-003`, `RNF-SEO-001`, `RNF-SEO-002`
 
@@ -6379,7 +6380,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-107 | Equipo de La Serena: tarjetas rectangulares en carrusel | M | P2 | M | Hecho | BR-103, BR-104 |
 | BR-108 | Enredaderas laterales del tema La Serena | M | P2 | M | Hecho | BR-104 |
 | BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | En curso | BR-042, BR-106 |
-| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | En curso | BR-106, BR-133 |
+| BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Hecho | BR-106, BR-133 |
 | BR-112 | Verde hoja mate para los hover y los contornos del tema La Serena | M | P2 | XS | En curso | BR-104 |
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
@@ -6409,7 +6410,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-138 | Hero de La Serena en el móvil con la estructura del de Coquimbo: partículas y secuencia solo en escritorio | M | P2 | M | Hecho | BR-114, BR-127, BR-128 |
 | BR-139 | Hero de La Serena en escritorio: sin tramo en blanco entre las partículas y el título | M | P2 | S | Hecho | BR-114, BR-126, BR-127 |
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
-| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | En curso | BR-140 |
+| BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
 
