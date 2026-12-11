@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import styles from "./Navbar.module.css";
 import { BrandMark } from "@/components/common/BrandMark/BrandMark";
@@ -54,6 +54,23 @@ export const Navbar = () => {
     }
   }
 
+  // Elegir sucursal desde el menú móvil lo cierra, y el botón que abrió el selector queda dentro del menú, ya inerte:
+  // el foco no puede volver a él y se perdería en <body> (WCAG 2.4.3). Va al botón de la hamburguesa, que sigue a la
+  // vista. Se hace en un efecto, que corre después de que el diálogo se desmonta e intenta devolver el foco (BR-134).
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const focusMenuButtonOnClose = useRef(false);
+
+  useEffect(() => {
+    if (isMobileMenuOpen || !focusMenuButtonOnClose.current) return;
+    focusMenuButtonOnClose.current = false;
+    menuButtonRef.current?.focus();
+  }, [isMobileMenuOpen]);
+
+  function handleBranchSelect() {
+    focusMenuButtonOnClose.current = true;
+    setIsMobileMenuOpen(false);
+  }
+
   const navLinks = getNavRoutes();
 
   return (
@@ -107,6 +124,7 @@ export const Navbar = () => {
 
         {/* Mobile Menu Button */}
         <button
+          ref={menuButtonRef}
           className={styles.mobileMenuButton}
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
@@ -136,7 +154,7 @@ export const Navbar = () => {
             {link.label}
           </NavLink>
         ))}
-        <BranchSwitcher roomy className={styles.mobileSwitch} onSelect={() => setIsMobileMenuOpen(false)} />
+        <BranchSwitcher roomy className={styles.mobileSwitch} onSelect={handleBranchSelect} />
         <a
           href={bookingUrl}
           target="_blank"
