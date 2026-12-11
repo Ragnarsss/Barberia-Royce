@@ -9,7 +9,7 @@ import { useBookingUrl } from "@/branch/useBookingUrl";
 import { trackReserve } from "@/analytics/track";
 import { SITE } from "@/config/constants";
 import { MEDIA } from "@/config/breakpoints";
-import { BranchSwitch } from "@/components/layout/BranchSwitch/BranchSwitch";
+import { BranchSwitcher } from "@/components/layout/BranchSwitcher/BranchSwitcher";
 import { useBranch } from "@/branch/useBranch";
 import { logoTarget } from "./logoTarget";
 
@@ -93,7 +93,7 @@ export const Navbar = () => {
 
         <div className={styles.actions}>
           {/* La barra completa, desde 1280 px; en móvil el control va dentro del menú */}
-          <BranchSwitch className={styles.desktopSwitch} />
+          <BranchSwitcher className={styles.desktopSwitch} />
           <a
             className={styles.ctaButton}
             href={bookingUrl}
@@ -136,7 +136,7 @@ export const Navbar = () => {
             {link.label}
           </NavLink>
         ))}
-        <BranchSwitch roomy className={styles.mobileSwitch} onSelect={() => setIsMobileMenuOpen(false)} />
+        <BranchSwitcher roomy className={styles.mobileSwitch} onSelect={() => setIsMobileMenuOpen(false)} />
         <a
           href={bookingUrl}
           target="_blank"

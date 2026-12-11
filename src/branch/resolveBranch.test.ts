@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BRANCHES, BRANCH_PATH, DEFAULT_BRANCH, isBranch } from "@/config/branches";
-import { branchFromPath, resolveBranch, swapBranchInPath } from "./resolveBranch";
+import { branchFromPath, resolveBranch, storedCoverRedirect, swapBranchInPath } from "./resolveBranch";
 
 // BR-103 (ADR-010, RF-SUC-001): la sucursal activa sale del prefijo de la URL, luego de la elección guardada y, si no
 // hay ninguna, de Coquimbo. Es lógica pura: se prueba sin React.
@@ -77,5 +77,25 @@ describe("swapBranchInPath (HU-SUC-001 CA-06 actualizada)", () => {
   it("una página común no se toca: cambia el tema, no la URL (CA-05)", () => {
     expect(swapBranchInPath("/servicios", "la-serena")).toBe("/servicios");
     expect(swapBranchInPath("/servicios", "coquimbo")).toBe("/servicios");
+  });
+});
+
+// BR-111 punto 3 (HU-SUC-001 CA-13): quien guardó La Serena y entra a `/` termina en `/la-serena`. La app lo sabe apenas
+// arranca, así que puede pedir el código de esa portada sin esperar a que `HomePage` redirija.
+describe("storedCoverRedirect (BR-111 punto 3)", () => {
+  it("en `/` con La Serena guardada, la portada a la que se va es `/la-serena`", () => {
+    expect(storedCoverRedirect("/", "la-serena")).toBe(BRANCH_PATH["la-serena"]);
+  });
+
+  it("en `/` con Coquimbo guardado o sin elección, se queda en `/`: no hay nada que adelantar", () => {
+    // Triangulación: tres entradas, ninguna redirige
+    expect(storedCoverRedirect("/", "coquimbo")).toBeNull();
+    expect(storedCoverRedirect("/", null)).toBeNull();
+  });
+
+  it("fuera de `/` no redirige nada: `/servicios` solo cambia el tema y `/la-serena` ya es la portada", () => {
+    expect(storedCoverRedirect("/servicios", "la-serena")).toBeNull();
+    expect(storedCoverRedirect("/la-serena", "la-serena")).toBeNull();
+    expect(storedCoverRedirect("/la-serena", "coquimbo")).toBeNull();
   });
 });

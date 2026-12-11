@@ -11,6 +11,9 @@ import type { SiteContent } from "./types";
  * no responde o es inválida. Los cuatro catálogos viven en `./snapshot/` (antes `src/data/`); este archivo
  * los reúne. El build nunca lo modifica: lo actualiza el desarrollador cuando el dueño confirma contenido
  * nuevo (se copia el contenido vigente de la hoja a `./snapshot/*.ts`).
+ *
+ * Es un archivo aparte (BR-141) porque los plugins del build lo cargan por su ruta, sin pasar por el módulo
+ * virtual: `siteContentPlugin.ts` para completar lo que la hoja no traiga y `routeHeadPlugin.ts` cuando no hay hoja.
  */
 export const snapshot: SiteContent = {
   services: servicesList,

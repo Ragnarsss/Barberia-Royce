@@ -1,7 +1,9 @@
+import { BRANCHES, BRANCH_LOCATION_ID, BRANCH_PATH } from "@/config/branches";
 import { parseDays } from "@/content/days";
 import type { Business } from "@/content/types";
 import type { FAQ } from "@/types/faq.types";
 import type { Location, ScheduleItem } from "@/types/location.types";
+import type { Service } from "@/types/service.types";
 import { shareImageForLocation } from "./shareImages";
 
 /**
@@ -10,12 +12,13 @@ import { shareImageForLocation } from "./shareImages";
  * Se arman en la página, con los mismos datos que ella muestra (la config y lo que el dueño edite en la hoja), y no se
  * copian a mano en `index.html`: Google exige que lo estructurado coincida con lo visible. **Lo que no se puede afirmar se
  * omite en vez de inventarse**: sin código postal, sin precio, sin calificación, y sin coordenadas si el mapa de la
- * sucursal no cae en Chile.
+ * sucursal no cae en Chile. El catálogo de servicios sí lleva precio, porque `/servicios` lo muestra (BR-111).
  */
 
 /** Lo que se necesita del sitio (`SITE` en `src/config/constants.ts`). */
 export interface SeoSite {
   domain: string;
+  name: string;
   description: string;
 }
 
@@ -51,6 +54,22 @@ export interface HairSalonJsonLd {
     target: { "@type": "EntryPoint"; urlTemplate: string; inLanguage: "es"; actionPlatform: string[] };
     result: { "@type": "Reservation"; name: string };
   };
+}
+
+export interface ServiceListJsonLd {
+  "@context": "https://schema.org";
+  "@type": "ItemList";
+  itemListElement: Array<{
+    "@type": "ListItem";
+    position: number;
+    item: {
+      "@type": "Service";
+      name: string;
+      description: string;
+      provider: { "@type": "HairSalon"; name: string; url: string };
+      offers?: { "@type": "Offer"; price: string; priceCurrency: "CLP" };
+    };
+  }>;
 }
 
 export interface FaqPageJsonLd {
@@ -119,6 +138,15 @@ const PLATFORMS = [
   "http://schema.org/AndroidPlatform",
 ];
 
+/**
+ * La página de cada sucursal (BR-111): su portada, donde se ve su ficha. Una sucursal sin portada propia queda en
+ * `/ubicacion`, que muestra todas.
+ */
+function pageOf(site: SeoSite, locationId: string): string {
+  const branch = BRANCHES.find((candidate) => BRANCH_LOCATION_ID[candidate] === locationId);
+  return `${site.domain}${branch ? BRANCH_PATH[branch] : "/ubicacion"}`;
+}
+
 /** Un `HairSalon` por sucursal, con el mismo contenido que muestra la página de ubicación. */
 export function hairSalonJsonLd({
   site,
@@ -133,12 +161,13 @@ export function hairSalonJsonLd({
 
   return locations.map((location) => {
     const geo = geoFromMapUrl(location.mapUrl);
+    const url = pageOf(site, location.id);
     return {
       "@context": "https://schema.org",
       "@type": "HairSalon",
-      "@id": `${site.domain}/ubicacion#${location.id}`,
+      "@id": `${url}#${location.id}`,
       name: location.name,
-      url: `${site.domain}/ubicacion`,
+      url,
       image: shareImageForLocation(location.id).url,
       description: site.description,
       telephone: telephoneOf(location.phone),
@@ -174,6 +203,37 @@ export function faqPageJsonLd(faq: readonly FAQ[]): FaqPageJsonLd | undefined {
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
+  };
+}
+
+/** «$4.000» → «4000». Lo que no es un monto («Consultar», vacío) no da precio: se omite en vez de inventarse. */
+const PRICE = /^\$\s*(\d{1,3}(?:\.\d{3})*|\d+)$/;
+const priceOf = (price: string): string | undefined => price.trim().match(PRICE)?.[1].replaceAll(".", "");
+
+/**
+ * `ItemList` del catálogo (BR-111 punto 6), con los mismos servicios, nombres, descripciones y precios que muestra
+ * `/servicios`. Antes era una copia a mano en `index.html`, en todas las rutas y con solo 5 de los servicios.
+ */
+export function serviceListJsonLd({ site, services }: { site: SeoSite; services: readonly Service[] }): ServiceListJsonLd | undefined {
+  if (services.length === 0) return undefined;
+  const provider = { "@type": "HairSalon" as const, name: site.name, url: `${site.domain}/` };
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: services.map((service, index) => {
+      const price = priceOf(service.price);
+      return {
+        "@type": "ListItem" as const,
+        position: index + 1,
+        item: {
+          "@type": "Service" as const,
+          name: service.name,
+          description: service.description,
+          provider,
+          ...(price ? { offers: { "@type": "Offer" as const, price, priceCurrency: "CLP" as const } } : {}),
+        },
+      };
+    }),
   };
 }
 

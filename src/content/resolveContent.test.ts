@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatReports, resolveContent, type SheetCsv } from "./resolveContent";
-import { contentToSheet } from "./sheetFormat";
+import { contentToSheet } from "@/test/sheetFormat";
 import { snapshot } from "./snapshot";
 import { CONTENT_TABS, type SiteContent } from "./types";
 

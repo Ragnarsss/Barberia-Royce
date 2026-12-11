@@ -3,10 +3,20 @@ import { BOOKING, SITE, SOCIAL_MEDIA } from "@/config/constants";
 import { snapshot } from "@/content/snapshot";
 import { locationsList } from "@/data/locationsData";
 import { shareCards, shareImageForLocation } from "./shareImages";
-import { faqPageJsonLd, geoFromMapUrl, hairSalonJsonLd, openingHoursSpecification, serializeJsonLd } from "./structuredData";
+import { BRANCH_LOCATION_ID } from "@/config/branches";
+import type { Service } from "@/types/service.types";
+import {
+  faqPageJsonLd,
+  geoFromMapUrl,
+  hairSalonJsonLd,
+  openingHoursSpecification,
+  serializeJsonLd,
+  serviceListJsonLd,
+} from "./structuredData";
 
 // BR-006 (HU-SEO-001 CA-02, HU-INFO-005 CA-03): los datos estructurados salen de los mismos datos que muestra la página.
 const salons = hairSalonJsonLd({ site: SITE, business: snapshot.business, locations: locationsList });
+const own = (id: string) => locationsList.filter((location) => location.id === id);
 
 describe("hairSalonJsonLd (CP-SEO-002-N: el JSON-LD coincide con src/config/)", () => {
   it("hay un HairSalon por sucursal, cada uno con su propio @id", () => {
@@ -30,9 +40,27 @@ describe("hairSalonJsonLd (CP-SEO-002-N: el JSON-LD coincide con src/config/)", 
       expect(salon.telephone.replace(/\D/g, "")).toBe(location.phone.replace(/\D/g, ""));
       expect(salon.telephone.startsWith("+")).toBe(true);
       expect(salon.email).toBe(location.email);
-      expect(salon.url).toBe(`${SITE.domain}/ubicacion`);
     },
   );
+
+  it("BR-111 punto 5: el url de cada HairSalon es la portada de su sucursal, y su @id sale de ese url", () => {
+    // Triangulación: dos sucursales con portadas distintas, una en la raíz
+    const [coquimbo] = hairSalonJsonLd({ site: SITE, business: snapshot.business, locations: own(BRANCH_LOCATION_ID.coquimbo) });
+    const [laSerena] = hairSalonJsonLd({ site: SITE, business: snapshot.business, locations: own(BRANCH_LOCATION_ID["la-serena"]) });
+
+    expect(coquimbo.url).toBe(`${SITE.domain}/`);
+    expect(coquimbo["@id"]).toBe(`${SITE.domain}/#${BRANCH_LOCATION_ID.coquimbo}`);
+    expect(laSerena.url).toBe(`${SITE.domain}/la-serena`);
+    expect(laSerena["@id"]).toBe(`${SITE.domain}/la-serena#${BRANCH_LOCATION_ID["la-serena"]}`);
+  });
+
+  it("BR-111 punto 5: una sucursal sin portada propia queda en /ubicacion, donde sí se ve", () => {
+    const other = { ...locationsList[0], id: "barberia-royce-otra" };
+    const [salon] = hairSalonJsonLd({ site: SITE, business: snapshot.business, locations: [other] });
+
+    expect(salon.url).toBe(`${SITE.domain}/ubicacion`);
+    expect(salon["@id"]).toBe(`${SITE.domain}/ubicacion#barberia-royce-otra`);
+  });
 
   it("CA-02: lo que no se puede afirmar se omite en vez de inventarse (sin código postal, sin calificación, sin precio)", () => {
     for (const salon of salons) {
@@ -145,6 +173,54 @@ describe("faqPageJsonLd (HU-INFO-005 CA-03)", () => {
 
   it("sin preguntas no hay FAQPage: un FAQPage vacío no es válido", () => {
     expect(faqPageJsonLd([])).toBeUndefined();
+  });
+});
+
+describe("serviceListJsonLd (BR-111 punto 6: el catálogo sale de la hoja, no de una copia en index.html)", () => {
+  const service = (name: string, price: string): Service => ({
+    name,
+    description: `Descripción de ${name}`,
+    price,
+    duration: "30 min",
+    includes: "",
+    image: "",
+    category: "Otros",
+  });
+
+  it("un Service por servicio, en el orden de la página y con el nombre y la descripción que ella muestra", () => {
+    const list = serviceListJsonLd({ site: SITE, services: snapshot.services });
+
+    expect(list?.["@type"]).toBe("ItemList");
+    expect(list?.itemListElement.map((item) => item.item.name)).toEqual(snapshot.services.map((item) => item.name));
+    expect(list?.itemListElement.map((item) => item.item.description)).toEqual(snapshot.services.map((item) => item.description));
+    expect(list?.itemListElement.map((item) => item.position)).toEqual(snapshot.services.map((_item, index) => index + 1));
+  });
+
+  it("el precio de la página («$4.000») se declara en pesos chilenos, sin separador de miles", () => {
+    // Triangulación: dos precios distintos, uno de cinco cifras
+    const list = serviceListJsonLd({ site: SITE, services: [service("CORTE", "$4.000"), service("PAQUETE VIP", "$12.000")] });
+
+    expect(list?.itemListElement.map((item) => item.item.offers)).toEqual([
+      { "@type": "Offer", price: "4000", priceCurrency: "CLP" },
+      { "@type": "Offer", price: "12000", priceCurrency: "CLP" },
+    ]);
+  });
+
+  it("un precio que no es un monto («Consultar», vacío) no se declara: se omite en vez de inventarse", () => {
+    const list = serviceListJsonLd({ site: SITE, services: [service("A", "Consultar"), service("B", ""), service("C", "$3.000")] });
+
+    expect(list?.itemListElement.map((item) => item.item.offers)).toEqual([undefined, undefined, { "@type": "Offer", price: "3000", priceCurrency: "CLP" }]);
+    expect(list?.itemListElement[0].item).not.toHaveProperty("offers");
+  });
+
+  it("el que presta el servicio es la barbería, con el nombre del sitio", () => {
+    const list = serviceListJsonLd({ site: SITE, services: [service("CORTE", "$4.000")] });
+
+    expect(list?.itemListElement[0].item.provider).toEqual({ "@type": "HairSalon", name: SITE.name, url: `${SITE.domain}/` });
+  });
+
+  it("sin servicios no hay nada que declarar", () => {
+    expect(serviceListJsonLd({ site: SITE, services: [] })).toBeUndefined();
   });
 });
 

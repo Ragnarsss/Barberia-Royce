@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv } from "./csv";
+import { parseCsv } from "@/content/csv";
+import { snapshot } from "@/content/snapshot";
 import { contentToSheet, slugify } from "./sheetFormat";
-import { snapshot } from "./snapshot";
 
 describe("slugify (ids legibles para la hoja)", () => {
   it.each([
