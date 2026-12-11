@@ -1924,6 +1924,38 @@ regla 3. Comprobado en `https://barberiaroyce.cl` con Chrome real y movimiento r
   menú abierto a 1024 px sigue abierto al pasar a 1025, como corresponde ahora: se cierra al cruzar 1280
   (`MEDIA.xl` en `Navbar.tsx`). La etiqueta de `/ubicacion` es «UBICACIÓN» desde `BR-005` (`f5be927`).
 
+<a id="cierre-rendimiento"></a>
+
+## Cierre en producción de BR-012 a BR-015 y BR-017 (2026-12-11)
+
+Integrados desde el 2026-10-12, sin verificar en producción. Comprobado en `https://barberiaroyce.cl` con Chrome real
+(puppeteer), en las 8 rutas del sitemap:
+- **BR-012 (CP-PERF-002, CP-PERF-004):**
+  - toda `<img>` declara `width` y `height` en las 8 rutas;
+  - ninguna imagen pasa de 300 KB;
+  - la home transfiere 327 KB en la primera carga sin caché (umbral: 1,5 MB);
+  - CLS 0 al cargar en todas las rutas;
+  - las imágenes de terceros son solo las de Unsplash del catálogo (`/servicios`, `/productos`, `/equipo`), la salvedad
+    que admite la ficha hasta `BR-008`; `/ubicacion` carga además el mapa de Google, que es un `iframe` y no una
+    imagen.
+- **Hallazgo fuera de la ficha:** al desplazarse por `/productos` en el celular (390 px), sin caché, el CLS sube a
+  1,365 en dos de tres corridas. Lo producen las celdas del panal (`Honeycomb`, `LI._cell`) y el cierre del pie, que
+  saltan al entrar. Lighthouse no lo ve porque no desplaza la página. Queda como ticket nuevo.
+- **BR-013:** las hojas de estilo del `<head>` son bloqueantes (`media=all`) en todas las rutas, sin diferir: no hay
+  parpadeo sin estilos. CLS 0 al cargar.
+- **BR-014:** `grep window.lenis src` no devuelve resultados, y los tests de `src/hooks` pasan (34).
+- **BR-015 (CP-PERF-006):** el Profiler no se puede abrir en el build de producción. En su lugar, un gancho mínimo de
+  DevTools (`__REACT_DEVTOOLS_GLOBAL_HOOK__.onCommitFiberRoot`) cuenta los commits de React:
+  - en el recorrido completo, entre 4 y 16 commits frente a entre 41 y 308 pasos de scroll (`/`, `/la-serena`,
+    `/servicios` y `/productos`, a 390 y 1280 px). Los provocan los umbrales de entrada de cada sección y el estado
+    «desplazado» de la barra, no cada evento;
+  - con CPU 4x, ninguna tarea larga durante el scroll de `/` ni de `/la-serena`.
+- **BR-017 (CP-A11Y-003):** con `prefers-reduced-motion: reduce`, en las 8 rutas a 390 y 1280 px, no hay Lenis, y
+  entre las posiciones 400 y 900 ningún `transform` cambia con el scroll, salvo la barra de progreso de lectura (indica
+  la posición, no decora) y, en `/` a 390 px, la tarjeta de testimonios. El mismo método sin reducir movimiento
+  detecta 18 elementos que cambian.
+- **Pendiente:** la prueba en un celular real.
+
 <a id="br-091"></a>
 
 ## BR-091 — Hero y CTA1: figuras de fondo en SVG con geometría fija

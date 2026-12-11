@@ -1074,7 +1074,8 @@ Criterios de aceptación:
 #### BR-014 — Lenis sin fugas ni observadores globales
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-004
-- Estado: En curso (rama `feat/br-014-lenis-sin-fugas`; hecho en local, falta verificar en el preview)
+- Estado: Hecho (2026-12-11, commit `6bbd84b` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-02)
 - RF/RNF: `RNF-PERF-006`
 
@@ -1101,7 +1102,8 @@ Criterios de aceptación:
 #### BR-015 — Cero re-renders por scroll
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-014
-- Estado: En curso (rama `feat/br-015-sin-rerender-scroll`; hecho en local, falta medir en el preview)
+- Estado: Hecho (2026-12-11, commit `b782290` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-02)
 - RF/RNF: `RNF-PERF-006`
 
@@ -1151,7 +1153,8 @@ Criterios de aceptación:
 #### BR-017 — Respetar `prefers-reduced-motion` en JavaScript
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `feat/br-017-reduced-motion`; hecho en local, falta verificar en el preview)
+- Estado: Hecho (2026-12-11, commit `e190500` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-002 (CA-02)
 - RF/RNF: `RNF-A11Y-003`
 
@@ -1422,7 +1425,8 @@ cliente. Ver evidencia en `BR-034`.
 #### BR-012 — Optimizar las imágenes que quedaron fuera
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: BR-011
-- Estado: En curso (rama `perf/br-012-imagenes-pendientes`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `de08f65` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-01)
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`
 
@@ -1447,7 +1451,8 @@ Criterios de aceptación:
 #### BR-013 — CSS crítico sin parpadeo
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `perf/br-013-css-critico`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `346b0e1` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-01)
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`
 
@@ -6286,13 +6291,13 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-009 | Quitar el botón "Comprar" (decidido) | B | P1 | XS | Hecho | — |
 | BR-010 | Variables de entorno | B | P1 | XS | Hecho | — |
 | BR-011 | Ruta crítica del LCP | F | P1 | S | En curso | — |
-| BR-012 | Imágenes pendientes | F | P1 | S | En curso | BR-011 |
+| BR-012 | Imágenes pendientes | F | P1 | S | Hecho | BR-011 |
 | BR-035 | Separar vendors del chunk de la app | F | P1 | S | En curso | BR-011 |
-| BR-013 | CSS crítico | F | P1 | S | En curso | — |
-| BR-014 | Lenis sin fugas | E | P1 | M | En curso | BR-004 |
-| BR-015 | Cero re-renders por scroll | E | P1 | M | En curso | BR-014 |
+| BR-013 | CSS crítico | F | P1 | S | Hecho | — |
+| BR-014 | Lenis sin fugas | E | P1 | M | Hecho | BR-004 |
+| BR-015 | Cero re-renders por scroll | E | P1 | M | Hecho | BR-014 |
 | BR-016 | Parallax liviano y variantes | E | P1 | M | En curso | BR-015 |
-| BR-017 | Reduced motion en JS | E | P1 | S | En curso | — |
+| BR-017 | Reduced motion en JS | E | P1 | S | Hecho | — |
 | BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | Hecho | BR-017, BR-123 |
 | BR-019 | Error boundaries | C | P1 | S | Hecho | — |
 | BR-020 | Recuperación de chunks | C | P1 | S | Hecho | BR-019 |
