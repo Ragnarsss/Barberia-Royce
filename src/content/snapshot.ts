@@ -8,7 +8,7 @@ import type { SiteContent } from "./types";
 
 /**
  * Respaldo del contenido (ADR-008, RF-CNT-003): lo que el sitio publica cuando la hoja no está configurada,
- * no responde o es inválida. Los cuatro catálogos viven en `./snapshot/` (antes `src/data/`); este archivo
+ * no responde o es inválida. Los catálogos y los datos del negocio viven en `./snapshot/` (antes `src/data/`); este archivo
  * los reúne. El build nunca lo modifica: lo actualiza el desarrollador cuando el dueño confirma contenido
  * nuevo (se copia el contenido vigente de la hoja a `./snapshot/*.ts`).
  *
