@@ -2476,6 +2476,14 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 
 **Verificado en local:** tipos y lint sin errores; 152 archivos de test y 1.676 tests en verde.
 
+**Verificación en producción (2026-12-10, `https://barberiaroyce.cl`):**
+- **HTML de cada ruta:** `/` precarga solo el hero de Coquimbo y `/la-serena` solo la foto del local (en el móvil); `/servicios` y `/nosotros`, ninguna imagen. `/servicios` trae el `ItemList` con 15 servicios; el `HairSalon` de cada portada apunta a `/` y a `/la-serena`. `/ubicacion` y `/nosotros` nombran las dos sucursales.
+- **Criterio 1:** `/la-serena` no descarga el hero de Coquimbo en escritorio. En el móvil baja `hero_model_left_profile_842w`, pero no por el hero: es la foto de `CTA1`, la sección siguiente, que usa el mismo archivo y se carga diferida.
+- **Criterio 2:** ya no aplica tal como está escrito: desde `BR-133`, `/` es la portada de Coquimbo.
+- **Criterio 3, Lighthouse móvil (mediana de 3):** `/` LCP 5.838 ms, TBT 309 ms, CLS 0, SEO 100; `/la-serena` LCP 5.987 ms, TBT 121 ms, CLS 0, SEO 100. El CLS y el SEO cumplen; el TBT es mayor que la línea base de `BR-106` (150 y 103 ms), el mismo caso que la excepción aceptada en `BR-133`.
+- **Pendiente:** `seo-performance-auditor` y la decisión sobre el TBT de `/`.
+
+
 <a id="br-134"></a>
 
 ## BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
@@ -2493,6 +2501,13 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 - **Lighthouse móvil de `/`** (mediana de 3, antes → después): accesibilidad 96 → 96 (el fallo de `color-contrast` ya estaba), TBT 100 → 97 ms, LCP 6.324 → 6.194 ms, CLS 0 → 0.
 - **Suite:** 1.687 tests; dos e2e (`contrast` y `headPrerender`) fallaron una vez con la suite completa y pasan al correrlos solos. Lint sin errores.
 - **Pendiente:** revisión en el preview de Vercel (usuario, en celular real) y `accesibilidad-auditor` (criterio 5), que no se ejecutó.
+
+**Verificación en producción (2026-12-10, `https://barberiaroyce.cl`, Chrome real con reducir movimiento):**
+- **Criterios 1 y 2:** en `/` y en `/la-serena`, a 390, 769 y 1280 px (en los dos primeros, desde el menú móvil), el botón abre «Elige tu sucursal» con la sucursal activa marcada y el foco adentro; ocho Tab no lo sacan del diálogo, y Escape lo cierra y devuelve el foco al botón. Desde `/`, elegir La Serena cierra el diálogo, lleva a `/la-serena` y guarda `la-serena`.
+- **Criterio 5:** axe sin violaciones con el diálogo abierto, en las dos sucursales y en los tres anchos. Falta `accesibilidad-auditor`.
+- **Criterio 6:** capturas en los tres anchos y las dos sucursales. Lighthouse móvil de `/` (mediana de 3): accesibilidad 96, igual que en local antes del cambio; TBT 309 ms (corridas de 218 a 337), frente a 247 ms de `BR-133`, dentro de la dispersión de las corridas.
+- **Pendiente:** `accesibilidad-auditor` y la prueba en un celular real.
+
 
 <a id="br-034"></a>
 
@@ -2585,6 +2600,13 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 - El dueño confirma los nombres y oficios, y el permiso de las personas que aparecen.
 - Revisarlo en el preview, en escritorio y en el celular, y ver la entrada en movimiento.
 
+**Verificación en producción (2026-12-10, `https://barberiaroyce.cl/la-serena`, Chrome real):**
+- **Criterio 1:** el bento con recorrido en Z se ve a 390 y 1440 px, con las cuatro fotos.
+- **Criterio 2:** ninguna foto de la sección pasa de 56 KB; CLS 0 en el celular y 0,001 en escritorio.
+- **Criterio 4:** la portada de Coquimbo no usa este componente; `SocialProof1` y `HomePage` no cambiaron.
+- **Pendiente:** la confirmación del dueño de los nombres, los oficios y el permiso de las personas que aparecen (alcance, punto 4).
+
+
 <a id="br-143"></a>
 
 ## BR-143 — Barra de navegación siempre visible en la portada de La Serena
@@ -2595,3 +2617,10 @@ El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo d
 - **Test-first:** no; es quitar código. La barra visible se comprobó en Chrome real.
 
 **Verificación (2026-12-10, local con `vite preview`):** en Chrome real a 1440x900, la barra está arriba (`top: 0`, sin `transform`) y «Agendar Sesión» a la vista con el scroll en 0, 900 y 2.200 px, en plena introducción del hero.
+
+**Verificación de cierre (2026-12-10, producción `https://barberiaroyce.cl`):**
+- **Criterio 1:** en Chrome real, en `/la-serena` a 390, 769 y 1280 px, la barra está a la vista al cargar, sin desplazamiento (`transform: none`).
+- **Criterio 2:** en `/` la barra se ve igual en los tres anchos; el cambio solo quitó reglas que dependían de `data-hero-intro`, que únicamente ponía el hero de La Serena.
+- **Criterio 3:** el CI del PR #109 en verde (lint, tipos, tests y build).
+
+**Cierre (2026-12-10):** el código está en producción desde `bd37133`.
