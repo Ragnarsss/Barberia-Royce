@@ -1,0 +1,67 @@
+/* Mobile-first (ADR-009). Colores solo de tokens: en La Serena el navbar es claro y los alias se reasignan. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  /* Área táctil de 44 px de alto (HU-SUC-001 CA-07) */
+  min-height: 2.75rem;
+  padding: 0 var(--spacing-3);
+  border: 1px solid color-mix(in srgb, var(--color-brand-white) 25%, transparent);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-brand-white);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-slow) var(--ease-smooth),
+    border-color var(--duration-slow) var(--ease-smooth);
+}
+
+.trigger:hover {
+  border-color: var(--color-brand-primary);
+  color: var(--color-hover-text);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* La figura del tema activo */
+.marker {
+  flex: none;
+  width: 0.75rem;
+}
+
+.marker polygon {
+  fill: var(--color-brand-primary);
+  stroke: var(--color-brand-primary);
+  stroke-width: 10;
+}
+
+.pin {
+  flex: none;
+  color: var(--color-brand-primary);
+}
+
+/* En el menú móvil sobra espacio */
+.trigger.roomy {
+  padding: 0 var(--spacing-4);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+}

@@ -1,22 +1,37 @@
-import { Link } from "react-router-dom";
-import { BRANCHES, BRANCH_LABEL, BRANCH_PATH, type Branch } from "@/config/branches";
+import { BRANCHES, BRANCH_LABEL, type Branch } from "@/config/branches";
 import { FixedShape } from "@/components/common/FixedShape/FixedShape";
-import coquimboPhoto from "@/assets/optimized/branch_coquimbo_697w.webp";
-import laSerenaPhoto from "@/assets/optimized/branch_la_serena_874w.webp";
+import coquimbo400w from "@/assets/optimized/branch_coquimbo_400w.webp";
+import coquimbo697w from "@/assets/optimized/branch_coquimbo_697w.webp";
+import laSerena480w from "@/assets/optimized/branch_la_serena_480w.webp";
+import laSerena874w from "@/assets/optimized/branch_la_serena_874w.webp";
 import { PICKER_FIGURES } from "./pickerFigures";
 import styles from "./BranchPicker.module.css";
 
-/** La foto del local de cada mitad, con su tamaño real (evita saltos de diseño). */
+/** La foto del local de cada mitad, en dos anchos, con el tamaño real de la grande (evita saltos de diseño). */
 const PHOTO = {
-  coquimbo: { src: coquimboPhoto, width: 697, height: 615 },
-  "la-serena": { src: laSerenaPhoto, width: 874, height: 583 },
-} as const satisfies Record<Branch, { src: string; width: number; height: number }>;
+  coquimbo: { src: coquimbo697w, srcSet: `${coquimbo400w} 400w, ${coquimbo697w} 697w`, width: 697, height: 615 },
+  "la-serena": { src: laSerena874w, srcSet: `${laSerena480w} 480w, ${laSerena874w} 874w`, width: 874, height: 583 },
+} as const satisfies Record<Branch, { src: string; srcSet: string; width: number; height: number }>;
 
-function Half({ branch }: { branch: Branch }) {
-  const { src, width, height } = PHOTO[branch];
+/** El ancho de cada mitad dentro del diálogo (BR-134): en móvil, todo; desde 769 px, la mitad de sus 60rem. */
+const PHOTO_SIZES = "(min-width: 769px) 30rem, 100vw";
+
+interface BranchPickerProps {
+  /** La sucursal activa: queda marcada y con sus colores. */
+  current: Branch;
+  onSelect: (branch: Branch) => void;
+}
+
+function Half({ branch, current, onSelect }: BranchPickerProps & { branch: Branch }) {
+  const { src, srcSet, width, height } = PHOTO[branch];
   return (
-    <Link to={BRANCH_PATH[branch]} className={`${styles.half} ${styles[branch]}`}>
-      <img className={styles.photo} src={src} width={width} height={height} alt="" loading="eager" fetchPriority="high" decoding="async" />
+    <button
+      type="button"
+      className={`${styles.half} ${styles[branch]}`}
+      aria-current={branch === current ? "true" : undefined}
+      onClick={() => onSelect(branch)}
+    >
+      <img className={styles.photo} src={src} srcSet={srcSet} sizes={PHOTO_SIZES} width={width} height={height} alt="" decoding="async" />
       <span className={styles.figures} aria-hidden="true">
         {PICKER_FIGURES[branch].map((shape, index) => (
           <span key={index} className={styles.figure}>
@@ -24,27 +39,21 @@ function Half({ branch }: { branch: Branch }) {
           </span>
         ))}
       </span>
-      <h2 className={styles.name}>{BRANCH_LABEL[branch]}</h2>
-    </Link>
+      <span className={styles.name}>{BRANCH_LABEL[branch]}</span>
+    </button>
   );
 }
 
 /**
- * Selector de sucursal (BR-106, HU-SUC-001 CA-01): una mitad por sucursal con la foto de su local y un enlace real a su
- * portada. Las fotos van en escala de grises y se iluminan con sus colores solo con el cursor encima o el foco. Desde BR-133
- * `/` es la portada de Coquimbo y este selector no tiene página: vuelve como modal, con el botón de la barra (BR-134).
+ * Las dos mitades del selector de sucursal (BR-106, BR-134): una por sucursal, con la foto de su local. Van en escala de
+ * grises salvo la activa, y se iluminan con el cursor encima o el foco. Vive dentro del diálogo del botón de la barra.
  */
-export function BranchPicker() {
+export function BranchPicker({ current, onSelect }: BranchPickerProps) {
   return (
-    <section className={styles.picker} aria-labelledby="branch-picker-title">
-      <h1 id="branch-picker-title" className={styles.title}>
-        Royce Barbería: elige tu sucursal
-      </h1>
-      <div className={styles.halves}>
-        {BRANCHES.map((branch) => (
-          <Half key={branch} branch={branch} />
-        ))}
-      </div>
-    </section>
+    <div className={styles.halves}>
+      {BRANCHES.map((branch) => (
+        <Half key={branch} branch={branch} current={current} onSelect={onSelect} />
+      ))}
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { SITE } from "@/config/constants";
 import { ROUTES, type RouteKey } from "@/config/routes";
 import type { SiteContent } from "@/content/types";
 import { shareImageFor, type ShareImage } from "./shareImages";
-import { faqPageJsonLd, hairSalonJsonLd, serializeJsonLd } from "./structuredData";
+import { faqPageJsonLd, hairSalonJsonLd, serializeJsonLd, serviceListJsonLd } from "./structuredData";
 
 export type { ShareImage };
 
@@ -14,7 +14,7 @@ export type { ShareImage };
  */
 
 /** Lo que el `<head>` necesita del contenido editable: el del build o, en el navegador, el que haya dado la hoja. */
-export type HeadContent = Pick<SiteContent, "business" | "locations" | "faq">;
+export type HeadContent = Pick<SiteContent, "business" | "locations" | "faq" | "services">;
 
 export interface RouteHead {
   title: string;
@@ -59,7 +59,10 @@ const JSON_LD: Record<RouteKey, (content: HeadContent) => readonly object[]> = {
   about: none,
   team: none,
   products: none,
-  services: none,
+  services: ({ services }) => {
+    const list = serviceListJsonLd({ site: SITE, services });
+    return list ? [list] : [];
+  },
   privacy: none,
 };
 

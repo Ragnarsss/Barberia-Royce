@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { LenisContext } from "@/contexts/lenisContextValue";
 import { SITE } from "@/config/constants";
@@ -52,21 +52,28 @@ describe("Navbar: menú móvil (BR-085, RNF-A11Y-002)", () => {
   });
 });
 
-describe("Navbar: control de sucursal (BR-105, HU-SUC-001 CA-05)", () => {
+describe("Navbar: control de sucursal (BR-134, HU-SUC-001 CA-14)", () => {
   it("lo trae dos veces, en la barra y en el menú móvil, y solo uno se muestra según el ancho", () => {
     renderNavbar();
 
-    expect(screen.getAllByRole("radiogroup", { name: "Sucursal", hidden: true })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Sucursal:/, hidden: true })).toHaveLength(2);
+  });
+
+  it("ninguno abre el selector al cargar", () => {
+    renderNavbar();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 
-describe("Navbar: el menú móvil tras elegir sucursal (BR-105)", () => {
+describe("Navbar: el menú móvil tras elegir sucursal (BR-105, BR-134)", () => {
   it("se cierra al elegir una sucursal desde él", () => {
     renderNavbar();
     fireEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
     expect(getMobileMenu()).not.toHaveAttribute("inert");
 
-    fireEvent.click(getMobileMenu()!.querySelector('[role="radio"][aria-checked="false"]')!);
+    fireEvent.click(getMobileMenu()!.querySelector('[aria-haspopup="dialog"]')!);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "La Serena" }));
 
     expect(getMobileMenu()).toHaveAttribute("inert");
   });

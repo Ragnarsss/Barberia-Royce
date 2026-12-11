@@ -1,4 +1,4 @@
-import { ROUTES } from "@/config/routes";
+import { ROUTES, type RouteKey } from "@/config/routes";
 import { notFoundHead, prerenderedRoutes, PRERENDER_PLACEHOLDER, renderHeadTags, routeHead, type HeadContent } from "./routeHead";
 
 /**
@@ -26,12 +26,29 @@ export function injectHead(html: string, tags: string): string {
   return html.replace(PRERENDER_PLACEHOLDER, () => tags);
 }
 
+/** Una precarga de `index.html` que pertenece a una ruta: `<link … data-route-preload="home" …>`, en una o varias líneas. */
+const ROUTE_PRELOAD = /[ \t]*<link\b[^>]*\sdata-route-preload="([^"]*)"[^>]*>[ \t]*\r?\n?/g;
+
+/**
+ * Deja en el HTML de `route` solo las precargas marcadas para ella (BR-111 punto 1). `index.html` es la plantilla de
+ * todas las rutas, así que sin esto cada página bajaría con prioridad alta la imagen del hero de Coquimbo aunque no la
+ * use. Las precargas sin marca (fuentes, por ejemplo) quedan en todas. Una marca con una ruta que no existe es un error.
+ */
+export function keepRoutePreloads(html: string, route: RouteKey | "notFound"): string {
+  return html.replace(ROUTE_PRELOAD, (link: string, owner: string) => {
+    if (!(owner in ROUTES)) {
+      throw new Error(`index.html marca una precarga para la ruta «${owner}», que no está en ROUTES (src/config/routes.ts).`);
+    }
+    return owner === route ? link : "";
+  });
+}
+
 export function prerenderPages({ html, content, analytics }: { html: string; content: HeadContent; analytics: boolean }): PrerenderedPage[] {
   const routes = prerenderedRoutes({ analytics }).map((key) => ({
     fileName: fileNameOf(ROUTES[key].path),
-    html: injectHead(html, renderHeadTags(routeHead(key, content))),
+    html: injectHead(keepRoutePreloads(html, key), renderHeadTags(routeHead(key, content))),
   }));
 
   // Lo que no es una ruta de la app lo sirve Vercel con este archivo y un estado 404; la aplicación muestra «no encontrada».
-  return [...routes, { fileName: "404.html", html: injectHead(html, renderHeadTags(notFoundHead())) }];
+  return [...routes, { fileName: "404.html", html: injectHead(keepRoutePreloads(html, "notFound"), renderHeadTags(notFoundHead())) }];
 }

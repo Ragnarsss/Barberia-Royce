@@ -28,13 +28,14 @@ describe("index.html (RNF-SEO-002)", () => {
     expect(indexHtml).not.toContain("#reservar");
   });
 
-  it("el catálogo de servicios sigue siendo el único bloque fijo y es JSON válido", () => {
-    expect(blocks).toHaveLength(1);
-    expect(JSON.parse(blocks[0])["@type"]).toBe("ItemList");
+  it("BR-111 punto 6: no queda ningún bloque fijo; el catálogo de servicios lo genera /servicios desde la hoja", () => {
+    expect(blocks).toEqual([]);
+    expect(indexHtml).not.toContain('"ItemList"');
+    expect(indexHtml).not.toContain('"priceCurrency"');
   });
 
   it("RF-SEO-001: el locale es chileno, y lo escribe routeHead en el HTML de cada ruta (no está fijo aquí)", () => {
-    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq }));
+    const head = renderHeadTags(routeHead("home", { business: snapshot.business, locations: snapshot.locations, faq: snapshot.faq, services: snapshot.services }));
 
     expect(head).toContain('property="og:locale" content="es_CL"');
     expect(head).not.toContain("es_ES");

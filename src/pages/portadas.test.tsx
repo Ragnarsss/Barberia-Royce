@@ -66,7 +66,9 @@ describe("portadas (BR-106, BR-133)", () => {
   });
 
   it("CA-03, HU-SUC-002 CA-07: la portada de La Serena se carga con lazy y ninguna página de Coquimbo la importa", () => {
-    expect(read("App.tsx")).toMatch(/lazy\(\(\) => import\("\.\/pages\/LaSerenaPage"\)/);
+    // Import dinámico (desde BR-111 pasa por `loadLaSerenaPage`, que también lo adelanta con La Serena guardada) y `lazy`
+    expect(read("App.tsx")).toMatch(/import\("\.\/pages\/LaSerenaPage"\)/);
+    expect(read("App.tsx")).toMatch(/const LaSerenaPage = lazy\(/);
     expect(read("App.tsx")).not.toMatch(/^import .*LaSerenaPage/m);
     expect(read("pages/HomePage.tsx")).not.toMatch(/HeroLaSerena|LaSerenaPage/);
   });

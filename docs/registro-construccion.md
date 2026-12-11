@@ -2430,6 +2430,130 @@ Los cinco tickets quedan `Hecho` a pedido del usuario, que ya vio en el preview 
 
 **Cierre (2026-12-10):** el código está en producción desde `65ba3ee`.
 
+<a id="br-133"></a>
+
+## BR-133 — `/` es la portada de Coquimbo y `/coquimbo` redirige con un 301
+
+**Notas de construcción (2026-12-06, rama `feat/br-133-portada-coquimbo`, PR #91):**
+- **Rutas:** `/` carga la portada de Coquimbo (`HomePage`, sin `lazy`), y `/coquimbo` redirige con un 301 a `/`, tanto en `vercel.json` como con `<Navigate>` en la SPA. `/la-serena` no cambia. Se borró `BranchPickerPage`, así que la barra se muestra siempre. `BranchPicker` se conserva para el modal de `BR-134`.
+- **Sucursal guardada y cambio de sucursal:** `resolveBranch` y `BranchProvider` llevan de `/` a `/la-serena` a quien tiene La Serena guardada. `swapBranchInPath` convierte `/` ↔ `/la-serena`, y el logo (`logoTarget`) y el pie apuntan a `/`.
+- **SEO:** `ROUTES.home` toma el título y la descripción de Coquimbo; el `sitemap.xml` ya no lleva `/coquimbo`.
+- **Docs:** enmienda de `ADR-010`, HU-SUC-001 CA-12 a CA-14, `RF-SUC-015` y `RF-SUC-016`, y las fichas de `BR-133` y `BR-134`.
+- **Integración:** el PR #91 entró a `master` el 2026-12-06 (`4093816`), con su casilla de verificación en el preview sin marcar. La ficha quedó «En curso» hasta este cierre.
+
+**Verificación de cierre (2026-12-10, producción `https://barberiaroyce.cl`):**
+- **Criterio 1:** `/` trae el título «Royce Barbería Coquimbo - Cortes Premium y Estilo Clásico», la descripción de Coquimbo, canonical a `/` y un solo `HairSalon`, el de Coquimbo.
+- **Criterio 2:** `/coquimbo` responde 301 a `/`. `/coquimbo/` responde 308 a `/coquimbo` (`trailingSlash: false`, `BR-140`) y de ahí 301 a `/`. `/COQUIMBO` responde 404.
+- **Criterio 3:** en Chrome real (puppeteer, 390x844 y 1280x800), con `royce:branch` en `la-serena`, entrar a `/` termina en `/la-serena`. Mientras la dirección es `/` no se pinta ningún `h1`, y `data-branch` ya está en `la-serena` antes de montar la app. Grabé la pantalla cuadro a cuadro a 390 px: desde el primer cuadro se ve la presentación del neón con el tema de La Serena (bambú y madera), sin nada de Coquimbo.
+- **Hallazgo del criterio 3:** al llegar a `/la-serena`, `HomePage` alcanza a montarse un instante, unos 230 ms en el móvil y 700 ms en escritorio, debajo de la cortina que aparece, mientras baja el trozo de `LaSerenaPage`. No se ve, pero se procesa. Lo resuelve `BR-111` punto 3: precargar el trozo de la sucursal guardada.
+- **Criterio 4:** en Chrome real, desde `/la-serena`, elegir Coquimbo deja la URL en `/` y `royce:branch` en `coquimbo`; desde `/`, elegir La Serena lleva a `/la-serena` y guarda `la-serena`.
+- **Criterio 5:** el `sitemap.xml` tiene 8 URLs, sin `/coquimbo`, y su test pasa. La prueba de resultados enriquecidos de Google sobre `/` queda para el usuario, desde su navegador.
+- **Criterio 6, excepción por decisión del usuario (2026-12-10):** el CLS sigue en 0, pero el TBT móvil es mayor que la línea base de `BR-106`. En `/` pasó de 150 ms (cuando la portada de Coquimbo estaba en `/coquimbo`) a 247 ms (mediana del 2026-12-08). En `/la-serena` pasó de 103 ms a entre 413 y 763 ms antes de `BR-138`, y a 156 ms después. La subida de `/la-serena` venía de la secuencia de partículas en el móvil, que quitó `BR-138`. Lo que queda, junto con lo de `/`, lo atienden `BR-111` (preload y código de cada portada) y `BR-034` (LCP). No se midió la versión de justo antes y justo después de este ticket.
+- **Requisitos:** `RF-SUC-015` pasa a `Verificado`.
+- **Pendiente del dueño, fuera del repo:** apuntar la ficha de Google Business Profile de Coquimbo a `/` y la de La Serena a `/la-serena`.
+
+**Cierre (2026-12-10):** el código está en producción desde `4093816`.
+
+<a id="br-111"></a>
+
+## BR-111 — Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M
+
+**Notas de construcción (2026-12-10, rama `fix/br-111-rendimiento-seo-portadas`):**
+- **Orden:** los puntos 4 a 6 primero; los 1 a 3 después de integrar `BR-138`, que cambió qué es el LCP móvil de `/la-serena`. Por decisión del usuario no se trabajó en paralelo en otra carpeta.
+- **Punto 1, precargas por ruta:** desde `BR-140`, `index.html` es la plantilla del HTML de **todas** las rutas, así que la precarga del hero de Coquimbo llegaba también a `/la-serena`, `/servicios`, el 404 y las demás. Cada precarga lleva ahora `data-route-preload="<ruta>"`, y `keepRoutePreloads` (`src/seo/prerenderPages.ts`) la deja solo en el HTML de esa ruta. Una marca con una ruta que no está en `ROUTES` hace fallar el build. En `/la-serena` se suma la precarga de la foto del local (`branch_la_serena_874w`), solo en el móvil; un test la compara con `LA_SERENA_PHOTOS[0]`.
+- **Punto 2, no aplica (medido):** se probó `HomePage` con `lazy`. El JS inicial baja de 57,7 a 42,8 KB comprimidos, pero casi todo pasa a trozos que `/la-serena` también usa (`SocialProof2`, 10,5 KB; `CTA1`). Lo exclusivo de Coquimbo es `HomePage`, con 4,6 KB de JS y 3,1 KB de CSS. No compensa cargar en diferido la portada principal, que la nota del 2026-11-30 descarta. Queda en la ficha.
+- **Punto 3:** `storedCoverRedirect` (`src/branch/resolveBranch.ts`) dice adónde va quien entra a `/` con otra sucursal guardada. `App.tsx` lo consulta al cargarse y, con La Serena guardada, pide el código de `LaSerenaPage` en paralelo con el arranque, sin esperar a que `HomePage` redirija.
+- **Punto 4:** `/ubicacion` («Ubicación, Horarios y Contacto | Royce Barbería») y `/nosotros` nombran las dos sucursales; un test exige que nombren las dos o ninguna.
+- **Punto 5:** el `url` de cada `HairSalon` es la portada de su sucursal (`/` y `/la-serena`) y su `@id` es `<url>#<id>`. Una sucursal sin portada propia queda en `/ubicacion`.
+- **Punto 6:** se borró de `index.html` el `ItemList` escrito a mano, que estaba en todas las rutas y tenía 5 de los 15 servicios con otros nombres. `serviceListJsonLd` lo arma desde los servicios de la hoja (nombre, descripción, precio «$4.000» → `4000` CLP; sin un monto, sin `offers`), y `routeHead` lo pone solo en `/servicios`. `HeadContent` suma `services`. El `srcset` del selector pasó a `BR-134` (decisión del usuario).
+- **Test-first:** sí, en `routes`, `structuredData`, `routeHead`, `prerenderPages` (`keepRoutePreloads`), `resolveBranch` (`storedCoverRedirect`) y `lcpPreload`. Se ajustaron dos tests que fijaban la forma anterior: `servicios.html` sin JSON-LD y el `lazy(() => import(...))` literal de `portadas.test.tsx`.
+
+**Mediciones (2026-12-10, local con `vite preview`, Lighthouse móvil, alternando versiones):**
+- **Punto 1, quitar la precarga** (mediana de 3, antes → después): `/` LCP 6.402 → 6.449 ms, TBT 104 → 108 ms, CLS 0 → 0. `/la-serena` LCP 6.311 → 6.322 ms, TBT 41 → 49 ms, CLS 0 → 0. Dentro del ruido; `/la-serena` deja de bajar `hero_mobile_780w` (32 KB) y las demás rutas también.
+- **Punto 1, precargar la foto de La Serena:** LCP 6.343 → 6.309 ms (mediana de 3, sin cambio). La foto es el LCP en todas las corridas, y su demora de carga baja de 201 a 9 ms, pero el LCP lo domina la demora de pintado (1.100 a 1.300 ms), que es el letrero de neón de entrada (`BR-034`). Se deja: no le cuesta nada a las demás rutas.
+- **Punto 3** (Chrome real, 390x844, CPU 4x, 1,6 Mbps y 150 ms de latencia, La Serena guardada, mediana de 5): el título de La Serena aparece en 3.087 ms en vez de 3.260, y la portada de Coquimbo queda montada bajo la cortina 895 ms en vez de 1.140. Sigue montándose porque la cortina conserva la página anterior mientras llega la nueva; quitarlo del todo toca la transición entre rutas y queda fuera.
+- **HTML construido:** `servicios.html` con el `ItemList` de los 15 servicios; `index.html` y `la-serena.html` con el `HairSalon` de su sucursal apuntando a su portada; ninguna otra página con `ItemList`; solo `index.html` con la precarga del hero.
+
+**Verificado en local:** tipos y lint sin errores; 152 archivos de test y 1.676 tests en verde.
+
+<a id="br-134"></a>
+
+## BR-134 — El control de sucursal pasa a ser un botón que abre el selector en un modal
+
+**Notas de construcción (2026-12-10, rama `feat/br-134-selector-modal`, apilada sobre la de `BR-111`):**
+- **Componentes:** `BranchSwitcher` (el botón, con la figura del tema y «Sucursal: <nombre>») y `BranchDialog` (`<dialog>` nativo con `showModal()`, portado a `body`) reemplazan a `BranchSwitch`, que se borró. El diálogo se monta solo al abrirse, así sus fotos no se descargan antes. `ModalDialog` (`BR-063`) no se reutilizó porque la ficha pide el elemento nativo.
+- **`BranchPicker`:** sus mitades pasan de enlaces a botones (elegir en una página común no navega), con `aria-current` y una franja del color de marca en la activa. Pierde el `h1`, porque vive dentro del diálogo. Las fotos tienen dos anchos (`branch_coquimbo_400w` y `branch_la_serena_480w`, generados con `sharp`) con `srcset` y `sizes` (`BR-111` punto 6).
+- **Cierre y foco:** Escape llega como `cancel` y lo cierra React; el clic en el fondo se reconoce porque su destino es el propio `<dialog>`. El foco vuelve al botón por referencia, porque Safari no enfoca un botón al tocarlo. Mientras está abierto, Lenis se detiene y `html` no se desplaza.
+- **Hallazgo en Chrome real:** el reinicio global (`margin: 0`) anulaba el centrado de `showModal()` y el diálogo quedaba en la esquina. jsdom no lo muestra; se corrigió con `margin: auto`.
+- **Tests:** test-first en `BranchSwitcher.test.tsx`; `BranchPicker.test.tsx` y `Navbar.test.tsx` reescritos. `src/test/setup.ts` agrega `showModal` y `close`, que jsdom no implementa.
+
+**Verificación (2026-12-10, local, build servido con `vite preview`):**
+- **Chrome real, 390, 769 y 1280 px en las dos sucursales:** el diálogo queda modal y centrado, el foco entra, Tab no sale de él, Escape lo cierra y el foco vuelve al botón. Elegir la otra sucursal cambia el tema, guarda la elección y, en móvil, cierra el menú.
+- **axe** con el diálogo abierto: 0 violaciones en las seis combinaciones.
+- **Lighthouse móvil de `/`** (mediana de 3, antes → después): accesibilidad 96 → 96 (el fallo de `color-contrast` ya estaba), TBT 100 → 97 ms, LCP 6.324 → 6.194 ms, CLS 0 → 0.
+- **Suite:** 1.687 tests; dos e2e (`contrast` y `headPrerender`) fallaron una vez con la suite completa y pasan al correrlos solos. Lint sin errores.
+- **Pendiente:** revisión en el preview de Vercel (usuario, en celular real) y `accesibilidad-auditor` (criterio 5), que no se ejecutó.
+
+<a id="br-034"></a>
+
+## BR-034 — Spike: prerender del HTML completo (opción B)
+
+**Prototipo (2026-12-10, rama `feat/br-034-spike-prerender`, commit `1272936`, no se fusiona):**
+- `src/entry-server.tsx` renderiza la aplicación con `prerender` de `react-dom/static` y `StaticRouter`. `App` recibe el router como prop, `main.tsx` usa `hydrateRoot` si `#root` ya trae contenido, y `routeHeadPlugin` no corre en el build SSR.
+- Pasos para repetirlo: `vite build --manifest`, luego `vite build --ssr src/entry-server.tsx`, y pegar el HTML de `render(url)` dentro de `<div id="root">` del archivo de la ruta, sin las etiquetas `<title>`, `<meta>` y `<link>` que React pone al principio (el `<head>` ya lo escribe `BR-140`) y sumando el CSS de los trozos diferidos según el manifiesto.
+- Rutas probadas: `/`, `/la-serena` y `/servicios`. El código corre en el servidor sin errores.
+
+**Dos problemas que hubo que resolver para que midiera bien:**
+- Con HTML grande, React manda un «cargando» y un script en línea que lo reemplaza. La CSP del sitio bloquearía ese script. Se evita con `progressiveChunkSize: Infinity`.
+- El HTML no enlaza el CSS de los trozos diferidos (las páginas `lazy` y el aviso de privacidad). Sin él, el CLS llegaba a 0,43.
+
+**Lighthouse móvil (local, `vite preview`, mediana de 3, sin → con prerender):**
+
+| Ruta | LCP (ms) | FCP (ms) | Speed Index (ms) | TBT (ms) | CLS | Puntaje |
+|---|---|---|---|---|---|---|
+| `/` | 6.422 → 6.226 | 3.143 → 3.190 | 3.822 → 4.021 | 106 → 30 | 0 → 0,006 | 69 → 70 |
+| `/la-serena` | 6.584 → 6.397 | 3.299 → 3.324 | 4.264 → 4.216 | 42 → 71 | 0 → 0,006 | 69 → 69 |
+| `/servicios` | 6.971 → 6.893 | 3.099 → 3.217 | 3.998 → 4.260 | 39 → 51 | 0 → 0,022 | 69 → 68 |
+
+El LCP baja entre 1 y 3 %, lejos del objetivo de 2,5 s (`RNF-PERF-001`).
+
+**Chrome real (390x844, CPU 4x, 1,6 Mbps, 150 ms de latencia, sin → con prerender; valores de la última corrida):**
+
+| Ruta | LCP observado (ms) | El letrero de neón se empieza a apagar (ms) |
+|---|---|---|
+| `/` | 3.288 → 2.548 | 2.775 → 2.310 |
+| `/la-serena` | 3.136 → 1.860 | 3.293 → 3.424 |
+| `/servicios` | 4.312 → 4.240 | 2.431 → 3.920 |
+
+El LCP de las portadas baja porque la foto se pinta con el HTML, pero **debajo del letrero de neón**: el visitante no la ve antes. Lo que sí ve es cuándo se apaga el letrero: antes en `/`, algo después en `/la-serena` y 1,5 s después en `/servicios`. No se aisló la causa de `/servicios`.
+
+**Otros costos:**
+- **Hidratación:** error 418 de React (el HTML no coincide y React vuelve a dibujar) en dos casos: quien tiene La Serena guardada y abre `/` o `/servicios`, porque el HTML sale con Coquimbo; y `/` con puntero fino (computador), porque el foco del hero y el botón magnético leen `matchMedia` en el primer render. La página termina bien, pero arreglarlo toca la sucursal guardada y esos componentes.
+- **Peso del HTML (gzip):** `/` 7,0 → 30,3 KB; `/la-serena` 6,9 → 30,9 KB; `/servicios` 7,6 → 22,8 KB.
+- **Build:** un segundo build de unos 6 s más 0,1 s por ruta.
+
+**Recomendación:** no adoptar B ahora. El `<head>` por ruta (`BR-140`) ya cubre el SEO de las vistas previas, la mejora que mide Lighthouse no llega al 3 % y la ganancia real queda tapada por el letrero. Vale la pena volver a medir si se decide acortar o quitar el letrero, que es una decisión de diseño.
+
+**Límite de la medición:** todo es local. No se probó en el preview de Vercel ni con la analítica de producción.
+
+**Pendiente:** la decisión del usuario.
+
+<a id="br-141"></a>
+
+## BR-141 — Limpieza de `src/content/`
+
+**Notas de construcción (2026-12-10, rama `refactor/br-141-limpieza-content`):**
+- **Punto 1:** `sheetFormat.ts` y su test pasaron a `src/test/`. Ningún script ni la guía del dueño lo usaban; solo `resolveContent.test.ts` y `contentWiring.test.tsx`.
+- **Punto 2:** `siteContent.ts` y `snapshot.ts` se quedan, y su comentario dice por qué: el primero es el único que importa `virtual:site-content`, y al segundo los plugins del build lo cargan por su ruta.
+- **Punto 3:** `schemas.ts` (441 líneas) se partió en `rowReader.ts` (202, el lector genérico de filas y celdas) y `schemas.ts` (245, las reglas de cada pestaña). No se partió por pestaña: cada una ocupa entre 20 y 50 líneas.
+- **Punto 4:** sin dependencias nuevas.
+- **Test-first:** no aplica, es un refactor; los tests existentes pasan y solo cambiaron las rutas de sus `import`.
+
+**Verificación (2026-12-10, local):**
+- **Criterio 1:** con `grep`, todos los módulos de `src/content/` tienen al menos un importador que no es un test (`snapshot.ts`, los dos plugins de `vite-plugins/`).
+- **Criterio 2:** 152 archivos y 1.687 tests en verde, lint, tipos y build sin errores. El contenido que genera `virtual:site-content` leyendo la hoja es idéntico byte a byte antes y después.
+- **Criterio 3, pendiente:** no se corrió `calidad-codigo-auditor`; la revisión fue manual. Dos observaciones que quedan sin tocar porque cambiarían tests o mensajes: `readLocations` usa aserciones `!` después de comprobar con `some`, y el mensaje de largo máximo se repite en tres métodos de `RowReader`.
+
 <a id="br-142"></a>
 
 ## BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
