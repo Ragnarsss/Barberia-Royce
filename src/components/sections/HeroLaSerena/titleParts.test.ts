@@ -40,7 +40,7 @@ describe("titlePartRanges: cada parte entra cuando la anterior se asentó (BR-12
     expect(ranges[0][1]).toBeCloseTo(0.4);
     expect(ranges[1][0]).toBeCloseTo(ranges[0][1]);
     expect(ranges[2][1]).toBe(0.6);
-    expect(titlePartRanges(HERO_SERENA_TIMELINE.title, 2).at(-1)?.[1]).toBe(HERO_SERENA_TIMELINE.navbar);
+    expect(titlePartRanges(HERO_SERENA_TIMELINE.title, 2).at(-1)?.[1]).toBe(HERO_SERENA_TIMELINE.title[1]);
   });
 });
 

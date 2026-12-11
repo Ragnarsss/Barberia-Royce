@@ -1573,6 +1573,10 @@ neón del techo), para sentir que es mi barbería y no la de otra ciudad.
   cuando termina de llegar el título. El hero no tiene botones de agendar, como el
   de Coquimbo: durante la introducción no hay ninguno a la vista (reemplaza «el
   botón de agendar sigue a la vista»).
+- CA-14 (nota 2026-12-10, `BR-143`, decisión del usuario): la barra de navegación
+  se ve siempre, también durante la introducción, con su botón de agendar a la
+  vista. Reemplaza «la barra de navegación y la de progreso quedan escondidas
+  arriba» y «la barra baja cuando termina de llegar el título» de la nota anterior.
 - CA-15 (2026-11-28, `BR-126`, decisión del usuario): Given entro a `/la-serena`
   y bajo con el scroll, When la marca ya se deshizo en partículas, Then el título
   del hero entra desde abajo por partes, primero «Tu estilo,» y después «nuestra

@@ -17,7 +17,6 @@ import { BrandLettering } from "@/components/common/BrandLettering/BrandLetterin
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { useBrandParticles } from "./particles/useBrandParticles";
 import { runWhenIdle } from "@/utils/whenIdle";
-import { useHeroIntroFlag } from "./heroIntroFlag";
 import { useHeroCompleteJump } from "./heroComplete";
 import { HERO_SERENA_POINTS as POINTS } from "./heroPoints";
 import { splitTitle, titlePartMotion, titlePartRanges } from "./titleParts";
@@ -65,9 +64,7 @@ export function HeroLaSerenaDesktop() {
   // todo se calcula en JavaScript, en el mismo cuadro, sin `setState`.
   const progress = useMotionValue(scrollYProgress.get());
   useMotionValueEvent(scrollYProgress, "change", (value) => progress.set(value));
-  // Mientras el hero no se asienta, las barras quedan escondidas y el hero lleva su propio botón de agendar (BR-125);
-  // sin secuencia, las barras se ven siempre.
-  useHeroIntroFlag(progress, !reducedMotion);
+  // La barra de navegación se ve siempre, también durante la introducción: el botón de agendar queda a la vista (BR-143).
   // Con el logo de la barra, el hero aparece completo: salta al final de la secuencia (BR-128).
   useHeroCompleteJump(trackRef, !reducedMotion);
   const explode = useTransform(progress, [...T.explode], [0, 1]);
@@ -216,7 +213,7 @@ export function HeroLaSerenaDesktop() {
           </ul>
           </div>
           {/* Sin botón de agendar en el hero, como en Coquimbo (decisión del usuario, 2026-11-28, BR-125): reservar es la
-              barra, que baja cuando llega el título. */}
+              barra, que se ve siempre (BR-143). */}
         </div>
 
         <motion.button

@@ -5636,6 +5636,11 @@ texto ámbar es un bloque oscuro que tira la vista hacia arriba.
 > (`BR-114`). Reservar queda en la barra, que baja cuando llega el título. Queda aceptado que, durante la introducción,
 > no hay ningún botón de agendar a la vista. Reemplaza «"Agendar Sesión" siempre visible» del punto 5 y del criterio 1.
 
+> **Cambio de decisión (2026-12-10, usuario, `BR-143`):** la barra de navegación se ve siempre en `/la-serena`, también
+> durante la introducción del hero, para que «Agendar Sesión» esté siempre a la vista. Reemplaza el punto (1) y el (4)
+> del ajuste del 2026-11-28: la barra y la de progreso ya no se esconden. Las partículas siguen subiendo por detrás de
+> la barra.
+
 Alcance:
 1. **Mientras el lettering está entero**, la barra queda transparente, sin línea inferior, y muestra solo «Agendar
    Sesión» (y la hamburguesa en el móvil). **Cuando la marca termina de deshacerse en partículas**, entran con un
@@ -6213,6 +6218,30 @@ Criterios de aceptación:
    ve quieta.
 4. La portada de Coquimbo no cambia (captura antes y después).
 
+#### BR-143 — Barra de navegación siempre visible en la portada de La Serena
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: BR-125
+- Estado: En curso (2026-12-10, rama `fix/br-143-barra-visible-la-serena`). Construcción en el
+  [registro](registro-construccion.md#br-143).
+- Historia de usuario: HU-SUC-002 (CA-14)
+- RF/RNF: —
+
+**Origen (2026-12-10, decisión del usuario):** en `/la-serena`, en escritorio, la barra de navegación y la de progreso
+quedaban escondidas arriba mientras el hero hacía su introducción (`BR-125`), y durante ese tramo no había ningún
+botón de agendar a la vista. El usuario prefiere que la barra se vea siempre, por el botón de reservar.
+
+Alcance:
+1. La barra de navegación y la de progreso se ven siempre en `/la-serena`, desde que carga la página.
+2. Se quitan la marca `data-hero-intro` (`useHeroIntroFlag`), las reglas CSS que escondían las barras y sus tests.
+3. El hero conserva lo demás de `BR-125`: las partículas suben hasta el borde de la pantalla, ahora por detrás de la
+   barra, y el hero sigue sin botón de agendar propio.
+
+Criterios de aceptación:
+1. En `/la-serena`, en escritorio, la barra y su «Agendar Sesión» están a la vista al cargar y en cualquier punto del
+   scroll del hero (HU-SUC-002 CA-14, nota del 2026-12-10).
+2. Coquimbo y el resto de las páginas no cambian.
+3. Tests, lint y build en verde.
+
 ---
 
 ## 4. Diferido — no forma parte del despliegue
@@ -6382,6 +6411,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | En curso | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
+| BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | En curso | BR-125 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
