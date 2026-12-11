@@ -1221,6 +1221,8 @@ servido con `vite preview` y Chrome real:
 
 ---
 
+<a id="br-046"></a>
+
 ## BR-046 — Leer la hoja desde `.env` y en desarrollo
 
 **Notas de construcción (2026-10-13):**
@@ -1901,6 +1903,134 @@ Tres PR integraron el lote a `master`: #33 (BR-061, BR-069 a BR-077), #34 (tarje
 ## Cierre de BR-084 a BR-086 (2026-10-19)
 
 Los tres tickets se integran junto con `BR-024` y `BR-080` a `BR-083` en un solo PR (#38, fusión normal, que cubre también el #37). Las fichas siguen en `Propuesta` hasta verificar el resultado en producción (regla 3).
+
+<a id="cierre-mobile-first"></a>
+
+## Cierre en producción de BR-024 y BR-080 a BR-086 (2026-12-11)
+
+Las capturas antes y después se hicieron al construir (arriba); faltaba verificar en producción, que es lo que pide la
+regla 3. Comprobado en `https://barberiaroyce.cl` con Chrome real y movimiento reducido:
+- **CP-COMP-001 (BR-024, BR-080 a BR-083):** en las 8 rutas del sitemap, a 320, 390, 768, 769, 1024, 1025, 1280 y 1920
+  px, recorriendo cada página, la página nunca se desplaza de lado (`scrollX` queda en 0). En una corrida, `/nosotros`
+  midió unos 36 px de más mientras entraban las animaciones, y no se repitió en las corridas siguientes:
+  `overflow-x: hidden` del `body` lo recorta.
+- **Test de cortes (`RNF-MANT-004`):** `src/styles/breakpoints.test.ts` y los tests de `src/components/layout` en verde
+  (51 tests), sin lista de pendientes.
+- **BR-084:** axe `color-contrast` sin violaciones en el pie de las 8 rutas. El test del pie compara la marca con
+  `SITE.name`.
+- **BR-085:** a 320 y 390 px, la hamburguesa mide 44 × 44 y el botón de reserva 123 × 44. Con el menú cerrado, 12
+  Tab nunca entran en él. En apaisado (740 × 360 y 844 × 390), el menú se desplaza (`overflow-y: auto`) y al final
+  se ven «FAQ» y «Agendar Sesión».
+- **BR-086:** sin desborde a 769, 900, 1024, 1025 y 1280 px; barra de 84 px con hamburguesa hasta 1279 px y de 88 px
+  con la barra completa a 1280 px, según la decisión del usuario del 2026-11-23 que movió el corte de 1025 a 1280. El
+  menú abierto a 1024 px sigue abierto al pasar a 1025, como corresponde ahora: se cierra al cruzar 1280
+  (`MEDIA.xl` en `Navbar.tsx`). La etiqueta de `/ubicacion` es «UBICACIÓN» desde `BR-005` (`f5be927`).
+
+<a id="cierre-rendimiento"></a>
+
+## Cierre en producción de BR-012 a BR-015 y BR-017 (2026-12-11)
+
+Integrados desde el 2026-10-12, sin verificar en producción. Comprobado en `https://barberiaroyce.cl` con Chrome real
+(puppeteer), en las 8 rutas del sitemap:
+- **BR-012 (CP-PERF-002, CP-PERF-004):**
+  - toda `<img>` declara `width` y `height` en las 8 rutas;
+  - ninguna imagen pasa de 300 KB;
+  - la home transfiere 327 KB en la primera carga sin caché (umbral: 1,5 MB);
+  - CLS 0 al cargar en todas las rutas;
+  - las imágenes de terceros son solo las de Unsplash del catálogo (`/servicios`, `/productos`, `/equipo`), la salvedad
+    que admite la ficha hasta `BR-008`; `/ubicacion` carga además el mapa de Google, que es un `iframe` y no una
+    imagen.
+- **Hallazgo fuera de la ficha:** al desplazarse por `/productos` en el celular (390 px), sin caché, el CLS sube a
+  1,365 en dos de tres corridas. Lo producen las celdas del panal (`Honeycomb`, `LI._cell`) y el cierre del pie, que
+  saltan al entrar. Lighthouse no lo ve porque no desplaza la página. Queda como ticket nuevo.
+- **BR-013:** las hojas de estilo del `<head>` son bloqueantes (`media=all`) en todas las rutas, sin diferir: no hay
+  parpadeo sin estilos. CLS 0 al cargar.
+- **BR-014:** `grep window.lenis src` no devuelve resultados, y los tests de `src/hooks` pasan (34).
+- **BR-015 (CP-PERF-006):** el Profiler no se puede abrir en el build de producción. En su lugar, un gancho mínimo de
+  DevTools (`__REACT_DEVTOOLS_GLOBAL_HOOK__.onCommitFiberRoot`) cuenta los commits de React:
+  - en el recorrido completo, entre 4 y 16 commits frente a entre 41 y 308 pasos de scroll (`/`, `/la-serena`,
+    `/servicios` y `/productos`, a 390 y 1280 px). Los provocan los umbrales de entrada de cada sección y el estado
+    «desplazado» de la barra, no cada evento;
+  - con CPU 4x, ninguna tarea larga durante el scroll de `/` ni de `/la-serena`.
+- **BR-017 (CP-A11Y-003):** con `prefers-reduced-motion: reduce`, en las 8 rutas a 390 y 1280 px, no hay Lenis, y
+  entre las posiciones 400 y 900 ningún `transform` cambia con el scroll, salvo la barra de progreso de lectura (indica
+  la posición, no decora) y, en `/` a 390 px, la tarjeta de testimonios. El mismo método sin reducir movimiento
+  detecta 18 elementos que cambian.
+- **Pendiente:** la prueba en un celular real.
+
+<a id="cierre-analitica-contenido"></a>
+
+## Cierre de BR-007, BR-036, BR-037, BR-039 a BR-041 y BR-045 (2026-12-11)
+
+Integrados en octubre, sin verificar en producción. Comprobado el 2026-12-11:
+- **BR-007:**
+  - los 16 `<a target="_blank">` de `src/` llevan `rel="noopener noreferrer"` (CP-SEG-002), revisado con una
+    búsqueda multilínea;
+  - en producción, «Conocer Servicios» de la home lleva a `/servicios` sin recargar la página (una marca en `window`
+    sobrevive a la navegación).
+- **BR-036:**
+  - CA-01: lo cubren los tests de `src/analytics`;
+  - CA-02: producción pide `/_vercel/insights/script.js`, y el usuario habilitó Analytics y la variable (ver más arriba);
+  - CA-03 (`RNF-PERF-007`): Lighthouse móvil sobre `/` en producción, alternando con y sin el script (bloqueado con
+    `--blocked-url-patterns`), mediana de 3. Con analítica, LCP 6.080 ms y TBT 262 ms; sin ella, 6.580 y 260 ms. No
+    empeora: la diferencia está dentro del ruido de las corridas.
+- **BR-037:**
+  - en producción, sin aceptar, la página no hace ninguna petición a Google Analytics ni a Tag Manager, y no hay
+    cookies `_ga*` (CP-MED-002, CP-PRIV-001). Las peticiones a `docs.google.com` y `googleusercontent.com` son la
+    lectura de la hoja (`ADR-008`), no analítica;
+  - los dos botones del aviso son iguales (152 × 54, mismo color y borde), y con solo teclado se llega a «Rechazar» y se
+    guarda `denied` (CP-MED-003);
+  - la CSP de producción no tiene `unsafe-inline` ni `unsafe-eval` en `script-src` (CP-SEG-004); `style-src` sí usa
+    `unsafe-inline`, que la ficha no cubre.
+- **BR-039, BR-040 y BR-041:** los tests de `src/content` y `vite-plugins` pasan (CP-CNT-001 a 004, CP-CONF-003,
+  CP-DATOS-002). El build lee la hoja publicada, y producción la consulta además en el navegador.
+- **BR-045:** `contrast.e2e.test.ts` pasa sobre el build de `master` en sus 21 casos (todas las rutas, las dos
+  sucursales y la 404). El criterio 2 se comprobó al construirlo (ver la entrada de BR-045). La 404 responde 404 en
+  producción.
+
+<a id="cierre-visuales"></a>
+<a id="br-087"></a>
+<a id="br-088"></a>
+<a id="br-090"></a>
+<a id="br-096"></a>
+<a id="br-097"></a>
+
+## Cierre de BR-087, BR-088, BR-090, BR-096, BR-097, BR-116 y BR-122 (2026-12-11)
+
+BR-087, BR-088, BR-090, BR-096 y BR-097 no tenían entrada propia en el registro. Lo que se construyó está en sus
+commits; las notas de BR-096 y BR-097 quedaron en sus fichas, con la medición local del 2026-10-22 (`c26e825`).
+- **BR-087** (`fefccc4`, `29c91d3`): filtros, buscador y fichas con chaflán, vidrio y brillo. En producción, en
+  `/servicios`, `/productos` y `/ubicacion` a 390 px, con reducir movimiento: axe `color-contrast` sin violaciones en
+  `main` y ningún control con transición.
+- **BR-088** (`58f9abc`, `a1ce8eb`): cabecera de página con el título en Anton y diagonales compactas. En producción,
+  cada una de las 8 rutas tiene un solo `<h1>`; `contrast.e2e.test.ts` pasa en todas las rutas y en las dos sucursales.
+- **BR-090** (`1ecf7e9`, `01eba74`): 50 productos de prueba. En producción, `/productos` muestra 50 celdas con 50 fotos
+  cargadas y ninguna sin foto; el lector del sitio los acepta (tests de `src/content`). **Aviso:** son fotos de stock
+  de Unsplash con marcas reales. La ficha dice que se reemplazan por fotos propias antes de publicar el catálogo real,
+  y hoy se ven en producción. Queda para el usuario y el dueño (`BR-008`).
+- **BR-096** (`a973c1c`, `24ca7a5`): el borde de cada figura se dibuja una vez. Los tests de `edgeDraw` pasan (5), con
+  el que impide `vector-effect: non-scaling-stroke` en una figura que se dibuja. En producción, con reducir
+  movimiento, ningún trazo con `stroke-dasharray` queda sin dibujar en `/` ni en `/la-serena` a 1440 px.
+- **BR-097** (`bdb9963`): los hexágonos de CTA1 se ensamblan con el scroll. `fixedShapes.e2e.test.ts` y los tests de
+  `src/styles` pasan (15). Con reducir movimiento, ningún `transform` cambia con el scroll en `/` (ver el cierre de
+  rendimiento).
+- **BR-116:** `contrast.e2e.test.ts` cubre SocialProof1 y CTA1 con La Serena activa y pasa sobre el build de `master`
+  (21 casos).
+- **BR-122:** en producción, el pie de las dos sucursales lleva el lettering como SVG `aria-hidden` de 13 trazados
+  (112 × 68, en una sola pieza, así que no se parte en dos líneas) y el nombre «Royce Barbería» en texto para lectores
+  de pantalla. El logo del pie tiene nombre accesible y toma el color de la sucursal (rojo en Coquimbo; verde
+  `rgb(78, 99, 71)` con La Serena). Ninguna ruta pide un archivo de fuente para la marca: Coquimbo carga Montserrat y
+  Anton, y La Serena, Montserrat y Fraunces. CLS 0 al cargar las dos portadas.
+
+**Quedan abiertos del mismo grupo:**
+- **BR-089:** al desplazarse por `/productos` en el celular, el CLS llega a 1,365 (ver el cierre de rendimiento), lo
+  que incumple el criterio 5.
+- **BR-099:** el criterio 3 pide que el usuario vea la tarjeta. Los anchos ya cumplen: a 768, 1024, 1440 y 1902 px mide
+  720, 976, 1120 y 1120 px, sobre el objetivo y sin desborde.
+- **BR-112 y BR-115:** piden `design-tokens-auditor`. Una búsqueda solo encuentra colores hex en
+  `Button.module.css`, que es código muerto (`BR-025`), y los tests de tokens y tema pasan (160). Lo demás está
+  verificado en producción: el logo de la barra no pide ninguna imagen, tiene nombre accesible y usa el color de cada
+  sucursal.
 
 <a id="br-091"></a>
 

@@ -386,7 +386,8 @@ Criterios de aceptación:
 #### BR-007 — Enlaces externos y de reserva seguros y correctos
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: —
-- Estado: En curso (rama `fix/br-007-enlaces-seguros`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `30930c2` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-RES-001 (CA-02)
 - RF/RNF: `RF-RES-001`, `RNF-SEG-002`
 
@@ -607,7 +608,8 @@ Criterios de aceptación:
 #### BR-045 — Títulos invisibles sobre fondo oscuro (404, error de página, privacidad)
 
 - Prioridad: P0 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `fix/br-045-titulos-ilegibles`; hecho en local; el defecto de la 404 sigue en producción hasta integrarlo)
+- Estado: Hecho (2026-12-11, commits `db8431c` y `4d519c5` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-EXP-003 (CA-02, CA-03), HU-EXP-002
 - RF/RNF: `RF-NAV-002`, `RF-NAV-003`, `RNF-A11Y-004`
 
@@ -779,7 +781,8 @@ Criterios de aceptación:
 #### BR-024 — Breakpoints unificados, mobile-first
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: — (antes `BR-021`; ver el alcance ajustado)
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master, 2026-10-19; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: HU-EXP-001 (CA-03)
 - RF/RNF: `RNF-COMP-001`, `RNF-MANT-004`
 
@@ -956,7 +959,8 @@ Criterios de aceptación:
 #### BR-080 — Mobile-first: navbar, footer y estilos globales
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `refactor/br-080-mobile-first-navbar-footer` → master, PR #37 y #38). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -987,7 +991,7 @@ Criterios de aceptación:
 #### BR-081 — Mobile-first: secciones de la home
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`, `RNF-PERF-002`
 
@@ -1019,7 +1023,7 @@ Criterios de aceptación:
 #### BR-082 — Mobile-first: páginas internas
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -1042,7 +1046,7 @@ Criterios de aceptación:
 #### BR-083 — Mobile-first: componentes comunes
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -1072,7 +1076,8 @@ Criterios de aceptación:
 #### BR-014 — Lenis sin fugas ni observadores globales
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-004
-- Estado: En curso (rama `feat/br-014-lenis-sin-fugas`; hecho en local, falta verificar en el preview)
+- Estado: Hecho (2026-12-11, commit `6bbd84b` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-02)
 - RF/RNF: `RNF-PERF-006`
 
@@ -1099,7 +1104,8 @@ Criterios de aceptación:
 #### BR-015 — Cero re-renders por scroll
 
 - Prioridad: P1 · Esfuerzo: M · Depende de: BR-014
-- Estado: En curso (rama `feat/br-015-sin-rerender-scroll`; hecho en local, falta medir en el preview)
+- Estado: Hecho (2026-12-11, commit `b782290` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-02)
 - RF/RNF: `RNF-PERF-006`
 
@@ -1149,7 +1155,8 @@ Criterios de aceptación:
 #### BR-017 — Respetar `prefers-reduced-motion` en JavaScript
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `feat/br-017-reduced-motion`; hecho en local, falta verificar en el preview)
+- Estado: Hecho (2026-12-11, commit `e190500` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-002 (CA-02)
 - RF/RNF: `RNF-A11Y-003`
 
@@ -1420,7 +1427,8 @@ cliente. Ver evidencia en `BR-034`.
 #### BR-012 — Optimizar las imágenes que quedaron fuera
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: BR-011
-- Estado: En curso (rama `perf/br-012-imagenes-pendientes`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `de08f65` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-01)
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`
 
@@ -1445,7 +1453,8 @@ Criterios de aceptación:
 #### BR-013 — CSS crítico sin parpadeo
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: —
-- Estado: En curso (rama `perf/br-013-css-critico`; hecho en local, falta confirmar en el preview)
+- Estado: Hecho (2026-12-11, commit `346b0e1` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-rendimiento).
 - Historia de usuario: HU-EXP-001 (CA-01)
 - RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`
 
@@ -1995,7 +2004,8 @@ Criterios de aceptación:
 #### BR-036 — Vercel Analytics, activable por variable
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-010
-- Estado: En curso (rama `feat/br-036-vercel-analytics`; código hecho en local, faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commits `753b078` y `b16647e` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-MED-001 (CA-01, CA-02, CA-03)
 - RF/RNF: `RF-MED-001`, `RNF-PRIV-001`, `RNF-PERF-007`, `RNF-SEG-004`
 
@@ -2053,7 +2063,8 @@ Criterios de aceptación:
 #### BR-037 — Consentimiento y Google Analytics 4
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-044, BR-030
-- Estado: En curso (rama `feat/br-037-consentimiento-ga4`; código hecho en local, faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commit `687faa6` en master; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-MED-003 (CA-01, CA-02, CA-03, CA-04), HU-MED-002 (CA-01, CA-02)
 - RF/RNF: `RF-MED-002`, `RF-MED-003`, `RF-MED-005`, `RNF-PRIV-001`, `RNF-PERF-007`, `RNF-SEG-004`, `RNF-A11Y-002`
 
@@ -2124,7 +2135,8 @@ Criterios de aceptación:
 #### BR-039 — Núcleo de contenido: CSV, validación y respaldo
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-030
-- Estado: En curso (rama `feat/br-039-contenido-nucleo`; hecho en local; sin pasos manuales)
+- Estado: Hecho (2026-12-11, commits `c43b9ea` y `09f3c2b` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-02, CA-03)
 - RF/RNF: `RF-CNT-002`, `RF-CNT-003`, `RNF-CONF-003`, `RNF-DATOS-002`
 
@@ -2151,7 +2163,8 @@ Criterios de aceptación:
 #### BR-040 — Descarga de la hoja al construir
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-039
-- Estado: En curso (rama `feat/br-040-descarga-hoja-build`; código hecho en local; faltan los pasos manuales del usuario)
+- Estado: Hecho (2026-12-11, commit `c489919` en master; la hoja se publica en producción desde 2026-10). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-01, CA-02, CA-05)
 - RF/RNF: `RF-CNT-001`, `RF-CNT-003`, `RNF-CONF-003`, `RNF-SEG-004`
 
@@ -2184,7 +2197,8 @@ variables en Vercel (`CONTENT_SHEET_ID`, `CONTENT_SHEET_GIDS`). Guía en
 #### BR-041 — Servicios, productos, equipo y preguntas desde el contenido generado
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-040
-- Estado: En curso (rama `feat/br-041-catalogo-desde-contenido`; hecho en local; sin pasos manuales)
+- Estado: Hecho (2026-12-11, commits `2247f64` y `8c7a7e3` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-analitica-contenido).
 - Historia de usuario: HU-CNT-001 (CA-01, CA-04)
 - RF/RNF: `RF-CNT-004`, `RNF-DATOS-002`, `RNF-PERF-001`
 
@@ -3886,7 +3900,7 @@ Criterios de aceptación:
 #### BR-084 — Footer: títulos invisibles, marca desde SITE y colores a tokens
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-080
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de contraste y de datos sin superficie nueva (hallazgo del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-A11Y-004`, `RNF-DATOS-001`
 
@@ -3917,7 +3931,7 @@ Criterios de aceptación:
 #### BR-085 — Navbar móvil: área táctil de 44 px y menú desplazable
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-080
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de accesibilidad y de usabilidad sin superficie nueva (hallazgos H2 y H3 del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-A11Y-002`
 
@@ -3948,7 +3962,9 @@ Criterios de aceptación:
 #### BR-086 — Navbar: hamburguesa hasta 1024 px
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-085
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `fix/br-086-navbar-hamburguesa-1024` → master, PR #38). El corte y la etiqueta cambiaron
+  después por decisión del usuario (barra completa desde 1280 px, 2026-11-23; «UBICACIÓN», `BR-005`). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de maquetación sin superficie nueva (hallazgo H1 del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-COMP-001`
 
@@ -3981,7 +3997,8 @@ Criterios de aceptación:
 #### BR-087 — Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-067, BR-063
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, commits `fefccc4` y `29c91d3` → master, PR #40; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-31)
 - RF/RNF: `RNF-A11Y-003`, `RNF-A11Y-004`, `RNF-PERF-003`
 
@@ -4020,7 +4037,8 @@ Criterios de aceptación:
 #### BR-088 — Cabecera de página unificada: título en Anton y diagonales compactas
 
 - Prioridad: P3 · Esfuerzo: S · Depende de: BR-087
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, commits `58f9abc` y `a1ce8eb` → master, PR #40; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-32)
 - RF/RNF: `RNF-A11Y-004`, `RNF-PERF-003`
 
@@ -4111,7 +4129,8 @@ Criterios de aceptación:
 #### BR-090 — Productos de prueba: 50 filas con fotos de stock que cargan
 
 - Prioridad: P3 · Esfuerzo: XS · Depende de: —
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `chore/br-090-productos-prueba-con-fotos` → master, PR #40). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: no aplica — contenido de prueba para el catálogo (el contenido real lo pone el dueño en la hoja).
 - RF/RNF: `RF-INFO-002`
 
@@ -4407,7 +4426,8 @@ Criterios de aceptación:
 #### BR-096 — Filos que se encienden: el borde de cada figura se dibuja
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-091, BR-092
-- Estado: En curso
+- Estado: Hecho (2026-12-11, commits `a973c1c` y `24ca7a5` → master, PR #44; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-38)
 - RF/RNF: `RNF-PERF-003`, `RNF-A11Y-003`, `RNF-A11Y-005`
 
@@ -4476,7 +4496,8 @@ Criterios de aceptación:
 #### BR-097 — CTA1: los hexágonos se ensamblan con el scroll
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-096
-- Estado: En curso
+- Estado: Hecho (2026-12-11, rama `feat/br-097-cta1-ensamble` → master, PR #44; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-EXP-004 (CA-39)
 - RF/RNF: `RNF-PERF-003`, `RNF-A11Y-003`, `RNF-A11Y-005`
 
@@ -5379,7 +5400,8 @@ Criterios de aceptación:
 #### BR-116 — Contraste de «Respaldados por los mejores» y de CTA1 en La Serena
 
 - Prioridad: P1 · Esfuerzo: S · Depende de: BR-113
-- Estado: En curso (rama `fix/br-116-contraste-la-serena`; código y tests listos, falta verificarlo en el preview de Vercel y cerrar con `cerrar-ticket`)
+- Estado: Hecho (2026-12-11, commits `816e304` y `28ef529` en master; verificado el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-SUC-002 (CA-01)
 - RF/RNF: `RNF-A11Y-004`
 
@@ -5517,7 +5539,8 @@ Criterios de aceptación:
 #### BR-122 — El lettering del dueño en el hero de Coquimbo y en el pie de página
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-114
-- Estado: En curso (rama `feat/br-122-lettering-coquimbo-y-pie`)
+- Estado: Hecho (2026-12-11, ramas `feat/br-122-lettering-coquimbo-y-pie` y `fix/br-122-lettering-desde-svg` → master, PR #75 y #76;
+  verificado en producción el 2026-12-11). Ver el [registro](registro-construccion.md#cierre-visuales).
 - Historia de usuario: HU-SUC-002 (CA-12)
 - RF/RNF: `RF-SUC-011`, `RNF-A11Y-003`, `RNF-PERF-002`
 
@@ -6186,8 +6209,8 @@ Criterios de aceptación:
 #### BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-116
-- Estado: En curso (2026-12-10, rama `feat/br-142-bento-la-serena`; falta el permiso del dueño y el preview). Construcción
-  en el [registro](registro-construccion.md#br-142).
+- Estado: En curso (2026-12-10, integrado en master con el PR #108 y verificado en producción; falta el permiso del dueño
+  y la confirmación de nombres y oficios). Construcción en el [registro](registro-construccion.md#br-142).
 - Historia de usuario: HU-SUC-002, HU-EXP-004
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`, `RNF-A11Y-004`
 
@@ -6225,7 +6248,7 @@ Criterios de aceptación:
 - Estado: Hecho (2026-12-10, rama `fix/br-143-barra-visible-la-serena` → master, PR #109). Construcción y verificación
   en el [registro](registro-construccion.md#br-143).
 - Historia de usuario: HU-SUC-002 (CA-14)
-- RF/RNF: —
+- RF/RNF: no aplica — devuelve un comportamiento que ya cubre HU-SUC-002 (CA-14); sin requisito propio.
 
 **Origen (2026-12-10, decisión del usuario):** en `/la-serena`, en escritorio, la barra de navegación y la de progreso
 quedaban escondidas arriba mientras el hero hacía su introducción (`BR-125`), y durante ese tramo no había ningún
@@ -6277,25 +6300,25 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-004 | Lint sin errores | B | P0 | S | Hecho | BR-001 |
 | BR-005 | Datos del negocio: fuente única y reales | B | P0 | M | En curso (horarios hechos; resto bloqueado) | — |
 | BR-006 | SEO técnico | B | P0 | S | En curso (parte sin dueño) | BR-005 |
-| BR-007 | Enlaces externos seguros | B | P0 | XS | En curso | — |
+| BR-007 | Enlaces externos seguros | B | P0 | XS | Hecho | — |
 | BR-008 | Fotos propias en lugar de Unsplash | B | P0 | M | Bloqueada | — |
 | BR-009 | Quitar el botón "Comprar" (decidido) | B | P1 | XS | Hecho | — |
 | BR-010 | Variables de entorno | B | P1 | XS | Hecho | — |
 | BR-011 | Ruta crítica del LCP | F | P1 | S | En curso | — |
-| BR-012 | Imágenes pendientes | F | P1 | S | En curso | BR-011 |
+| BR-012 | Imágenes pendientes | F | P1 | S | Hecho | BR-011 |
 | BR-035 | Separar vendors del chunk de la app | F | P1 | S | En curso | BR-011 |
-| BR-013 | CSS crítico | F | P1 | S | En curso | — |
-| BR-014 | Lenis sin fugas | E | P1 | M | En curso | BR-004 |
-| BR-015 | Cero re-renders por scroll | E | P1 | M | En curso | BR-014 |
+| BR-013 | CSS crítico | F | P1 | S | Hecho | — |
+| BR-014 | Lenis sin fugas | E | P1 | M | Hecho | BR-004 |
+| BR-015 | Cero re-renders por scroll | E | P1 | M | Hecho | BR-014 |
 | BR-016 | Parallax liviano y variantes | E | P1 | M | En curso | BR-015 |
-| BR-017 | Reduced motion en JS | E | P1 | S | En curso | — |
+| BR-017 | Reduced motion en JS | E | P1 | S | Hecho | — |
 | BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | Hecho | BR-017, BR-123 |
 | BR-019 | Error boundaries | C | P1 | S | Hecho | — |
 | BR-020 | Recuperación de chunks | C | P1 | S | Hecho | BR-019 |
 | BR-021 | Fuente única de tokens | D | P2 | M | Propuesta | — |
 | BR-022 | Hex → tokens | D | P1 | M | Hecho | BR-021 |
 | BR-023 | Retirar Tailwind y shadcn | D | P2 | L | Propuesta | BR-021 |
-| BR-024 | Breakpoints unificados, mobile-first (base de la migración) | D | P2 | S | Propuesta | — |
+| BR-024 | Breakpoints unificados, mobile-first (base de la migración) | D | P2 | S | Hecho | — |
 | BR-025 | Código muerto y dependencias | H | P2 | M | Propuesta | BR-014 |
 | BR-026 | Rutas desde `ROUTES` | H | P2 | S | Propuesta | BR-003, BR-019 |
 | BR-027 | Ordenar data, types e iconos | H | P2 | S | Propuesta (íconos hechos) | — |
@@ -6306,16 +6329,16 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-032 | Actualizar README | A | P2 | S | En curso | BR-001 |
 | BR-033 | Accesibilidad | G | P1 | S | Propuesta | — |
 | BR-034 | Spike prerender (opción B: HTML completo con SSR de Vite) | G | P1 | M | Hecho (no se adopta) | BR-006, BR-140 |
-| BR-036 | Vercel Analytics por variable | I | P2 | S | En curso | BR-010 |
-| BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | En curso | BR-044, BR-030 |
+| BR-036 | Vercel Analytics por variable | I | P2 | S | Hecho | BR-010 |
+| BR-037 | Consentimiento y Google Analytics 4 | I | P2 | M | Hecho | BR-044, BR-030 |
 | BR-038 | Eventos de conversión y vistas por ruta | I | P2 | S | En curso | BR-037 |
-| BR-039 | Núcleo de contenido: CSV, validación y respaldo | J | P2 | M | En curso | BR-030 |
-| BR-040 | Descarga de la hoja al construir | J | P2 | M | En curso | BR-039 |
-| BR-041 | Catálogo desde el contenido generado | J | P2 | M | En curso | BR-040 |
+| BR-039 | Núcleo de contenido: CSV, validación y respaldo | J | P2 | M | Hecho | BR-030 |
+| BR-040 | Descarga de la hoja al construir | J | P2 | M | Hecho | BR-039 |
+| BR-041 | Catálogo desde el contenido generado | J | P2 | M | Hecho | BR-040 |
 | BR-042 | Textos y títulos desde la hoja | J | P3 | M | Hecho | BR-041 |
 | BR-043 | Guía para publicar desde la hoja | J | P2 | S | Hecho | BR-040 |
 | BR-044 | Política de privacidad (borrador) | I | P2 | S | En curso | — |
-| BR-045 | Títulos invisibles sobre fondo oscuro | C | P0 | S | En curso | — |
+| BR-045 | Títulos invisibles sobre fondo oscuro | C | P0 | S | Hecho | — |
 | BR-046 | Leer la hoja desde `.env` y en desarrollo | J | P2 | S | Hecho | BR-040 |
 | BR-047 | El navegador relee la hoja: cambios sin desplegar | J | P1 | M | Hecho | BR-040 |
 | BR-048 | Datos de contacto, sucursales y redes desde la hoja | J | P1 | M | Hecho | BR-047 |
@@ -6343,10 +6366,10 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-077 | Escenas fijas: scroll más pesado (la rueda más lenta en toda la página) | K | P3 | XS | Hecho | BR-074, BR-075 |
 | BR-078 | Respaldados por los mejores en móvil: tarjeta con la forma de escritorio y revelado con desenfoque | K | P3 | S | Hecho | BR-075 |
 | BR-079 | Hero y CTA1: zoom-in marcado de las fotos con el scroll | K | P3 | XS | Hecho | BR-061 |
-| BR-080 | Mobile-first: navbar, footer y estilos globales | D | P2 | S | Propuesta | BR-024 |
-| BR-081 | Mobile-first: secciones de la home | D | P2 | M | Propuesta | BR-024 |
-| BR-082 | Mobile-first: páginas internas | D | P2 | S | Propuesta | BR-024 |
-| BR-083 | Mobile-first: componentes comunes | D | P2 | S | Propuesta | BR-024 |
+| BR-080 | Mobile-first: navbar, footer y estilos globales | D | P2 | S | Hecho | BR-024 |
+| BR-081 | Mobile-first: secciones de la home | D | P2 | M | Hecho | BR-024 |
+| BR-082 | Mobile-first: páginas internas | D | P2 | S | Hecho | BR-024 |
+| BR-083 | Mobile-first: componentes comunes | D | P2 | S | Hecho | BR-024 |
 | BR-062 | SocialProof1: corte láser cinematográfico y disparos por pistas | K | P3 | M | Hecho | BR-058 |
 | BR-063 | Equipo: ficha de cada barbero en un modal | K | P3 | M | Hecho | BR-060 |
 | BR-064 | Benefits: fiel al Figma con íconos que se dibujan | K | P3 | M | Hecho | BR-062 |
@@ -6354,20 +6377,20 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-066 | El respaldo del enlace de reserva apunta a un subdominio que no existe | B | P1 | XS | Hecho | — |
 | BR-067 | Productos: catálogo en panal con hover y ficha | K | P3 | M | Hecho | BR-060, BR-063, BR-009 |
 | BR-068 | Productos: carga progresiva (scroll infinito) | K | P3 | M | Hecho | BR-067 |
-| BR-084 | Footer: títulos invisibles, marca desde SITE y colores a tokens | K | P1 | XS | Propuesta | BR-080 |
-| BR-085 | Navbar móvil: área táctil de 44 px y menú desplazable | K | P1 | XS | Propuesta | BR-080 |
-| BR-086 | Navbar: hamburguesa hasta 1024 px | K | P1 | XS | Propuesta | BR-085 |
-| BR-087 | Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo | K | P3 | S | Propuesta | BR-067, BR-063 |
-| BR-088 | Cabecera de página unificada: título en Anton y diagonales compactas | K | P3 | S | Propuesta | BR-087 |
+| BR-084 | Footer: títulos invisibles, marca desde SITE y colores a tokens | K | P1 | XS | Hecho | BR-080 |
+| BR-085 | Navbar móvil: área táctil de 44 px y menú desplazable | K | P1 | XS | Hecho | BR-080 |
+| BR-086 | Navbar: hamburguesa hasta 1024 px | K | P1 | XS | Hecho | BR-085 |
+| BR-087 | Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo | K | P3 | S | Hecho | BR-067, BR-063 |
+| BR-088 | Cabecera de página unificada: título en Anton y diagonales compactas | K | P3 | S | Hecho | BR-087 |
 | BR-089 | Productos: encendido en ola, parallax interior, contador y botón de volver arriba | K | P3 | M | Propuesta | BR-068, BR-088 |
-| BR-090 | Productos de prueba: 50 filas con fotos de stock que cargan | K | P3 | XS | Propuesta | — |
+| BR-090 | Productos de prueba: 50 filas con fotos de stock que cargan | K | P3 | XS | Hecho | — |
 | BR-091 | Hero y CTA1: figuras de fondo en SVG con geometría fija | K | P3 | M | Hecho | BR-055, BR-058 |
 | BR-092 | SocialProof1 y 2: hexágonos de fondo en SVG por capa, con borde y rotación reales | K | P3 | M | Hecho | BR-091 |
 | BR-093 | Hero y CTA1: fotos centradas en el rostro y alto de sección acotado | K | P3 | S | Hecho | BR-091 |
 | BR-094 | Benefits: cuñas rojas con ángulo fijo | K | P3 | XS | Hecho | BR-071 |
 | BR-095 | Los e2e de Chrome real no corren en paralelo | H | P2 | S | Hecho | — |
-| BR-096 | Filos que se encienden: el borde de cada figura se dibuja | K | P3 | M | En curso | BR-091, BR-092 |
-| BR-097 | CTA1: los hexágonos se ensamblan con el scroll | K | P3 | M | En curso | BR-096 |
+| BR-096 | Filos que se encienden: el borde de cada figura se dibuja | K | P3 | M | Hecho | BR-091, BR-092 |
+| BR-097 | CTA1: los hexágonos se ensamblan con el scroll | K | P3 | M | Hecho | BR-096 |
 | BR-098 | Footer: lenguaje de la marca y franja de cierre con llamado a agendar | K | P3 | M | En curso | BR-084, BR-087, BR-088 |
 | BR-099 | Sucursales: la tarjeta de cada sucursal usa el ancho disponible | K | P3 | XS | En curso | — |
 | BR-100 | Modal de bienvenida con una mascarilla facial gratis | K | P3 | M | En curso | BR-037, BR-042 |
@@ -6385,13 +6408,13 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
 | BR-114 | Hero cinematográfico de `/la-serena`: título que sube, subtítulo letra por letra y carruseles laterales | M | P2 | L | En curso | BR-113 |
 | BR-115 | Logo BR en SVG en la barra y el pie, con el color de marca de cada sucursal | M | P2 | S | En curso | BR-104 |
-| BR-116 | Contraste de «Respaldados por los mejores» y de CTA1 en La Serena | M | P1 | S | En curso | BR-113 |
+| BR-116 | Contraste de «Respaldados por los mejores» y de CTA1 en La Serena | M | P1 | S | Hecho | BR-113 |
 | BR-117 | Beneficios de La Serena: carrusel horizontal automático con tarjetas y textos encima | M | P2 | M | En curso | BR-113, BR-121 |
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
 | BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Bloqueada | BR-110 |
-| BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | En curso | BR-114 |
+| BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
 | BR-125 | Barra de navegación en la portada de La Serena: que no compita con el lettering | M | P2 | M | Hecho | BR-114, BR-115 |
