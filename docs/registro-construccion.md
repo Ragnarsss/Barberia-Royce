@@ -1221,6 +1221,8 @@ servido con `vite preview` y Chrome real:
 
 ---
 
+<a id="br-046"></a>
+
 ## BR-046 — Leer la hoja desde `.env` y en desarrollo
 
 **Notas de construcción (2026-10-13):**

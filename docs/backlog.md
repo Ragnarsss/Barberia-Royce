@@ -6209,8 +6209,8 @@ Criterios de aceptación:
 #### BR-142 — Prueba social de La Serena con las fotos nuevas del dueño
 
 - Prioridad: P3 · Esfuerzo: M · Depende de: BR-116
-- Estado: En curso (2026-12-10, rama `feat/br-142-bento-la-serena`; falta el permiso del dueño y el preview). Construcción
-  en el [registro](registro-construccion.md#br-142).
+- Estado: En curso (2026-12-10, integrado en master con el PR #108 y verificado en producción; falta el permiso del dueño
+  y la confirmación de nombres y oficios). Construcción en el [registro](registro-construccion.md#br-142).
 - Historia de usuario: HU-SUC-002, HU-EXP-004
 - RF/RNF: `RNF-PERF-002`, `RNF-PERF-004`, `RNF-A11Y-004`
 
@@ -6248,7 +6248,7 @@ Criterios de aceptación:
 - Estado: Hecho (2026-12-10, rama `fix/br-143-barra-visible-la-serena` → master, PR #109). Construcción y verificación
   en el [registro](registro-construccion.md#br-143).
 - Historia de usuario: HU-SUC-002 (CA-14)
-- RF/RNF: —
+- RF/RNF: no aplica — devuelve un comportamiento que ya cubre HU-SUC-002 (CA-14); sin requisito propio.
 
 **Origen (2026-12-10, decisión del usuario):** en `/la-serena`, en escritorio, la barra de navegación y la de progreso
 quedaban escondidas arriba mientras el hero hacía su introducción (`BR-125`), y durante ese tramo no había ningún
