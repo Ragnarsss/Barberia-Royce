@@ -6221,8 +6221,8 @@ Criterios de aceptación:
 #### BR-143 — Barra de navegación siempre visible en la portada de La Serena
 
 - Prioridad: P2 · Esfuerzo: XS · Depende de: BR-125
-- Estado: En curso (2026-12-10, rama `fix/br-143-barra-visible-la-serena`). Construcción en el
-  [registro](registro-construccion.md#br-143).
+- Estado: Hecho (2026-12-10, rama `fix/br-143-barra-visible-la-serena` → master, PR #109). Construcción y verificación
+  en el [registro](registro-construccion.md#br-143).
 - Historia de usuario: HU-SUC-002 (CA-14)
 - RF/RNF: —
 
@@ -6411,7 +6411,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-140 | Prerender del `<head>` de cada ruta en el build | G | P1 | M | Hecho | BR-006, BR-133 |
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | En curso | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
-| BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | En curso | BR-125 |
+| BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
