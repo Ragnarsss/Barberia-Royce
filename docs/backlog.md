@@ -779,7 +779,8 @@ Criterios de aceptación:
 #### BR-024 — Breakpoints unificados, mobile-first
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: — (antes `BR-021`; ver el alcance ajustado)
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master, 2026-10-19; verificado en producción el 2026-12-11). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: HU-EXP-001 (CA-03)
 - RF/RNF: `RNF-COMP-001`, `RNF-MANT-004`
 
@@ -956,7 +957,8 @@ Criterios de aceptación:
 #### BR-080 — Mobile-first: navbar, footer y estilos globales
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `refactor/br-080-mobile-first-navbar-footer` → master, PR #37 y #38). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -987,7 +989,7 @@ Criterios de aceptación:
 #### BR-081 — Mobile-first: secciones de la home
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`, `RNF-PERF-002`
 
@@ -1019,7 +1021,7 @@ Criterios de aceptación:
 #### BR-082 — Mobile-first: páginas internas
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -1042,7 +1044,7 @@ Criterios de aceptación:
 #### BR-083 — Mobile-first: componentes comunes
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-024
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — refactor sin cambio visible (decisión del usuario, 2026-10-18).
 - RF/RNF: `RNF-MANT-004`, `RNF-COMP-001`
 
@@ -3886,7 +3888,7 @@ Criterios de aceptación:
 #### BR-084 — Footer: títulos invisibles, marca desde SITE y colores a tokens
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-080
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de contraste y de datos sin superficie nueva (hallazgo del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-A11Y-004`, `RNF-DATOS-001`
 
@@ -3917,7 +3919,7 @@ Criterios de aceptación:
 #### BR-085 — Navbar móvil: área táctil de 44 px y menú desplazable
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-080
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, PR #38 → master). Ver el [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de accesibilidad y de usabilidad sin superficie nueva (hallazgos H2 y H3 del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-A11Y-002`
 
@@ -3948,7 +3950,9 @@ Criterios de aceptación:
 #### BR-086 — Navbar: hamburguesa hasta 1024 px
 
 - Prioridad: P1 · Esfuerzo: XS · Depende de: BR-085
-- Estado: Propuesta
+- Estado: Hecho (2026-12-11, rama `fix/br-086-navbar-hamburguesa-1024` → master, PR #38). El corte y la etiqueta cambiaron
+  después por decisión del usuario (barra completa desde 1280 px, 2026-11-23; «UBICACIÓN», `BR-005`). Ver el
+  [registro](registro-construccion.md#cierre-mobile-first).
 - Historia de usuario: no aplica — corrección de maquetación sin superficie nueva (hallazgo H1 del handoff móvil del 2026-10-18).
 - RF/RNF: `RNF-COMP-001`
 
@@ -6295,7 +6299,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-021 | Fuente única de tokens | D | P2 | M | Propuesta | — |
 | BR-022 | Hex → tokens | D | P1 | M | Hecho | BR-021 |
 | BR-023 | Retirar Tailwind y shadcn | D | P2 | L | Propuesta | BR-021 |
-| BR-024 | Breakpoints unificados, mobile-first (base de la migración) | D | P2 | S | Propuesta | — |
+| BR-024 | Breakpoints unificados, mobile-first (base de la migración) | D | P2 | S | Hecho | — |
 | BR-025 | Código muerto y dependencias | H | P2 | M | Propuesta | BR-014 |
 | BR-026 | Rutas desde `ROUTES` | H | P2 | S | Propuesta | BR-003, BR-019 |
 | BR-027 | Ordenar data, types e iconos | H | P2 | S | Propuesta (íconos hechos) | — |
@@ -6343,10 +6347,10 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-077 | Escenas fijas: scroll más pesado (la rueda más lenta en toda la página) | K | P3 | XS | Hecho | BR-074, BR-075 |
 | BR-078 | Respaldados por los mejores en móvil: tarjeta con la forma de escritorio y revelado con desenfoque | K | P3 | S | Hecho | BR-075 |
 | BR-079 | Hero y CTA1: zoom-in marcado de las fotos con el scroll | K | P3 | XS | Hecho | BR-061 |
-| BR-080 | Mobile-first: navbar, footer y estilos globales | D | P2 | S | Propuesta | BR-024 |
-| BR-081 | Mobile-first: secciones de la home | D | P2 | M | Propuesta | BR-024 |
-| BR-082 | Mobile-first: páginas internas | D | P2 | S | Propuesta | BR-024 |
-| BR-083 | Mobile-first: componentes comunes | D | P2 | S | Propuesta | BR-024 |
+| BR-080 | Mobile-first: navbar, footer y estilos globales | D | P2 | S | Hecho | BR-024 |
+| BR-081 | Mobile-first: secciones de la home | D | P2 | M | Hecho | BR-024 |
+| BR-082 | Mobile-first: páginas internas | D | P2 | S | Hecho | BR-024 |
+| BR-083 | Mobile-first: componentes comunes | D | P2 | S | Hecho | BR-024 |
 | BR-062 | SocialProof1: corte láser cinematográfico y disparos por pistas | K | P3 | M | Hecho | BR-058 |
 | BR-063 | Equipo: ficha de cada barbero en un modal | K | P3 | M | Hecho | BR-060 |
 | BR-064 | Benefits: fiel al Figma con íconos que se dibujan | K | P3 | M | Hecho | BR-062 |
@@ -6354,9 +6358,9 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-066 | El respaldo del enlace de reserva apunta a un subdominio que no existe | B | P1 | XS | Hecho | — |
 | BR-067 | Productos: catálogo en panal con hover y ficha | K | P3 | M | Hecho | BR-060, BR-063, BR-009 |
 | BR-068 | Productos: carga progresiva (scroll infinito) | K | P3 | M | Hecho | BR-067 |
-| BR-084 | Footer: títulos invisibles, marca desde SITE y colores a tokens | K | P1 | XS | Propuesta | BR-080 |
-| BR-085 | Navbar móvil: área táctil de 44 px y menú desplazable | K | P1 | XS | Propuesta | BR-080 |
-| BR-086 | Navbar: hamburguesa hasta 1024 px | K | P1 | XS | Propuesta | BR-085 |
+| BR-084 | Footer: títulos invisibles, marca desde SITE y colores a tokens | K | P1 | XS | Hecho | BR-080 |
+| BR-085 | Navbar móvil: área táctil de 44 px y menú desplazable | K | P1 | XS | Hecho | BR-080 |
+| BR-086 | Navbar: hamburguesa hasta 1024 px | K | P1 | XS | Hecho | BR-085 |
 | BR-087 | Filtros, búsqueda y fichas con un mismo lenguaje: chaflán, vidrio y brillo | K | P3 | S | Propuesta | BR-067, BR-063 |
 | BR-088 | Cabecera de página unificada: título en Anton y diagonales compactas | K | P3 | S | Propuesta | BR-087 |
 | BR-089 | Productos: encendido en ola, parallax interior, contador y botón de volver arriba | K | P3 | M | Propuesta | BR-068, BR-088 |

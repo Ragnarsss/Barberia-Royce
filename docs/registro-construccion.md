@@ -1902,6 +1902,28 @@ Tres PR integraron el lote a `master`: #33 (BR-061, BR-069 a BR-077), #34 (tarje
 
 Los tres tickets se integran junto con `BR-024` y `BR-080` a `BR-083` en un solo PR (#38, fusión normal, que cubre también el #37). Las fichas siguen en `Propuesta` hasta verificar el resultado en producción (regla 3).
 
+<a id="cierre-mobile-first"></a>
+
+## Cierre en producción de BR-024 y BR-080 a BR-086 (2026-12-11)
+
+Las capturas antes y después se hicieron al construir (arriba); faltaba verificar en producción, que es lo que pide la
+regla 3. Comprobado en `https://barberiaroyce.cl` con Chrome real y movimiento reducido:
+- **CP-COMP-001 (BR-024, BR-080 a BR-083):** en las 8 rutas del sitemap, a 320, 390, 768, 769, 1024, 1025, 1280 y 1920
+  px, recorriendo cada página, la página nunca se desplaza de lado (`scrollX` queda en 0). En una corrida, `/nosotros`
+  midió unos 36 px de más mientras entraban las animaciones, y no se repitió en las corridas siguientes:
+  `overflow-x: hidden` del `body` lo recorta.
+- **Test de cortes (`RNF-MANT-004`):** `src/styles/breakpoints.test.ts` y los tests de `src/components/layout` en verde
+  (51 tests), sin lista de pendientes.
+- **BR-084:** axe `color-contrast` sin violaciones en el pie de las 8 rutas. El test del pie compara la marca con
+  `SITE.name`.
+- **BR-085:** a 320 y 390 px, la hamburguesa mide 44 × 44 y el botón de reserva 123 × 44. Con el menú cerrado, 12
+  Tab nunca entran en él. En apaisado (740 × 360 y 844 × 390), el menú se desplaza (`overflow-y: auto`) y al final
+  se ven «FAQ» y «Agendar Sesión».
+- **BR-086:** sin desborde a 769, 900, 1024, 1025 y 1280 px; barra de 84 px con hamburguesa hasta 1279 px y de 88 px
+  con la barra completa a 1280 px, según la decisión del usuario del 2026-11-23 que movió el corte de 1025 a 1280. El
+  menú abierto a 1024 px sigue abierto al pasar a 1025, como corresponde ahora: se cierra al cruzar 1280
+  (`MEDIA.xl` en `Navbar.tsx`). La etiqueta de `/ubicacion` es «UBICACIÓN» desde `BR-005` (`f5be927`).
+
 <a id="br-091"></a>
 
 ## BR-091 — Hero y CTA1: figuras de fondo en SVG con geometría fija
