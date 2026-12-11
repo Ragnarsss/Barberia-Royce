@@ -9,7 +9,7 @@ import type { SiteContent } from "./types";
  * Es el punto de partida y el respaldo en el navegador (BR-047): las páginas no lo leen directo, sino con
  * `useSiteContent()` / `useSiteText()`, que además ven lo que la hoja diga después de cargar la página.
  *
- * Es un archivo aparte (BR-141) para que `virtual:site-content` se importe en un solo lugar: los tests lo
- * reemplazan aquí y lo usan tanto el contexto como el proveedor.
+ * Es un archivo aparte (BR-141) para que `virtual:site-content` se importe en un solo lugar del código del sitio: los
+ * tests simulan el módulo virtual (`vi.mock`), y el contexto y el proveedor lo leen desde aquí.
  */
 export const bakedContent: SiteContent = content;
