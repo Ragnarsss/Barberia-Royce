@@ -27,6 +27,7 @@ export type ClickSection =
   | "navbar-movil"
   | "cta1"
   | "cta2"
+  | "prueba-social"
   | "footer"
   | "ubicacion"
   | "faq"
