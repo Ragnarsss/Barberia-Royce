@@ -218,19 +218,11 @@ describe("HeroLaSerena en escritorio (BR-114)", () => {
 
   it("CLAUDE.md regla 6: nada escucha el evento de scroll ni lee window.lenis; el scroll llega como MotionValue", () => {
     const here = dirname(fileURLToPath(import.meta.url));
-    for (const file of ["HeroLaSerena.tsx", "HeroLaSerenaDesktop.tsx", "HeroLaSerenaMobile.tsx", "particles/useBrandParticles.ts", "heroIntroFlag.ts"]) {
+    for (const file of ["HeroLaSerena.tsx", "HeroLaSerenaDesktop.tsx", "HeroLaSerenaMobile.tsx", "particles/useBrandParticles.ts"]) {
       const source = readFileSync(resolve(here, file), "utf8");
       expect(source, file).not.toMatch(/addEventListener\(\s*["']scroll/);
       expect(source, file).not.toMatch(/window\.lenis/);
     }
-  });
-
-  it("BR-125, CA-14: en la introducción avisa a las barras, y al salir de la portada deja de avisar", () => {
-    const { unmount } = renderHero();
-    expect(document.documentElement.getAttribute("data-hero-intro")).toBe("on");
-
-    unmount();
-    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
   });
 
   it("BR-125: el fondo y las partículas suben a la zona de la barra, sin sacar el recorte del escenario", () => {
@@ -253,13 +245,6 @@ describe("HeroLaSerena en escritorio (BR-114)", () => {
     const canvas = container.querySelector("canvas");
 
     expect(canvas?.parentElement?.tagName).toBe("SECTION");
-  });
-
-  it("BR-125, RNF-A11Y-003: con «reducir movimiento» no avisa nada y las barras se ven siempre", () => {
-    state.reducedMotion = true;
-    renderHero();
-
-    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
   });
 
   it("BR-126, CA-15: el título entra por partes, una por línea de la hoja, y el <h2> las trae todas", () => {
@@ -350,12 +335,6 @@ describe("HeroLaSerena en el móvil (BR-138)", () => {
     expect(photo).toHaveAttribute("loading", "eager");
     expect(photo).toHaveAttribute("fetchpriority", "high");
     expect(photo?.getAttribute("alt")).toMatch(/La Serena/);
-  });
-
-  it("CA-17: las barras se ven desde el inicio: no avisa la introducción", () => {
-    renderHero();
-
-    expect(document.documentElement.hasAttribute("data-hero-intro")).toBe(false);
   });
 
   it("CA-17: es una sección de alto normal (una pantalla), sin el escenario alto de la secuencia", () => {

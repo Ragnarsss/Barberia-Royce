@@ -22,20 +22,10 @@
   box-shadow: 0 0 15px color-mix(in srgb, var(--color-progress-from) 60%, transparent);
 }
 
-/*
- * Portada de La Serena (BR-125): mientras el hero no se asienta (data-hero-intro en <html>), la barra de progreso se
- * esconde junto con la de navegación, para que nada corte el hero por arriba. Opacidad y no desplazamiento: el ancho de
- * .bar ya es un `transform` que pone framer.
- */
+/* Fundido de la barra de progreso. Opacidad y no desplazamiento: el ancho de .bar ya es un `transform` que pone framer. */
 .track,
 .bar {
   transition: opacity var(--duration-slow) var(--ease-smooth);
-}
-
-:global(html[data-hero-intro]) .track,
-:global(html[data-hero-intro]) .bar {
-  opacity: 0;
-  transition: none; /* se oculta en seco; al aparecer, con el fundido de arriba */
 }
 
 @media (prefers-reduced-motion: reduce) {

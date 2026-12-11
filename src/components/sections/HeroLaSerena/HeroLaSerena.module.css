@@ -3,8 +3,8 @@
  * La sección es alta y el escenario queda fijo mientras se recorre: el avance del scroll mueve la secuencia.
  */
 /*
- * La sección sube 80 px y empieza en el borde de la pantalla (BR-125): durante la introducción la barra está escondida
- * arriba, y el fondo del hero cubre esa zona en vez del de la página. El escenario sigue bajo la barra (top: 80px).
+ * La sección sube 80 px y empieza en el borde de la pantalla (BR-125): el fondo del hero sigue por detrás de la barra,
+ * que desde BR-143 se ve siempre. El escenario queda bajo la barra (top: 80px).
  */
 .hero {
   position: relative;
@@ -101,8 +101,8 @@
 }
 
 /*
- * Capa propia, fija y de pantalla completa (BR-125): las partículas pasan por la zona de la barra hasta el borde de la
- * pantalla. Va antes del escenario y su margen negativo le devuelve el alto, así el escenario no se corre. Encima del
+ * Capa propia, fija y de pantalla completa (BR-125): las partículas suben hasta el borde de la pantalla, por detrás de la
+ * barra (BR-143). Va antes del escenario y su margen negativo le devuelve el alto, así el escenario no se corre. Encima del
  * escenario: las partículas solo se dibujan durante la explosión, antes de que lleguen el título y las tarjetas.
  */
 .particles {

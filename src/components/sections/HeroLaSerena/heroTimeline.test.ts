@@ -9,9 +9,9 @@ describe("línea de tiempo del hero de La Serena (BR-139)", () => {
     expect(T.title[0]).toBeLessThan(T.explode[1]);
   });
 
-  it("el título sigue empezando después de que la explosión arranca y terminando donde la barra baja", () => {
+  it("el título sigue empezando después de que la explosión arranca y terminando en 0,44", () => {
     expect(T.title[0]).toBeGreaterThan(T.explode[0]);
-    expect(T.title[1]).toBe(T.navbar);
+    expect(T.title[1]).toBe(0.44);
   });
 
   it("el título termina antes de que el subtítulo empiece a escribirse", () => {
@@ -28,7 +28,6 @@ describe("línea de tiempo del hero de La Serena (BR-139)", () => {
       [0.67, 0.73],
     ]);
     expect(T.rails).toEqual([0.74, 0.885]);
-    expect(T.navbar).toBe(0.44);
     expect(T.complete).toBe(0.885);
     expect(T.explode).toEqual([0, 0.3]);
   });
