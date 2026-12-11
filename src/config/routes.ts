@@ -41,7 +41,7 @@ const ROUTE_TABLE = {
     about: {
         path: "/nosotros",
         label: "NOSOTROS",
-        title: "Sobre Nosotros - Nuestra Historia y Valores | Royce Barbería",
+        title: "Sobre Nosotros - Barbería en Coquimbo y La Serena | Royce Barbería",
         description: "Conoce la historia de Royce Barbería, nuestros valores y compromiso con la excelencia. Barbería premium en Coquimbo y La Serena, con tradición y calidad.",
         showInNav: true,
         showInFooter: true,
@@ -73,7 +73,7 @@ const ROUTE_TABLE = {
     location: {
         path: "/ubicacion",
         label: "UBICACIÓN",
-        title: "Ubicación, Horarios y Contacto | Royce Barbería",
+        title: "Ubicación y Horarios en Coquimbo y La Serena | Royce Barbería",
         description: "Visítanos en Coquimbo o La Serena: horarios, mapa y datos de contacto de cada sucursal. Agenda tu cita en la mejor barbería de la región.",
         showInNav: true,
         showInFooter: true,

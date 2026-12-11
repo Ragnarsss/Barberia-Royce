@@ -1,5 +1,5 @@
 import type { Location } from "../types/location.types";
-import { parseCsv, toTable } from "./csv";
+import { parseCsv, toTable, type CsvTable } from "./csv";
 import { buildBusiness } from "./business";
 import type { TabResult } from "./rowReader";
 import { readBusiness, readFaq, readLocations, readProducts, readServices, readTeam, readTexts } from "./schemas";
@@ -14,34 +14,53 @@ export interface ResolvedContent {
   reports: TabReport[];
 }
 
-/** Aplica el contenido de una pestaña sobre el resultado. Cada pestaña toca una sola clave de `SiteContent`. */
-const APPLY: Record<ContentTab, (content: SiteContent, items: never[]) => void> = {
-  servicios: (content, items) => void (content.services = items),
-  productos: (content, items) => void (content.products = items),
-  equipo: (content, items) => void (content.team = items),
-  preguntas: (content, items) => void (content.faq = items),
-  textos: (content, items) => void (content.texts = Object.fromEntries(items as [string, string][])),
-  "textos-coquimbo": (content, items) => void (content.textsByBranch.coquimbo = Object.fromEntries(items as [string, string][])),
-  "textos-la-serena": (content, items) => void (content.textsByBranch["la-serena"] = Object.fromEntries(items as [string, string][])),
-  negocio: (content, items) => void (content.business = buildBusiness(Object.fromEntries(items as [string, string][]), content.business)),
-  sucursales: (content, items) => void (content.locations = withBackupBookingUrls(items as Location[], content.locations)),
+/** Lo leído de una pestaña, con la forma de aplicarlo ya unida a sus filas. */
+interface ReadTab {
+  count: number;
+  issues: ContentIssue[];
+  warnings: ContentIssue[];
+  /** Pone las filas en el resultado. Cada pestaña toca una sola clave de `SiteContent`. */
+  apply: () => void;
+}
+
+/**
+ * Une el lector de una pestaña con lo que se hace con sus filas: `T` es el mismo en los dos, así que si un lector cambia
+ * lo que devuelve, el compilador lo avisa. `content` es lo resuelto hasta ese momento: el equipo valida sus sucursales
+ * contra las que usará el sitio.
+ */
+function defineTab<T>(
+  read: (table: CsvTable, content: SiteContent) => TabResult<T>,
+  apply: (content: SiteContent, items: T[]) => void,
+): (table: CsvTable, content: SiteContent) => ReadTab {
+  return (table, content) => {
+    const { items, issues, warnings } = read(table, content);
+    return { count: items.length, issues, warnings, apply: () => apply(content, items) };
+  };
+}
+
+const TABS: Record<ContentTab, (table: CsvTable, content: SiteContent) => ReadTab> = {
+  servicios: defineTab(readServices, (content, items) => void (content.services = items)),
+  productos: defineTab(readProducts, (content, items) => void (content.products = items)),
+  equipo: defineTab(
+    (table, content) => readTeam(table, content.locations.map((location) => location.id)),
+    (content, items) => void (content.team = items),
+  ),
+  preguntas: defineTab(readFaq, (content, items) => void (content.faq = items)),
+  textos: defineTab((table) => readTexts(table), (content, items) => void (content.texts = Object.fromEntries(items))),
+  "textos-coquimbo": defineTab(
+    (table) => readTexts(table, "textos-coquimbo"),
+    (content, items) => void (content.textsByBranch.coquimbo = Object.fromEntries(items)),
+  ),
+  "textos-la-serena": defineTab(
+    (table) => readTexts(table, "textos-la-serena"),
+    (content, items) => void (content.textsByBranch["la-serena"] = Object.fromEntries(items)),
+  ),
+  negocio: defineTab(readBusiness, (content, items) => void (content.business = buildBusiness(Object.fromEntries(items), content.business))),
+  sucursales: defineTab(readLocations, (content, items) => void (content.locations = withBackupBookingUrls(items, content.locations))),
 };
 
 /** Pestañas que pueden quedar sin filas: sin textos o datos propios el sitio usa los de siempre. */
 const EMPTY_IS_FINE = new Set<ContentTab>(["textos", "negocio", ...BRANCHES.map((branch: Branch) => BRANCH_TEXT_TAB[branch])]);
-
-/** `content` es lo resuelto hasta ese momento: el equipo valida sus sucursales contra las que usará el sitio. */
-const READERS: Record<ContentTab, (table: ReturnType<typeof toTable>, content: SiteContent) => TabResult<unknown>> = {
-  servicios: readServices,
-  productos: readProducts,
-  equipo: (table, content) => readTeam(table, content.locations.map((location) => location.id)),
-  preguntas: readFaq,
-  textos: (table) => readTexts(table),
-  "textos-coquimbo": (table) => readTexts(table, "textos-coquimbo"),
-  "textos-la-serena": (table) => readTexts(table, "textos-la-serena"),
-  negocio: readBusiness,
-  sucursales: readLocations,
-};
 
 /**
  * La hoja reemplaza la lista de sucursales entera. Si una fila no trae `reserva` (el dueño aún no agregó la columna, o la
@@ -94,15 +113,15 @@ export function resolveContent(sheet: SheetCsv, snapshot: SiteContent): Resolved
       continue;
     }
 
-    const { items, issues, warnings } = READERS[tab](table, content);
+    const { count, issues, warnings, apply } = TABS[tab](table, content);
     if (issues.length > 0) {
       reports.push(backup(tab, `${issues.length} problema${issues.length === 1 ? "" : "s"} en la hoja`, issues, warnings));
-    } else if (items.length === 0 && !EMPTY_IS_FINE.has(tab)) {
+    } else if (count === 0 && !EMPTY_IS_FINE.has(tab)) {
       // Una pestaña sin filas activas dejaría el sitio sin servicios, productos, equipo, preguntas o sucursales.
       reports.push(backup(tab, "no tiene ninguna fila activa", [], warnings));
     } else {
-      APPLY[tab](content, items as never[]);
-      reports.push({ tab, source: "hoja", count: items.length, issues: [], warnings });
+      apply();
+      reports.push({ tab, source: "hoja", count, issues: [], warnings });
     }
   }
 
