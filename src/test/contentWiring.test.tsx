@@ -148,10 +148,24 @@ describe("plantillas CSV de docs/contenido (BR-041, HU-CNT-001)", () => {
     expect(reports.map((report) => `${report.tab}:${report.source}`)).toEqual(CONTENT_TABS.map((tab) => `${tab}:hoja`));
   });
 
-  it("la plantilla de textos lista todas las claves editables con el texto que el sitio muestra hoy", () => {
+  // BR-110 (2026-12-12, decisión del usuario): `textos` es la base común y solo trae lo que es igual en las dos sucursales
+  // (la promo). Cada clave editable está en alguna de las tres plantillas.
+  it("BR-110: la plantilla de textos trae solo la base común (la promo) con el texto que el sitio muestra hoy", () => {
     const { content } = resolveContent(sheet, emptyFallback);
+    const common = Object.entries(TEXTS).filter(([key]) => key.startsWith("promo."));
 
-    expect(content.texts).toEqual(Object.fromEntries(Object.entries(TEXTS).map(([key, { default: text }]) => [key, text])));
+    expect(content.texts).toEqual(Object.fromEntries(common.map(([key, { default: text }]) => [key, text])));
+  });
+
+  it("BR-110: entre las tres plantillas de textos está cada clave editable", () => {
+    const { content } = resolveContent(sheet, emptyFallback);
+    const covered = new Set([
+      ...Object.keys(content.texts),
+      ...Object.keys(content.textsByBranch.coquimbo ?? {}),
+      ...Object.keys(content.textsByBranch["la-serena"] ?? {}),
+    ]);
+
+    expect(Object.keys(TEXTS).filter((key) => !covered.has(key))).toEqual([]);
   });
 
   it("reproducen el contenido actual del sitio: importarlas en la hoja no cambia nada", () => {
@@ -181,13 +195,23 @@ describe("plantillas CSV de docs/contenido (BR-041, HU-CNT-001)", () => {
     }
   });
 
-  it.each(["coquimbo", "la-serena"] as const)("BR-110: la plantilla de textos de %s trae las claves de la landing con el texto de siempre como borrador", (branch) => {
+  it("BR-110: la plantilla de textos de coquimbo trae las claves de su landing con el texto de siempre como borrador", () => {
     const { content } = resolveContent(sheet, emptyFallback);
     // Los textos del hero de La Serena (`heroserena.*`, BR-114) solo van en su plantilla: Coquimbo no tiene ese hero.
-    const ownsKey = (key: string) => !key.startsWith("promo.") && (branch === "la-serena" || !key.startsWith("heroserena."));
+    const ownsKey = (key: string) => !key.startsWith("promo.") && !key.startsWith("heroserena.");
     const landing = Object.fromEntries(Object.entries(TEXTS).filter(([key]) => ownsKey(key)).map(([key, { default: text }]) => [key, text]));
 
-    expect(content.textsByBranch[branch]).toEqual(landing);
+    expect(content.textsByBranch.coquimbo).toEqual(landing);
+  });
+
+  // BR-110 (2026-12-12): la de La Serena es una propuesta de textos propios, así que no repite los de siempre. Trae las
+  // claves de su landing (sin `hero.lema`, que su portada no muestra) y todas pasan el largo máximo: una que no lo pasara
+  // se descartaría al leerla y faltaría aquí.
+  it("BR-110: la plantilla de textos de la-serena trae las claves de su landing, todas dentro de su largo máximo", () => {
+    const { content } = resolveContent(sheet, emptyFallback);
+    const ownsKey = (key: string) => !key.startsWith("promo.") && key !== "hero.lema";
+
+    expect(Object.keys(content.textsByBranch["la-serena"] ?? {}).sort()).toEqual(Object.keys(TEXTS).filter(ownsKey).sort());
   });
 
   it("BR-090: la plantilla de productos empieza con exactamente las filas del respaldo y puede sumar más", () => {
