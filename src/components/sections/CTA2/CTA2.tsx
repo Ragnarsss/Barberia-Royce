@@ -2,8 +2,10 @@ import { motion, useTransform } from "framer-motion";
 import { Calendar } from "lucide-react";
 import styles from "./CTA2.module.css";
 import { WhatsAppIcon } from "@/components/icons";
-import { PHOTOS } from "@/assets/photos";
+import { PHOTOS, type PictureAsset } from "@/assets/photos";
 import { MotionPhoto } from "@/components/common/Photo/Photo";
+import { useBranch } from "@/branch/useBranch";
+import type { Branch } from "@/config/branches";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useScrollDirection } from "@/hooks/useScrollMotion";
 import { useParallaxProgress, useSlowLayer } from "@/hooks/useParallaxLayers";
@@ -12,9 +14,29 @@ import { useSiteContent, useSiteText } from "@/content/useSiteContent";
 import { useBookingUrl } from "@/branch/useBookingUrl";
 import { scaleIn } from "@/config/animations.config";
 
+/**
+ * La foto de fondo de cada sucursal (ADR-010, nivel 2; La Serena desde BR-121). La de La Serena es oscura y lleva la cara
+ * arriba: sube el encuadre y usa un velo más denso para que el texto se lea.
+ */
+const CTA2_PHOTO = {
+  coquimbo: {
+    photo: PHOTOS.crew,
+    position: undefined,
+    overlay: styles.overlay,
+    alt: "Equipo profesional de barberos de Royce Barbería trabajando en un ambiente moderno y exclusivo",
+  },
+  "la-serena": {
+    photo: PHOTOS.laSerenaSpray,
+    position: "center 12%",
+    overlay: `${styles.overlay} ${styles.overlayDense}`,
+    alt: "Barbero de Royce Barbería La Serena peinando a un cliente con spray",
+  },
+} as const satisfies Record<Branch, { photo: PictureAsset; position: string | undefined; overlay: string; alt: string }>;
+
 export function CTA2() {
   const { business } = useSiteContent();
   const bookingUrl = useBookingUrl();
+  const background = CTA2_PHOTO[useBranch().branch];
   const siteText = useSiteText();
   const { ref, controls } = useScrollAnimation();
   const direction = useScrollDirection();
@@ -34,12 +56,12 @@ export function CTA2() {
           scale: imageScale,
           filter: imageFilter,
         }}
-        photo={PHOTOS.crew}
+        photo={background.photo}
         sizes="100vw"
-        alt="Equipo profesional de barberos de Royce Barbería trabajando en un ambiente moderno y exclusivo"
-        img={{ className: styles.backgroundImage }}
+        alt={background.alt}
+        img={{ className: styles.backgroundImage, style: { objectPosition: background.position } }}
       />
-      <div className={styles.overlay}></div>
+      <div className={background.overlay}></div>
       <motion.div
         className={styles.content}
         ref={ref}

@@ -2863,3 +2863,47 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **Tiempo de build local:** 17 s antes, 12 s después con la caché de variantes.
 - **Pendiente para el cierre:** LCP móvil en producción (criterio 5), tiempo de build en Vercel (criterio 8) y
   `deuda-tecnica-auditor` (criterio 7).
+
+<a id="br-121"></a>
+
+## BR-121 — Fotos y textos propios de La Serena
+
+**Notas de construcción (2026-12-12, rama `refactor/br-144-imagenes`, sobre `BR-144`):**
+- **Fotos:** 11 de la sesión, en `src/assets/photos/la-serena/` con nombre por contenido, reducidas a 2.400 px en el lado
+  mayor (`magick -auto-orient -resize 2400x2400> -strip -quality 90`, de 450 a 925 KB cada una). Las variantes las genera el
+  build (`ADR-012`).
+- **Dónde va cada una (nivel 2 de `ADR-010`):**
+  - Hero móvil: `barber-cutting-client` (`DSC05202`). Es la que precarga `/la-serena` (`lcpPhotos.ts`).
+  - CTA1: `barber-applying-product` (`DSC05235`), la misma en todo ancho. Coquimbo conserva sus dos fotos.
+  - CTA2: `barber-with-spray` (`DSC05249`), con el encuadre arriba (`center 12%`) para que se vea la cara.
+  - Carruseles del hero de escritorio y de Beneficios: 8 fotos que alternan personas, detalle y el local
+    (`laSerenaPhotos.ts`), entre ellas la capa con el logo (`DSC05508`), el fade (`DSC05290`), la navaja (`DSC05406`) y el
+    trofeo (`DSC05372`).
+  - `SocialProof2` no muestra fotos: no hubo nada que cambiar.
+- **`sizes` medidos en el build:** las tarjetas del riel miden 160, 198, 259 y 288 px a 800, 1.100, 1.440 y 1.920 px de
+  ancho (`min(20vw, 18rem)`); las de Beneficios, 240 px en el móvil y de 321 a 491 px desde 769 px
+  (`(min-width: 769px) 31rem, 15rem`). El valor único anterior (`24rem`) sobraba en el riel.
+- **CTA2 en La Serena:** el texto no se leía. El velo fundía hacia `--color-brand-white`, que en La Serena es el café oscuro
+  del texto. El defecto ya existía con la foto de Coquimbo. El velo `.overlayDense` funde hacia `--color-brand-section-bg`,
+  queda transparente sobre la cara y llega antes a la zona del texto.
+- **Test-first:** no. Son cambios de presentación y datos; se ajustaron los tests de render (la foto del hero de La Serena y
+  las fuentes de la precarga en `lcpPreload.test.ts`).
+
+**Verificación local (2026-12-12, `vite preview`):**
+- **Criterio 1:** al recorrer `/la-serena` a 390 y 1.440 px no se descarga ningún archivo de `photos/coquimbo/`. Solo
+  cargan las 11 fotos de La Serena y las de los artistas. Queda fuera la promo de bienvenida, compartida por las dos
+  sucursales.
+- **Criterio 2:** cada foto sale en AVIF y WebP con `width` y `height`. `/la-serena` precarga una sola fuente del hero.
+- **Criterio 3** (capturas de la página con el texto encima, DeepGaze IIE, parte de la atención en el 10 % más caliente):
+
+  | Sección | 390 px | 1.440 px |
+  |---|---|---|
+  | Hero | 54 %, el titular | 78 %, el lettering (las fotos entran con el scroll) |
+  | CTA1 | 52 %, el titular y el botón | 64 %, la cara del barbero y el titular |
+  | CTA2 | 53 %, el titular y la cara | 71 %, el titular |
+
+  El foco cae en el titular o en el sujeto en todas las capturas; nunca en el fondo ni en una ventana. Las capturas y los mapas
+  quedaron fuera del repo, en el equipo del desarrollador.
+- `tsc -b`, `eslint . --max-warnings=0`, 1.694 tests y el build en verde. Dos tests fallan solo con la suite completa por
+  tiempo (`PromoGate` CA-01 y el contraste de Coquimbo a 1.280 px) y pasan solos.
+- **Pendiente:** textos de La Serena (`BR-110`) y revisión en el preview de Vercel.

@@ -140,12 +140,10 @@ describe("las fotos del LCP y sus heroes (BR-144, BR-111, CP-PERF-001)", () => {
   it("cada hero muestra la foto y los sizes de su precarga: el navegador baja un solo archivo", () => {
     const hero = read("../components/sections/Hero/Hero.tsx");
     const laSerena = read("../components/sections/HeroLaSerena/HeroLaSerenaMobile.tsx");
-    const photos = read("../data/laSerenaPhotos.ts");
 
     expect(hero).toMatch(/photo=\{PHOTOS\.barberAtWork\}\s+sizes=\{LCP_SIZES\.homeMobile\}/);
     expect(hero).toMatch(/media: MEDIA\.desktop, photo: PHOTOS\.modelProfile, sizes: LCP_SIZES\.homeDesktop/);
-    expect(laSerena).toMatch(/photo=\{PHOTO\.photo\} sizes=\{LCP_SIZES\.laSerenaMobile\}/);
-    expect(photos).toMatch(/LA_SERENA_PHOTOS[^=]*=\s*\[\s*\{\s*photo: PHOTOS\.laSerenaSalon/);
+    expect(laSerena).toMatch(/photo=\{PHOTOS\.laSerenaHero\}\s+sizes=\{LCP_SIZES\.laSerenaMobile\}/);
   });
 
   it("las precargas de una ruta son excluyentes: una para el móvil y otra desde 769 px", () => {

@@ -6069,7 +6069,7 @@ Criterios de aceptación:
 #### BR-121 — Fotos y textos propios de La Serena
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-110
-- Estado: Propuesta (desbloqueada el 2026-12-12: llegaron las fotos; los textos siguen pendientes y van con `BR-110`)
+- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`, después de `BR-144`; los textos siguen pendientes y van con `BR-110`)
 - Historia de usuario: HU-SUC-002 (CA-01), HU-CNT-002 (CA-04 .. CA-06)
 - RF/RNF: `RF-CNT-010`, `RNF-PERF-004`
 
@@ -6113,6 +6113,11 @@ carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún red
 > así que hace falta la de sus padres (`HU-INFO-007` RN-03). Las fotos de los barberos también tocan `BR-142`.
 >
 > **Autorización (2026-12-12, informada por el usuario):** hay autorización para publicar las fotos de la sesión.
+
+> **Alcance ajustado (2026-12-12):** `SocialProof2` no muestra fotos, así que `DSC05290` y `DSC05406` van a las tarjetas de
+> los carruseles y a `BR-159`. Las tarjetas de los carruseles del hero y de Beneficios usan 8 fotos de la sesión. En CTA2, el
+> velo funde hacia el fondo de la sección: `--color-brand-white` es oscuro en La Serena y dejaba el texto oscuro sobre fondo
+> oscuro (el defecto ya existía con la foto de Coquimbo).
 
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
@@ -7055,7 +7060,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
-| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Propuesta | BR-110 |
+| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | En curso | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |

@@ -2,8 +2,9 @@ import { useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useTransform, type Variants } from "framer-motion";
 import { Calendar, ArrowRight } from "lucide-react";
 import styles from "./CTA1.module.css";
-import { PHOTOS } from "@/assets/photos";
-import { MotionPhoto } from "@/components/common/Photo/Photo";
+import { PHOTOS, type PictureAsset } from "@/assets/photos";
+import { MotionPhoto, type PhotoArt } from "@/components/common/Photo/Photo";
+import type { Branch } from "@/config/branches";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useParallaxProgress, useMiddleLayer, useSlowLayer, useFastLayer } from "@/hooks/useParallaxLayers";
 import { useLenisScrollActive } from "@/hooks/useScrollActive";
@@ -24,10 +25,24 @@ import { assembleOffset, CTA_ASSEMBLE, type AssembleOffsets } from "./ctaAssembl
 import { FixedShape } from "@/components/common/FixedShape/FixedShape";
 
 /**
- * Desde 769 px, la foto propia de esta sección. En el móvil, la del hero de escritorio, que muestra mejor al modelo
- * (BR-061). La de escritorio va primero: gana la primera fuente que coincide.
+ * La foto de cada sucursal (ADR-010, nivel 2). Coquimbo: desde 769 px, la foto propia de esta sección; en el móvil, la
+ * del hero de escritorio, que muestra mejor al modelo (BR-061). La Serena: una foto de su sesión, la misma en todo ancho
+ * (BR-121).
  */
-const CTA_ART = [{ media: MEDIA.desktop, photo: PHOTOS.modelThreeQuarter, sizes: "700px" }] as const;
+const CTA_PHOTO = {
+  coquimbo: {
+    photo: PHOTOS.modelProfile,
+    sizes: "140vw",
+    art: [{ media: MEDIA.desktop, photo: PHOTOS.modelThreeQuarter, sizes: "700px" }],
+    alt: `Modelo con corte premium de ${SITE.name}`,
+  },
+  "la-serena": {
+    photo: PHOTOS.laSerenaProduct,
+    sizes: "(min-width: 769px) 700px, 140vw",
+    art: [],
+    alt: `Barbero de ${SITE.name} La Serena aplicando producto a un cliente`,
+  },
+} as const satisfies Record<Branch, { photo: PictureAsset; sizes: string; art: readonly PhotoArt[]; alt: string }>;
 
 /** Hexágono regular de puntas laterales (232 × 200), como las barras de luz del techo de la barbería (BR-058). */
 const HEXAGON = "M60 3H172L228 100L172 197H60L4 100Z";
@@ -48,7 +63,9 @@ function splitLead(text: string): { lead: string; rest: string } | null {
 }
 
 export function CTA1() {
-  const shapes = CTA_SHAPES_BY_BRANCH[useBranch().branch];
+  const { branch } = useBranch();
+  const shapes = CTA_SHAPES_BY_BRANCH[branch];
+  const ctaPhoto = CTA_PHOTO[branch];
   const bookingUrl = useBookingUrl();
   const siteText = useSiteText();
   const subtitle = siteText("cta1.subtitulo");
@@ -158,10 +175,10 @@ export function CTA1() {
           animate={controls}
           variants={fadeInRight}
           style={imageStyle}
-          photo={PHOTOS.modelProfile}
-          sizes="140vw"
-          art={CTA_ART}
-          alt={`Modelo con corte premium de ${SITE.name}`}
+          photo={ctaPhoto.photo}
+          sizes={ctaPhoto.sizes}
+          art={ctaPhoto.art}
+          alt={ctaPhoto.alt}
         />
       </motion.div>
 

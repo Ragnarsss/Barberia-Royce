@@ -33,5 +33,5 @@ export const LCP_PRELOADS: readonly LcpPreload[] = [
   { route: "home", photo: "barberAtWork", media: `not all and ${MEDIA.desktop}`, sizes: LCP_SIZES.homeMobile },
   { route: "home", photo: "modelProfile", media: MEDIA.desktop, sizes: LCP_SIZES.homeDesktop },
   // En escritorio el hero de La Serena es la secuencia de partículas: no hay foto que precargar.
-  { route: "laSerena", photo: "laSerenaSalon", media: `not all and ${MEDIA.desktop}`, sizes: LCP_SIZES.laSerenaMobile },
+  { route: "laSerena", photo: "laSerenaHero", media: `not all and ${MEDIA.desktop}`, sizes: LCP_SIZES.laSerenaMobile },
 ];

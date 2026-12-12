@@ -14,7 +14,7 @@ import { HERO_SERENA_TIMELINE as T } from "@/config/animations.config";
 import { SITE } from "@/config/constants";
 import { useSiteText } from "@/content/useSiteContent";
 import { BrandLettering } from "@/components/common/BrandLettering/BrandLettering";
-import { LA_SERENA_CARD_SIZES, LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { LA_SERENA_RAIL_SIZES, LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
 import { Photo } from "@/components/common/Photo/Photo";
 import { useBrandParticles } from "./particles/useBrandParticles";
 import { runWhenIdle } from "@/utils/whenIdle";
@@ -265,7 +265,7 @@ function RailTrack({ direction, paused }: { direction: "forward" | "backward"; p
     <div className={`${styles.railTrack} ${direction === "backward" ? styles.backward : ""} ${paused ? styles.paused : ""}`}>
       {RAIL_LOOP.map((image, index) => (
         <figure key={index} className={styles.railCard}>
-          <Photo photo={image.photo} sizes={LA_SERENA_CARD_SIZES} alt="" img={{ style: { objectPosition: image.position } }} />
+          <Photo photo={image.photo} sizes={LA_SERENA_RAIL_SIZES} alt="" img={{ style: { objectPosition: image.position } }} />
         </figure>
       ))}
     </div>
