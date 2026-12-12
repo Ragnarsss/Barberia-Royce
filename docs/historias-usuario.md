@@ -49,6 +49,7 @@ citan.
 | HU-INFO-004 | INFO | Ver productos disponibles | Baja | 2 | 3 | — | Aprobada |
 | HU-INFO-005 | INFO | Resolver dudas frecuentes | Media | 3 | 2 | — | Aprobada |
 | HU-INFO-006 | INFO | Ver el trabajo real de la barbería en sus fotos de Instagram | Media | 4 | 5 | HU-INFO-003 | Propuesta |
+| HU-INFO-007 | INFO | Saber por qué confiar en la barbería antes de reservar | Media | 4 | 5 | HU-INFO-003, HU-SUC-002, HU-CNT-002 | Propuesta |
 | HU-SEO-001 | SEO | Aparecer en búsquedas locales | Alta | 5 | 5 | HU-INFO-002 | Aprobada |
 | HU-EXP-001 | EXP | Sitio rápido y fluido en el celular | Alta | 5 | 8 | — | Aprobada |
 | HU-EXP-002 | EXP | Sitio accesible y respetuoso con el movimiento | Media | 4 | 5 | — | Aprobada |
@@ -69,7 +70,7 @@ citan.
 | Épica | Historias |
 |---|---|
 | Captación y reserva | HU-RES-001 .. HU-RES-004 |
-| Contenido del negocio | HU-INFO-001 .. HU-INFO-005 |
+| Contenido del negocio | HU-INFO-001 .. HU-INFO-007 |
 | Visibilidad local | HU-SEO-001 |
 | Experiencia | HU-EXP-001 .. HU-EXP-004 |
 | Operación | HU-OPS-001 |
@@ -646,6 +647,67 @@ trabajo antes de reservar.
   fotos de banco de imágenes en esta sección.
 - RN-02: Cada foto lleva un texto alternativo; si la publicación no tiene
   descripción, uno genérico («Publicación de Instagram de Royce Barbería»).
+
+---
+
+## HU-INFO-007 - Saber por qué confiar en la barbería antes de reservar
+
+Como cliente que todavía no conoce la barbería, quiero ver en pocos segundos
+qué me promete y qué pruebas lo respaldan (premios, higiene, precisión y
+productos), con fotos reales del local, para decidir reservar sin tener que
+leer mucho.
+
+- Epic: Contenido del negocio
+- Actor / Persona: Cliente
+- Prioridad: Media
+- Estimación: 5 SP
+- Fuente: pedido del usuario (2026-12-12): «algo alusivo a la promesa de valor
+  y aseguraciones de calidad» con las fotos profesionales del local de La
+  Serena (350 fotos entregadas el 2026-11-20), en la landing o en
+  `/nosotros`. Las fotos se eligen con mapas de saliencia para guiar la vista
+  sin cargarla.
+- Dependencias: HU-INFO-003 (misma intención de confianza), HU-SUC-002 (estilo
+  de cada sucursal), HU-CNT-002 (los textos se editan en la hoja), HU-EXP-001
+  (las fotos no pueden costar velocidad).
+- Riesgo: Medio — una promesa que el dueño no puede sostener (un premio que no
+  es de la barbería, una práctica de higiene que no se cumple siempre) daña la
+  confianza en lugar de sumarla; las fotos de personas necesitan su
+  autorización.
+- RF relacionados: RF-INFO-014.
+- RNF impactados: RNF-PERF-004, RNF-A11Y-003, RNF-A11Y-004.
+- Casos de uso relacionados: —
+
+### Criterios de aceptación (Given/When/Then)
+
+- CA-01: Given llego a la sección, When la veo en el celular, Then entiendo la
+  promesa en una frase y veo de tres a cuatro pilares, cada uno con un título
+  corto, una línea de texto y una foto real que lo prueba.
+- CA-02: Given miro la sección, When paso por cada pilar, Then la foto tiene un
+  solo foco (una cara, un gesto, un objeto) y no compite con el texto: el mapa
+  de saliencia de la captura pone el foco en la foto y en el título del pilar,
+  no en el fondo.
+- CA-03: Given la sección termina, When quiero actuar, Then tengo a mano el
+  botón de reservar de mi sucursal.
+- CA-04: Given el dueño cambia un título o un texto de la sección en la hoja,
+  When se publica el contenido, Then el sitio muestra el texto nuevo.
+- CA-05: Given tengo activada la reducción de movimiento, When llego a la
+  sección, Then aparece sin animación de entrada.
+
+### Reglas de negocio asociadas:
+
+- RN-01: Cada pilar se publica solo si el dueño confirma que es cierto y
+  vigente; por ejemplo, «premiados» solo si el premio es de la barbería o de un
+  barbero que trabaja en ella hoy.
+- RN-02: Solo fotos reales del local y del equipo; nada de banco de imágenes.
+- RN-03: Una foto con una persona reconocible se publica solo con su
+  autorización (la de sus padres si es menor de edad).
+
+### Datos:
+
+- Entrada: textos de la sección en la hoja (pestaña de textos de la
+  sucursal); fotos originales del local.
+- Salida: la sección en la landing de la sucursal y en `/nosotros`
+  (decisión del usuario, 2026-12-12: en las dos).
 
 ---
 

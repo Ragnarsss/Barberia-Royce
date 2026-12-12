@@ -6047,7 +6047,7 @@ Criterios de aceptación:
 #### BR-121 — Fotos y textos propios de La Serena
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-110
-- Estado: Bloqueada (fotos y textos del dueño)
+- Estado: Propuesta (desbloqueada el 2026-12-12: llegaron las fotos; los textos siguen pendientes y van con `BR-110`)
 - Historia de usuario: HU-SUC-002 (CA-01), HU-CNT-002 (CA-04 .. CA-06)
 - RF/RNF: `RF-CNT-010`, `RNF-PERF-004`
 
@@ -6059,6 +6059,37 @@ carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún red
 > Si las fotos llegan antes de que `BR-144` esté Hecho, se espera a ese ticket o se usa el script actual y se migran después dentro
 > de `BR-144`.
 
+> **Alcance ajustado (2026-12-12, decisión del usuario):**
+>
+> **Las fotos llegaron.** Es una sesión profesional del local de La Serena: 350 fotos verticales de 3072 × 4608 px (3,5 GB), en
+> `Downloads\wetransfer_royce-space_2026-11-20_0040` del equipo del desarrollador. **No entran todas al repo:** solo las elegidas,
+> como originales reducidos a 2400 px en el lado mayor.
+>
+> **Cómo se eligieron.** Por composición (un solo foco, mirada y gesto hacia el mensaje, espacio limpio para el texto, sin repetir la
+> misma ráfaga) y con mapas de saliencia de DeepGaze IIE. La herramienta está fuera del repo (`AppData\Local\saliency-tools`); la
+> concentración es la parte de la atención que cae en el 10 % más caliente de la foto.
+>
+> | Sección | Foto | Lo que muestra el mapa de saliencia |
+> |---|---|---|
+> | Hero | `DSC05202` (alternativa `DSC05204`) | Las dos caras; el cliente es lo más caliente; 76 % |
+> | CTA1 | `DSC05235` | La cara del barbero y después el producto; 79 % |
+> | SocialProof2 | `DSC05290` (resultado) y `DSC05406` (navaja) | Perfil y fade, 78 %; la navaja en el centro, 59 % |
+> | CTA2 | `DSC05249` (el barbero mira a cámara) | La cara del barbero; 74 % |
+> | Beneficios (`BR-117`) | `DSC05508` (la capa con el logo) | El logo; 83 % |
+>
+> **Descartadas:**
+> - fotos con gorros de Navidad (estacionales);
+> - la lata de una marca ajena;
+> - el barbero apuntando una cámara;
+> - la vitrina como tarjeta, porque la atención se dispersa (47 %);
+> - `DSC05409` y `DSC05518`, por la misma razón.
+>
+> Cada recorte final (móvil y escritorio) se vuelve a pasar por el modelo **sobre una captura de la página**, con el texto encima;
+> la tabla es de la foto completa.
+>
+> **El dueño confirma antes de publicar** la autorización de las personas que aparecen. El cliente del corte parece menor de edad,
+> así que hace falta la de sus padres (`HU-INFO-007` RN-03). Las fotos de los barberos también tocan `BR-142`.
+
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
    el hero, CTA1, SocialProof2, CTA2 y la variante de Beneficios (`BR-117`), por sucursal (nivel 2 de `ADR-010`).
@@ -6067,8 +6098,58 @@ Alcance:
 Criterios de aceptación:
 1. Con La Serena no se ve ninguna foto del local de Coquimbo (HU-SUC-002 CA-01).
 2. Las fotos nuevas cumplen el peso y las dimensiones de `RNF-PERF-004`.
+3. (2026-12-12) Las capturas de cada sección con su foto nueva, a 390 y 1440 px, pasan por el mapa de saliencia y el foco cae en el
+   sujeto de la foto o en el titular, no en el fondo ni en una ventana brillante. Las capturas y los mapas quedan en el registro de
+   construcción.
+4. (2026-12-12) La autorización de las personas que aparecen está confirmada por el dueño, con fecha, en esta ficha.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-121).
+
+#### BR-159 — Sección de promesa y garantías de calidad con fotos reales
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-121 (las fotos elegidas y su autorización), BR-110 (textos por sucursal)
+- Estado: Bloqueada (el dueño confirma qué pilares son ciertos y vigentes)
+- Historia de usuario: HU-INFO-007
+- RF/RNF: `RF-INFO-014` (nuevo), `RNF-PERF-004`, `RNF-A11Y-003`, `RNF-A11Y-004`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario pidió mejorar `/nosotros` o la landing con algo alusivo a la promesa de
+valor y las garantías de calidad, aprovechando la sesión de fotos del local de La Serena. Las fotos traen pruebas concretas
+para cuatro pilares; cada uno tiene su foto, elegida con el mapa de saliencia:
+
+| Pilar | Foto | Lo que muestra el mapa de saliencia |
+|---|---|---|
+| **Premiados** | `DSC05372`, un trofeo «Aconcagua Barber Awards» | El trofeo y su texto; 80 % |
+| **Higiene** | `DSC05406`, guantes negros y navaja | La navaja en el centro; 59 % |
+| **Precisión** | `DSC05290`, el detalle del fade | El perfil y el fade; 78 % |
+| **Productos profesionales** | `DSC05235`, el barbero aplicando producto | La cara y luego el producto; 79 % |
+
+Para el pilar de productos se descartó la foto de la vitrina: la atención se reparte (47 %).
+
+Alcance:
+1. **Dirección visual con la skill `diseno-visual`:** tres direcciones para la sección (la frase de la promesa, los pilares y el
+   botón de reserva), con la variante de cada sucursal. Es mobile-first y lee en menos de 5 segundos: una frase y un título de dos o
+   tres palabras por pilar.
+2. **Dónde va (decisión del usuario, 2026-12-12): en las dos.** Como franja en la landing de La Serena y como sección en
+   `/nosotros`. Es un solo componente con los mismos pilares; cada página decide su encuadre (en la landing, el botón de reserva
+   de La Serena; en `/nosotros`, la marca). Coquimbo la recibe cuando tenga fotos propias de cada pilar; mientras, no la muestra.
+3. **Textos** (frase, títulos y líneas de cada pilar) en la pestaña de textos de la sucursal (`BR-110`), con su respaldo en el repo.
+   Las fotos se registran en el catálogo de `BR-144`.
+4. **Verificación con saliencia:** capturas de la sección a 390 y 1440 px pasadas por DeepGaze IIE. Si el foco cae en el fondo, se
+   cambia el recorte o la foto antes de cerrar.
+5. **Fuera de alcance:** inventar pilares, cifras o testimonios (`HU-INFO-007` RN-01); las reseñas de Google (`BR-052`).
+
+Criterios de aceptación:
+1. La sección muestra la frase, de tres a cuatro pilares con foto real y el botón de reserva de la sucursal (HU-INFO-007 CA-01, CA-03,
+   `CP-INFO-014`).
+2. El mapa de saliencia de las capturas pone el foco en las fotos y en los títulos de los pilares (HU-INFO-007 CA-02). Las capturas y
+   los mapas quedan en el registro.
+3. Cambiar un texto en el respaldo de la hoja lo cambia en la página (HU-INFO-007 CA-04).
+4. Cada pilar publicado tiene la confirmación del dueño anotada con fecha en esta ficha, y cada persona reconocible su autorización
+   (HU-INFO-007 RN-01, RN-03).
+5. Contraste AA del texto sobre cada foto y sin animación con `prefers-reduced-motion` (`RNF-A11Y-003`, `RNF-A11Y-004`). Las fotos
+   cumplen `RNF-PERF-004`, y el LCP móvil de la página no empeora frente a su línea base.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-159).
 
 #### BR-122 — El lettering del dueño en el hero de Coquimbo y en el pie de página
 
@@ -6947,7 +7028,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
-| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Bloqueada | BR-110 |
+| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Propuesta | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
@@ -6982,6 +7063,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 | BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
+| BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Bloqueada | BR-121, BR-110 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
