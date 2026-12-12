@@ -563,6 +563,44 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-130).
 
+#### BR-151 — Fotos rotas de Unsplash en servicios y en los trabajos del equipo
+
+- Prioridad: P0 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-INFO-001, HU-INFO-003
+- RF/RNF: `RF-INFO-001`, `RF-INFO-010`, `RF-CNT-004`
+
+**Origen (2026-12-11, auditoría de imágenes en producción; decisión del usuario el 2026-12-12):** 7 direcciones de
+`images.unsplash.com` responden 404. Son 5 fotos distintas, y algunas se repiten:
+- `/servicios`: `photo-1534438097545-9c89c82d5f7a`, `photo-1599351431653-4c7ff2f9f8b7`,
+  `photo-1621605815854-b7e2c0e0b0f8`, `photo-1622287162716-f311baa16138` y `photo-1621607510918-6c2e45f0c23f`
+  (`src/content/snapshot/services.ts:78, 89, 122, 133, 155`);
+- trabajos de un barbero en su ficha: las dos primeras (`src/content/snapshot/team.ts:61-62`).
+
+Las mismas direcciones están en `docs/contenido/servicios.csv`, `docs/contenido/equipo.csv` y en la hoja de producción.
+Las otras 26 direcciones de Unsplash del respaldo responden 200 (comprobado el 2026-12-12).
+
+**Causa:** Unsplash retiró esas fotos. Nada en el build ni en los tests comprueba que una imagen externa siga
+existiendo, y la tarjeta de servicio usa la foto como `background-image` (`ServicesPage.tsx:87`), así que la falla
+no se ve como un error: la tarjeta queda sin foto.
+
+**Arreglo:**
+1. Reemplazar las 5 fotos por fotos de Unsplash que respondan 200 y correspondan al servicio. Es temporal, como en
+   `BR-090`, hasta las fotos propias de `BR-008`. Se cambian en la hoja (pestañas `servicios` y `equipo`), en los dos
+   CSV de `docs/contenido/` y en el respaldo (`src/content/snapshot/`), con los mismos valores en los tres lugares.
+2. Fuera de alcance:
+   - el respaldo visual cuando una foto externa falla y la validación de hosts contra la CSP (ticket aparte);
+   - el LCP de `/servicios`.
+
+Criterios de aceptación:
+1. Las 33 direcciones de imagen del respaldo y de las pestañas `servicios`, `equipo` y `productos` de la hoja
+   responden 200 (comprobado con `curl`, registrado en el registro de construcción).
+2. En producción, `/servicios` y la ficha de cada barbero no hacen ninguna petición de imagen con respuesta 404
+   (pestaña Network).
+3. Los tests de contenido (`contentWiring.test.tsx`) siguen pasando con el respaldo nuevo (`CP-CNT-004`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-151).
+
 ### Épica C — Robustez y errores
 
 #### BR-019 — Error boundaries con `react-error-boundary` y `PageError`
@@ -2409,6 +2447,97 @@ Criterios de aceptación:
 2. `npm run test:run`, `npm run lint` y `npm run build` pasan, y el contenido que produce el build es idéntico al de
    antes: se compara el módulo `virtual:site-content` generado con y sin el cambio (`RNF-MANT-001`).
 3. `calidad-codigo-auditor` sobre `src/content/` sin hallazgos de diseño abiertos, o cada uno anotado con su motivo.
+
+#### BR-152 — Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo
+
+- Prioridad: P1 · Esfuerzo: S · Depende de: — (coordinar con `BR-153`, que agrega la columna `proveedor`)
+- Estado: Bloqueada (el dueño confirma el precio de venta, qué productos se publican y si se pueden usar las fotos de
+  Agiva)
+- Historia de usuario: HU-INFO-004 (CA-01, RN-02, RN-03)
+- RF/RNF: `RF-INFO-002`, `RF-CNT-004`, `RNF-PERF-004`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario entregó el catálogo 2026 del proveedor Agiva en PDF
+(`Mayor-Catalogo_Agiva_2026_.pdf`, 21 páginas). Trae 26 productos:
+- 8 ceras;
+- 2 polvos;
+- 2 sprays;
+- un gel;
+- una espuma;
+- 4 de cuidado capilar y técnica;
+- 2 de barba;
+- 6 colonias.
+
+Cada producto tiene nombre, línea o número, presentación (175 ml, 20 g…), atributos (fijación, acabado), descripción,
+precio detalle y precio por más de 12 unidades. Las colonias traen además su perfil de fragancia.
+
+Hoy la pestaña `productos` tiene 50 filas de prueba con fotos de stock de otras marcas (`BR-090`), que se reemplazan
+antes de publicar el catálogo real.
+
+Alcance:
+1. **Extraer el texto del PDF** a `docs/contenido/proveedores/agiva-2026.csv`, con todos los campos del catálogo, para
+   que sirva de fuente revisable. Se extrae del texto del PDF, no se copia a mano. Lleva una fila por producto y
+   todas las columnas, incluidas las que el sitio todavía no usa.
+2. **Mapear a la pestaña `productos`** (`id`, `nombre`, `descripcion`, `precio`, `categoria`, `imagen`, `activo`,
+   `orden` y `proveedor` de `BR-153`):
+   - nombre de producto, no de catálogo (por ejemplo «Orange Strong Aqua Wax»);
+   - una descripción de 200 caracteres como máximo (`schemas.ts`);
+   - el precio que confirme el dueño;
+   - el `color` de la paleta de `BR-154` según el envase, si `BR-154` ya fijó la paleta. Si no, queda en el CSV del
+     proveedor y se copia a la hoja con `BR-154`.
+3. **Categorías:** se agrega `Colonias` a `PRODUCT_CATEGORIES` y al esquema. El resto se asigna así: Styling para las
+   ceras, polvos, sprays, gel y espuma; Cuidado para el capilar y la técnica; Barba para el aceite; Kits para el set.
+   El dueño confirma la asignación.
+4. **Fotos:**
+   - Con permiso del dueño, se sacan del PDF en la mayor resolución disponible y entran por el flujo de `BR-144`
+     (originales en `src/assets/photos/products/agiva/`).
+   - Sin permiso, el producto se publica con el respaldo de nombre y precio del panal.
+5. **Respaldo:** `src/content/snapshot/products.ts` pasa a 6 productos reales de Agiva, uno o dos por categoría, en
+   lugar de los 6 de prueba.
+
+Fuera de alcance: el rediseño de la presentación del catálogo (ticket aparte, a decidir).
+
+Criterios de aceptación:
+1. Las filas de Agiva se leen sin avisos con el lector del sitio (`src/content/schemas.ts`), y en `/productos` no queda
+   ningún producto de prueba de `BR-090` (HU-INFO-004 CA-01).
+2. Ningún precio publicado es el precio por más de 12 unidades: un test compara el CSV del proveedor con la pestaña y
+   falla si coincide con la columna mayorista (HU-INFO-004 RN-02).
+3. Ninguna foto de Agiva entra al repo sin el permiso del dueño, anotado con fecha en esta ficha (HU-INFO-004 RN-03).
+4. `/productos` en producción muestra los productos con el filtro `Colonias` funcionando (`CP-INFO-002`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-152).
+
+#### BR-153 — Proveedor de cada producto y filtro por proveedor
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: — (`BR-152` trae los primeros datos reales; `BR-124` rediseña los filtros
+  de La Serena)
+- Estado: Propuesta
+- Historia de usuario: HU-INFO-004 (CA-04, CA-05)
+- RF/RNF: `RF-INFO-012` (nuevo), `RF-INFO-002`, `RNF-A11Y-002`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario pidió poder indicar de qué proveedor es cada producto y
+filtrar por proveedor. Hoy `Product` (`src/types/product.types.ts`) no tiene marca, y los filtros de `/productos` son
+solo categoría y texto.
+
+Alcance:
+1. **La hoja:** se agrega la columna obligatoria `proveedor` (texto corto, por ejemplo «Agiva») en la pestaña
+   `productos`, en `docs/contenido/productos.csv` y en `docs/contenido-hoja.md`. La lee `readProducts` y pasa a
+   `Product.supplier`. El usuario aprobó la columna el 2026-12-12.
+2. **La ficha** del producto muestra el proveedor junto al nombre, en las dos sucursales.
+3. **El filtro:** es una fila de proveedores que se combina con la categoría y la búsqueda (la lógica de filtrado
+   queda fuera del componente de página, como pide `BR-150`). Solo aparece si hay dos o más proveedores, y es
+   operable con teclado como los chips de categoría.
+4. **Respaldo y pruebas:** el respaldo lleva `proveedor` en cada producto. Los tests usan un respaldo de prueba con dos
+   proveedores.
+
+Criterios de aceptación:
+1. Con dos proveedores, elegir uno deja solo sus productos y respeta la categoría y el texto (HU-INFO-004 CA-05,
+   `CP-INFO-012`).
+2. Con un solo proveedor no se muestra el filtro (HU-INFO-004 CA-05).
+3. La ficha muestra el proveedor (HU-INFO-004 CA-04).
+4. Una fila sin `proveedor` se rechaza con un aviso del lector, como las demás columnas obligatorias (`CP-INFO-012`).
+5. El filtro es operable con teclado y anuncia el número de resultados como el filtro de categoría (`RNF-A11Y-002`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-153).
 
 ### Épica L — Prueba social real
 
@@ -4847,6 +4976,69 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-123).
 
+#### BR-154 — Ficha de producto en tres planos
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-152 (productos y fotos reales), BR-144 (flujo de imágenes)
+- Estado: Bloqueada (fotos de producto con permiso del dueño; `BR-152`)
+- Historia de usuario: HU-INFO-004 (CA-06)
+- RF/RNF: `RF-INFO-013` (nuevo), `RF-INFO-011`, `RNF-PERF-004`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-A11Y-004`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario quiere romper la monotonía de las tarjetas de producto.
+Trajo de referencia la ficha de un producto diseñada "en tres planos" en lugar de plana:
+1. un fondo de color sólido propio del producto;
+2. el nombre en letras gigantes detrás;
+3. el producto recortado, sin fondo, al frente y montado sobre las letras.
+
+Debajo va un panel claro con el precio y las variantes. El catálogo de Agiva (`BR-152`) se presta para esto: cada cera
+tiene su color y su número (naranja 01, azul marino 02, verde 03…), y las fotos son de estudio sobre fondo blanco,
+fáciles de recortar.
+
+> **Decisión del usuario (2026-12-12):** el diseño en tres planos va **en la ficha** del producto (`ProductDialog`),
+> no en el listado. El panal de Coquimbo (`BR-067`) y la grilla de La Serena (`BR-124`) no cambian. El usuario acepta
+> recortar fotos a mano.
+
+Alcance:
+1. **Dirección visual con la skill `diseno-visual`:** tres direcciones dentro del esquema de tres planos y la
+   variante de cada sucursal, antes de tocar código. Incluye el movimiento de entrada (planos que llegan con un
+   desfase) y su versión con `prefers-reduced-motion`.
+2. **Fotos recortadas:**
+   - PNG con fondo transparente como original, en `src/assets/photos/products/<proveedor>/`;
+   - variantes WebP con alfa, y AVIF si `BR-144` lo adopta, generadas en el build;
+   - un procedimiento documentado para recortar (herramienta y criterios de borde y sombra), para que se pueda
+     repetir con fotos nuevas.
+3. **Color del producto:**
+   > **Decisión del usuario (2026-12-12):** columna `color` en la pestaña `productos`, con un nombre de una
+   > **paleta cerrada** extraída de los colores de los envases del catálogo.
+
+   - **La paleta** sale de los colores de las páginas 3 a 20 del PDF de Agiva. Propuesta inicial: `naranja`,
+     `azul-marino`, `verde`, `negro`, `rojo`, `turquesa`, `celeste`, `dorado`, `magenta`, `arena`, `morado`, `cafe`
+     y `plata`. Se ajusta al medir los envases.
+   - Cada nombre es un token en `src/styles/tokens/`, con su color de fondo y su color de texto con contraste AA.
+     Nunca hay hex en los módulos ni en la hoja (`ADR-002`).
+   - **La columna es opcional.** Un nombre fuera de la paleta se rechaza con un aviso del lector, y un producto
+     sin `color` usa el color neutro de la sucursal. Se documenta en `docs/contenido-hoja.md` con la lista de
+     nombres válidos.
+   - Se verifica el contraste del nombre y del texto sobre cada color (`RNF-A11Y-003`).
+4. **`ProductDialog`:** arma los tres planos cuando el producto tiene foto recortada. El nombre gigante es texto real
+   y decorativo (`aria-hidden`), y el nombre accesible sigue en el título del diálogo. Sin foto recortada, la ficha
+   queda como hoy.
+
+Fuera de alcance: el listado (`BR-067`, `BR-124`), variantes de color seleccionables y botón de compra (`BR-009`).
+
+Criterios de aceptación:
+1. La ficha de un producto con foto recortada se ve en tres planos en las dos sucursales, y la de uno sin foto
+   recortada se ve como antes (HU-INFO-004 CA-06, `CP-INFO-013`).
+2. Foco, Escape y lectura del título funcionan igual que en `CP-INFO-011` (`RNF-A11Y-002`).
+3. El texto sobre cada color de fondo cumple el contraste AA (`RNF-A11Y-003`); con `prefers-reduced-motion` no hay
+   animación de entrada (`RNF-A11Y-004`).
+4. Cada foto recortada cumple el peso de `RNF-PERF-004` y la ficha no agrega peticiones antes de abrirse
+   (`CP-PERF-004`).
+5. Capturas a 390 y 1440 px de tres productos de colores distintos, aprobadas por el usuario en el preview.
+6. Un test recorre la paleta y falla si un color no tiene su token en `src/styles/tokens/` o si su texto no cumple
+   AA sobre su fondo. Una fila de la hoja con un `color` fuera de la paleta se rechaza con un aviso del lector.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-154).
+
 ### Épica M — Multi-sucursal
 
 Coquimbo y La Serena en la misma app y el mismo dominio, cada una con su
@@ -6539,6 +6731,10 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
 | BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
+| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | Propuesta | — |
+| BR-152 | Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo | J | P1 | S | Bloqueada | — |
+| BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
+| BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

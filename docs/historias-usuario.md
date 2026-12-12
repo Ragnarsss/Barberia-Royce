@@ -505,6 +505,14 @@ ver reseñas de otros clientes, para confiar antes de reservar.
 > ven al pasar el cursor o enfocar, y la foto, la categoría y la descripción en
 > la ficha que abre cada producto. CA-02 sigue igual: los filtros reacomodan el
 > panal.
+>
+> Actualizada (2026-12-12, decisión del usuario): el catálogo deja de ser de
+> prueba (`BR-090`) y pasa a los productos reales de los proveedores, empezando
+> por el catálogo 2026 de Agiva (26 productos, `BR-152`). Cada producto declara
+> su proveedor, y se puede filtrar por proveedor (`BR-153`). Se suman CA-04 y
+> CA-05 y RN-02 y RN-03. La ficha del producto pasa a un diseño en tres
+> planos (CA-06, `BR-154`); el usuario eligió aplicarlo en la ficha y no en el
+> listado, así que `BR-067` y `BR-124` no cambian.
 
 Como cliente, quiero ver los productos que vende la barbería con su
 precio, para saber qué puedo comprar en el local.
@@ -517,7 +525,7 @@ precio, para saber qué puedo comprar en el local.
 - Dependencias: Ninguna.
 - Riesgo: Medio — hoy los precios están en formato de dólares (`$25`), las
   imágenes son de Unsplash y el botón "Comprar" no hace nada.
-- RF relacionados: RF-INFO-002.
+- RF relacionados: RF-INFO-002, RF-INFO-011, RF-INFO-012, RF-INFO-013.
 - RNF impactados: RNF-PERF-004.
 - Casos de uso relacionados: CU-INFO-001.
 
@@ -531,15 +539,32 @@ precio, para saber qué puedo comprar en el local.
   que el texto del botón promete (decisión en `BR-009`).
   - Resuelto (2026-10-15, `BR-009`): no hay acción de compra; Given entro a
     `/productos`, When veo un producto, Then no hay ningún botón «Comprar».
+- CA-04 (2026-12-12): Given abro la ficha de un producto, When se muestra,
+  Then veo su proveedor (marca) junto al nombre.
+- CA-05 (2026-12-12): Given el catálogo tiene productos de dos o más
+  proveedores, When elijo un proveedor, Then veo solo sus productos, y el
+  filtro se combina con la categoría y la búsqueda sin recargar la página.
+  Con un solo proveedor no se muestra el filtro.
+- CA-06 (2026-12-12, decisión del usuario): Given abro la ficha de un
+  producto con foto recortada, When se muestra, Then la veo en tres planos:
+  un fondo del color del producto, su nombre en letras grandes detrás y la
+  foto recortada al frente, montada sobre el nombre. El precio y los
+  atributos van en un panel aparte. Sin foto recortada, la ficha conserva la
+  presentación actual. El listado (panal o grilla) no cambia.
 
 ### Reglas de negocio asociadas:
 
 - RN-01: No se muestra un botón que no hace nada.
+- RN-02 (2026-12-12): El sitio muestra solo el precio de venta al público de
+  la barbería; nunca el precio mayorista del catálogo del proveedor.
+- RN-03 (2026-12-12): Las fotos de un proveedor se usan solo con el permiso
+  del dueño (el repositorio es público).
 
 ### Datos:
 
-- Entrada: categoría y texto de búsqueda.
-- Salida: `src/data/productsData.ts`.
+- Entrada: categoría, proveedor y texto de búsqueda.
+- Salida: pestaña `productos` de la hoja (`ADR-008`), con su respaldo en
+  `src/content/snapshot/products.ts`.
 
 ---
 
