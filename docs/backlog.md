@@ -6879,6 +6879,10 @@ Alcance:
 2. **Imágenes optimizadas:** las fotos (de 1,4 a 1,9 MB en PNG) se publican en `src/assets/optimized/` en AVIF/WebP
    con varios anchos, con `width` y `height`, y ninguna pesa más de 300 KB (`RNF-PERF-004`).
 3. Solo cambia La Serena: con Coquimbo, las secciones se ven igual que hoy.
+
+> **Alcance ajustado (2026-12-12, `BR-144`):** `src/assets/optimized/` ya no existe. El original va en
+> `src/assets/photos/la-serena/`, se registra en `src/assets/photos.ts` con `?w=…&as=picture` y se muestra con `<Photo>`; el
+> build genera las variantes AVIF y WebP (`ADR-012`). El límite de 300 KB sigue aplicando a cada variante.
 4. Se definen el texto alternativo de cada foto y, si aparecen personas reconocibles, que el dueño tenga su permiso.
 
 Criterios de aceptación:

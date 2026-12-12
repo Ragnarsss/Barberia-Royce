@@ -38,6 +38,22 @@ cambian los anchos en `photos.ts`; no se agrega otra entrada. Ojo: `laSerenaProd
 de La Serena, y `laSerenaTrophy`, `laSerenaFade` y `laSerenaRazor` salen en los carruseles. Conviene decidir con el
 usuario si se repiten en la misma página.
 
+### Si hace falta otra foto de la sesión
+
+Las 350 fotos de la sesión del local de La Serena (WeTransfer del 2026-11-20, 3072 × 4608 px, 3,5 GB) están en
+`C:\Users\Cristian\Downloads\wetransfer_royce-space_2026-11-20_0040` del equipo del desarrollador. **No entran todas al
+repo:** solo la elegida, y así:
+
+1. **Elegir:** un solo foco, la mirada o el gesto hacia el mensaje, espacio limpio para el texto y nada repetido de la misma
+   ráfaga. Pásala por la saliencia antes de decidir. Descartadas desde `BR-121`: gorros de Navidad, la lata de una marca
+   ajena, el barbero apuntando una cámara y la vitrina (la atención se dispersa).
+2. **Reducir el original** a 2400 px en el lado mayor, con nombre en inglés por contenido:
+   `magick <DSC…>.jpg -auto-orient -resize 2400x2400> -strip -quality 90 src/assets/photos/la-serena/<nombre>.jpg`.
+3. **Registrarla** en `src/assets/photos.ts` con un import `?w=<anchos>&as=picture` y una clave en `PHOTOS`.
+4. **Mostrarla** con `<Photo photo={PHOTOS.<clave>} sizes="…" alt="…" />`, con `sizes` medidos sobre el ancho real.
+
+El cliente del corte parece menor de edad, así que su foto necesita la autorización de sus padres (`HU-INFO-007` RN-03).
+
 ## 4. Trampas conocidas
 
 - **Colores en La Serena:** `--color-brand-white` es café oscuro, porque el «blanco» de Coquimbo es el color de texto de La

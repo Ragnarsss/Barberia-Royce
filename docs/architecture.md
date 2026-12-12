@@ -48,7 +48,8 @@ src/
   data/                   contenido estático del negocio
   types/                  tipos
   styles/                 global.css, reset.css, tokens/
-  assets/                 imágenes originales + optimized/ (AVIF/WebP)
+  assets/                 photos.ts (catálogo), lcpPhotos.ts, photos/<coquimbo|la-serena|artists>/ (originales) y
+                          brand/ (SVG); las variantes AVIF/WebP las genera el build (ADR-012)
 vite-plugins/             plugins de Vite: la hoja (BR-040, ADR-008), el <head> de cada ruta (BR-140) y los íconos
                           e imágenes para compartir (BR-137)
 public/                   robots.txt, sitemap.xml y manifest (los íconos y las imágenes para compartir los genera el build)
