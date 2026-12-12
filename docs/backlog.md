@@ -5698,7 +5698,9 @@ Criterios de aceptación:
 #### BR-110 — Textos por sucursal: una pestaña para cada landing
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-042, BR-106
-- Estado: En curso (código hecho en la rama `feat/br-110-textos-por-sucursal`; faltan el `gid` de `textos-la-serena` y que el dueño escriba los textos de La Serena)
+- Estado: Hecho (2026-12-12; código en `feat/br-110-textos-por-sucursal` → master, PR #62; textos de La Serena en
+  `docs/br-110-textos-la-serena` → master, PR #123; verificado en producción el 2026-12-12). Ver el
+  [registro](registro-construccion.md#br-110).
 - Historia de usuario: HU-CNT-002 (CA-04 .. CA-06)
 - RF/RNF: `RF-CNT-010`, `RNF-CONF-003`, `RNF-DATOS-002`
 
@@ -6077,7 +6079,8 @@ Criterios de aceptación:
 #### BR-121 — Fotos y textos propios de La Serena
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-110
-- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`, después de `BR-144`; los textos siguen pendientes y van con `BR-110`)
+- Estado: Hecho (2026-12-12, ramas `refactor/br-144-imagenes` y `fix/br-121-velo-cta2` → master, PR #120 y #121; textos con
+  `BR-110`, PR #123; verificado en producción el 2026-12-12). Ver el [registro](registro-construccion.md#br-121).
 - Historia de usuario: HU-SUC-002 (CA-01), HU-CNT-002 (CA-04 .. CA-06)
 - RF/RNF: `RF-CNT-010`, `RNF-PERF-004`
 
@@ -6122,6 +6125,9 @@ carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún red
 >
 > **Autorización (2026-12-12, informada por el usuario):** hay autorización para publicar las fotos de la sesión.
 
+> **Criterio 3 (2026-12-12, decisión del usuario):** se cierra con la tabla de resultados de la saliencia en el registro;
+> las capturas y los mapas no entran al repo.
+
 > **Alcance ajustado (2026-12-12):** `SocialProof2` no muestra fotos, así que `DSC05290` y `DSC05406` van a las tarjetas de
 > los carruseles y a `BR-159`. Las tarjetas de los carruseles del hero y de Beneficios usan 8 fotos de la sesión. En CTA2, el
 > velo funde hacia el fondo de la sección: `--color-brand-white` es oscuro en La Serena y dejaba el texto oscuro sobre fondo
@@ -6145,7 +6151,7 @@ Criterios de aceptación:
 #### BR-159 — Sección de promesa y garantías de calidad con fotos reales
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-121 (las fotos elegidas y su autorización), BR-110 (textos por sucursal)
-- Estado: Propuesta (desbloqueada el 2026-12-12; espera a `BR-121` y `BR-110`)
+- Estado: Propuesta (desbloqueada el 2026-12-12: `BR-121` y `BR-110` están Hecho)
 
 > **Pilares (2026-12-12, decisión del usuario):** el trofeo es de la barbería y por ahora se publican los cuatro pilares.
 > Si el dueño retira alguno, se quita de la hoja sin tocar el código.
@@ -7061,7 +7067,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-106 | Portada partida y portadas básicas de cada sucursal | M | P1 | M | Hecho | BR-103 .. BR-105 |
 | BR-107 | Equipo de La Serena: tarjetas rectangulares en carrusel | M | P2 | M | Hecho | BR-103, BR-104 |
 | BR-108 | Enredaderas laterales del tema La Serena | M | P2 | M | Hecho | BR-104 |
-| BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | En curso | BR-042, BR-106 |
+| BR-110 | Textos por sucursal: una pestaña para cada landing | M | P2 | M | Hecho | BR-042, BR-106 |
 | BR-111 | Rendimiento y SEO de las portadas: lo que dejó la auditoría de la épica M | M | P2 | M | Hecho | BR-106, BR-133 |
 | BR-112 | Verde hoja mate para los hover y los contornos del tema La Serena | M | P2 | XS | En curso | BR-104 |
 | BR-113 | Tema La Serena «Taller verde»: serif de display, verde hoja como marca y café de apoyo | M | P2 | M | Hecho | BR-104, BR-112 |
@@ -7072,7 +7078,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
-| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | En curso | BR-110 |
+| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Hecho | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
