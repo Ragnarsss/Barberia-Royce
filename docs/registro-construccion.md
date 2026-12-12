@@ -2928,3 +2928,41 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - `tsc -b`, `eslint . --max-warnings=0`, 1.694 tests y el build en verde. Dos tests fallan solo con la suite completa por
   tiempo (`PromoGate` CA-01 y el contraste de Coquimbo a 1.280 px) y pasan solos.
 - **Pendiente:** textos de La Serena (`BR-110`) y revisión en el preview de Vercel.
+
+**Cierre (2026-12-12, producción):**
+- **Criterio 1:** al recorrer `/la-serena` a 390 y 1.440 px no se descarga ninguna foto de `photos/coquimbo/`. La promo de
+  bienvenida, compartida por las dos sucursales, queda fuera.
+- **Criterio 3:** la tabla de saliencia de arriba. Por decisión del usuario, las capturas y los mapas no entran al repo.
+  Después del ajuste del velo (PR #121), CTA2 se volvió a revisar a 390 y 1.440 px y el usuario aprobó la captura.
+- **Criterio 4:** el usuario informó la autorización el 2026-12-12.
+- **Textos:** los de La Serena ya se ven en producción (`BR-110`).
+
+<a id="br-110"></a>
+
+## BR-110 — Textos por sucursal: una pestaña para cada landing
+
+**Notas de construcción (2026-12-12, cierre):**
+- **El código** (lectura de `textos-coquimbo` y `textos-la-serena`, y el orden sucursal → `textos` → valor del código) se
+  integró con el PR #62. Faltaban el `gid` de `textos-la-serena` y los textos de La Serena.
+- **Textos de La Serena:** por decisión del usuario, el desarrollador escribió una propuesta en
+  `docs/contenido/textos-la-serena.csv`, apoyada en las fotos de la sesión (`BR-121`). El usuario la pegó en la hoja y la
+  volvió a publicar. No incluye `hero.lema`, que solo muestra la portada de Coquimbo.
+- **`textos.csv`** quedó solo con la promo (`promo.*`), que es lo único igual en las dos sucursales. Las demás claves ya
+  estaban en las pestañas de sucursal, que tienen prioridad, así que desde `textos` no se veían. La guía de la hoja lo
+  explica y `contentWiring.test.tsx` cambió de regla: la base común trae solo la promo; entre las tres plantillas está cada
+  clave; la de La Serena trae sus claves dentro del largo máximo.
+- **Problema encontrado:** el CI del PR #123 falló porque antes de subir no se corrió `contentWiring.test.tsx`, que
+  todavía exigía las plantillas completas con los textos de siempre.
+- **Test-first:** no; son datos y plantillas. El test de plantillas se ajustó a la regla nueva.
+
+**Verificación (2026-12-12):**
+- Build contra una hoja local servida con los CSV: las nueve pestañas se leen sin avisos y los textos se ven a 390 y
+  1.440 px.
+- Producción (`https://barberiaroyce.cl`):
+  - **Criterio 1:** `/la-serena` muestra sus textos («Tu estilo, en manos expertas.», «Agenda tu hora en La Serena.»,
+    «¿Listo para tu próximo corte?»), en móvil y escritorio.
+  - **Criterio 3:** `/` con Coquimbo elegida sigue con sus textos de siempre.
+  - Los textos llegan sin reconstruir, porque el navegador vuelve a leer la hoja (`BR-047`).
+- **Criterios 2, 4 y 5:** los cubren `resolveContent.test.ts` y el e2e de la hoja local.
+- **Hoja:** la pestaña `textos` publicada repetía `promo.activa` en las cuatro filas de la promo. El usuario volvió a
+  importar `docs/contenido/textos.csv` y a publicar; quedó con sus cuatro claves (verificado el 2026-12-12).
