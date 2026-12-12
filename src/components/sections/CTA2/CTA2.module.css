@@ -61,18 +61,25 @@
 }
 
 /*
- * La Serena (BR-121): su foto es oscura y lleva la cara del barbero arriba. El velo queda transparente sobre la cara y
- * llega antes y más denso a la zona del texto. Funde hacia el fondo de la sección y no hacia --color-brand-white, que en
+ * La Serena (BR-121): su foto es oscura y lleva la cara del barbero arriba. El velo deja ver la foto y aclara solo detrás del
+ * texto, con un óvalo suave. Funde hacia el fondo de la sección y no hacia --color-brand-white, que en
  * La Serena es oscuro (el «blanco» de Coquimbo es su color de texto) y dejaba el texto oscuro sobre fondo oscuro.
  */
 .overlayDense {
-  background: linear-gradient(
-    to bottom,
-    transparent 8%,
-    color-mix(in srgb, var(--color-brand-section-bg) 70%, transparent) 32%,
-    color-mix(in srgb, var(--color-brand-section-bg) 88%, transparent) 50%,
-    var(--color-brand-section-bg) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse 70% 38% at 50% 50%,
+      color-mix(in srgb, var(--color-brand-section-bg) 80%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand-section-bg) 40%, transparent) 60%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 30%,
+      color-mix(in srgb, var(--color-brand-section-bg) 25%, transparent) 50%,
+      color-mix(in srgb, var(--color-brand-section-bg) 70%, transparent) 85%,
+      var(--color-brand-section-bg) 100%
+    );
 }
 
 .content {

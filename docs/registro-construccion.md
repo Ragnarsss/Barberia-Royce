@@ -2886,6 +2886,9 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **CTA2 en La Serena:** el texto no se leía. El velo fundía hacia `--color-brand-white`, que en La Serena es el café oscuro
   del texto. El defecto ya existía con la foto de Coquimbo. El velo `.overlayDense` funde hacia `--color-brand-section-bg`,
   queda transparente sobre la cara y llega antes a la zona del texto.
+- **Ajuste del velo (2026-12-12, rama `fix/br-121-velo-cta2`):** en producción, el velo tapaba casi toda la foto. Ahora es un
+  óvalo suave detrás del texto (80 % del fondo en el centro) más un degradado que se vuelve denso solo cerca del borde
+  inferior. El usuario aprobó la captura a 390 y 1.440 px, y el test de contraste de `/la-serena` pasa.
 - **Test-first:** no. Son cambios de presentación y datos; se ajustaron los tests de render (la foto del hero de La Serena y
   las fuentes de la precarga en `lcpPreload.test.ts`).
 
