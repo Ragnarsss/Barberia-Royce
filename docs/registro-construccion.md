@@ -2964,5 +2964,5 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
   - **Criterio 3:** `/` con Coquimbo elegida sigue con sus textos de siempre.
   - Los textos llegan sin reconstruir, porque el navegador vuelve a leer la hoja (`BR-047`).
 - **Criterios 2, 4 y 5:** los cubren `resolveContent.test.ts` y el e2e de la hoja local.
-- **Pendiente en la hoja (dato, no código):** en la pestaña `textos`, las cuatro filas de la promo dicen `promo.activa`. El
-  sitio descarta las sobrantes y usa los textos del código, que coinciden. El usuario corrige las claves.
+- **Hoja:** la pestaña `textos` publicada repetía `promo.activa` en las cuatro filas de la promo. El usuario volvió a
+  importar `docs/contenido/textos.csv` y a publicar; quedó con sus cuatro claves (verificado el 2026-12-12).
