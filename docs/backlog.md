@@ -567,7 +567,7 @@ Criterios de aceptación:
 #### BR-151 — Fotos rotas de Unsplash en servicios y en los trabajos del equipo
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: —
-- Estado: En curso (2026-12-12, rama `fix/br-151-fotos-rotas-unsplash`)
+- Estado: Hecho (2026-12-12, rama `fix/br-151-fotos-rotas-unsplash` → master, PR #119)
 - Historia de usuario: HU-INFO-001, HU-INFO-003
 - RF/RNF: `RF-INFO-001`, `RF-INFO-010`, `RF-CNT-004`
 
@@ -7077,7 +7077,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-148 | Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint | H | P2 | M | Propuesta | BR-145, BR-146 |
 | BR-149 | Coreografía de scroll de las secciones grandes en hooks de escena | H | P2 | L | Propuesta | — |
 | BR-150 | Servicios y Preguntas frecuentes: las páginas componen y no calculan | H | P2 | M | Propuesta | — |
-| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | En curso | — |
+| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | Hecho | — |
 | BR-152 | Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo | J | P1 | S | Bloqueada | — |
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
