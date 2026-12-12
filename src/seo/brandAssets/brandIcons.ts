@@ -4,11 +4,11 @@ import { brandMarkInSquare } from "./brandArt";
 /**
  * Los íconos del sitio, desde el monograma vectorial (BR-137, RF-SEO-004): dorado sobre el fondo oscuro (decisión del
  * usuario, 2026-12-06). Aquí está el dibujo de cada variante como SVG; `vite-plugins/brandAssetsPlugin.ts` lo pasa a PNG
- * e ICO con `sharp`. Nada de esto se guarda en el repo: si cambia `logo-RB.svg` (y con él `brandMarkPaths.ts`), cambian
+ * e ICO con `sharp`. Nada de esto se guarda en el repo: si cambia `brand/logo-rb.svg` (y con él `brandMarkPaths.ts`), cambian
  * todos los íconos.
  */
 export const BRAND_ICON_COLORS = {
-  /** El dorado de `src/assets/logo-RB.svg` (un test lo compara con el archivo). */
+  /** El dorado de `src/assets/brand/logo-rb.svg` (un test lo compara con el archivo). */
   mark: "#c8a746",
   /** El fondo de Coquimbo, el mismo de la barra del navegador y del manifest. */
   background: BRANCH_THEME_COLOR.coquimbo,

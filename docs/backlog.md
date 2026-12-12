@@ -1543,7 +1543,7 @@ Criterios de aceptación:
 
 - Prioridad: P1 · Esfuerzo: L · Depende de: — (coordinar con `BR-011`, En curso, que toca el preload del LCP; y con
   `BR-142` para las fotos de los artistas)
-- Estado: Propuesta
+- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`)
 - Historia de usuario: no aplica — deuda técnica de mantenibilidad y rendimiento, sin cambios visibles.
 - RF/RNF: `RNF-MANT-005`, `RNF-PERF-004`, `RNF-PERF-001`, `RNF-MANT-003`
 
@@ -1601,6 +1601,14 @@ Alcance:
    - Se adopta AVIF (como primer `<source>`, con WebP de respaldo) solo si pesa al menos un 15 % menos con la misma
      nitidez y el LCP no empeora.
 7. **Limpieza:** borrar `dref.png`, `lettering.png` y `royce-barber-logo*`.
+
+> **Alcance ajustado (2026-12-12, durante la implementación):**
+> - **AVIF se adopta** para todas las fotos: con calidad 55 iguala o mejora la nitidez de WebP 80 y pesa entre un 25 y un
+>   41 % menos (tabla en `ADR-012`).
+> - **Los originales de Nico OG, Almighty y Platense se borraron** (decisión del usuario, sin copia en git). Sus fuentes
+>   pasan a ser los WebP de 800 px que se servían, hasta que el dueño vuelva a mandar las fotos (`BR-142`).
+> - `vite-imagetools` 10 es la última versión para Vite 7, y `sharp` sube a 0.35 para que haya una sola copia.
+> - Sin el optimizador final, los íconos se codifican con paleta en `brandAssetsPlugin`.
 
 Fuera de alcance:
 - corregir los `sizes` de CTA1 y SocialProof1 en el móvil;
@@ -7070,7 +7078,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
-| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
+| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | En curso | — |
 | BR-145 | `heroComplete` sale de `sections/`: `common/` no depende de una sección | H | P2 | XS | Propuesta | — |
 | BR-146 | `DrawnIcon` pasa a una ubicación compartida | H | P2 | XS | Propuesta | — |
 | BR-147 | `BookingLink`: un solo componente para el enlace de reserva | H | P1 | S | Propuesta | — |

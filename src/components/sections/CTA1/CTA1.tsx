@@ -2,11 +2,8 @@ import { useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useTransform, type Variants } from "framer-motion";
 import { Calendar, ArrowRight } from "lucide-react";
 import styles from "./CTA1.module.css";
-import cta700w from "@/assets/optimized/cta1_model_700w.webp";
-import cta1400w from "@/assets/optimized/cta1_model_1400w.webp";
-import profile842w from "@/assets/optimized/hero_model_left_profile_842w.webp";
-import profile1060w from "@/assets/optimized/hero_model_left_profile_1060w.webp";
-import profile1684w from "@/assets/optimized/hero_model_left_profile_1684w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { MotionPhoto } from "@/components/common/Photo/Photo";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useParallaxProgress, useMiddleLayer, useSlowLayer, useFastLayer } from "@/hooks/useParallaxLayers";
 import { useLenisScrollActive } from "@/hooks/useScrollActive";
@@ -25,6 +22,12 @@ import { CTA_SHAPES_BY_BRANCH } from "./ctaShapes";
 import { AssemblePiece } from "./AssemblePiece";
 import { assembleOffset, CTA_ASSEMBLE, type AssembleOffsets } from "./ctaAssemble";
 import { FixedShape } from "@/components/common/FixedShape/FixedShape";
+
+/**
+ * Desde 769 px, la foto propia de esta sección. En el móvil, la del hero de escritorio, que muestra mejor al modelo
+ * (BR-061). La de escritorio va primero: gana la primera fuente que coincide.
+ */
+const CTA_ART = [{ media: MEDIA.desktop, photo: PHOTOS.modelThreeQuarter, sizes: "700px" }] as const;
 
 /** Hexágono regular de puntas laterales (232 × 200), como las barras de luz del techo de la barbería (BR-058). */
 const HEXAGON = "M60 3H172L228 100L172 197H60L4 100Z";
@@ -149,28 +152,17 @@ export function CTA1() {
         >
           <FixedShape shape={shapes.imageHexagonForeground} />
         </motion.div>
-        <motion.picture
+        <MotionPhoto
           className={`${styles.ctaImage} ${animating}`}
           initial="hidden"
           animate={controls}
           variants={fadeInRight}
           style={imageStyle}
-        >
-          {/* Escritorio (desde 769 px): la foto propia de esta sección. Va primero: gana la primera fuente que coincide */}
-          <source
-            media={MEDIA.desktop}
-            srcSet={`${cta700w} 700w, ${cta1400w} 1400w`}
-            sizes="700px"
-            type="image/webp"
-          />
-          {/* Móvil: la foto del Hero de escritorio, que muestra mejor al modelo (BR-061); son los mismos archivos del Hero */}
-          <source
-            srcSet={`${profile842w} 842w, ${profile1060w} 1060w, ${profile1684w} 1684w`}
-            sizes="140vw"
-            type="image/webp"
-          />
-          <img src={profile842w} alt={`Modelo con corte premium de ${SITE.name}`} loading="lazy" width="700" height="667" />
-        </motion.picture>
+          photo={PHOTOS.modelProfile}
+          sizes="140vw"
+          art={CTA_ART}
+          alt={`Modelo con corte premium de ${SITE.name}`}
+        />
       </motion.div>
 
       <div className={styles.container} ref={ref}>

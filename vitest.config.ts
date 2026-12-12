@@ -2,13 +2,15 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { siteContentPlugin } from "./vite-plugins/siteContentPlugin";
+import { photoPipeline } from "./vite-plugins/photoPipeline";
 
 // Configuración propia de tests: no hereda los plugins de build de
-// vite.config.ts (optimización de imágenes, CSS asíncrono), que no aportan
-// nada al probar y hacen más lenta cada corrida.
+// vite.config.ts (prerender, íconos), que no aportan nada al probar y hacen
+// más lenta cada corrida. Sí las fotos (BR-144): los componentes reciben el
+// mismo <picture> que en el sitio.
 export default defineConfig({
   // El módulo virtual `virtual:site-content` (con el respaldo) tiene que existir también en los tests.
-  plugins: [react(), siteContentPlugin()],
+  plugins: [react(), siteContentPlugin(), photoPipeline()],
   // Los tests no leen `.env`: tienen que dar lo mismo en cualquier máquina, tengas o no las variables de analítica o de
   // la hoja en tu archivo local (BR-046). Cada test que necesita una variable la define él (`vi.stubEnv`).
   envDir: false,

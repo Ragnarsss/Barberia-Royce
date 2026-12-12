@@ -5,6 +5,8 @@ import { SITE } from "@/config/constants";
 import { useSiteText } from "@/content/useSiteContent";
 import { BrandLettering } from "@/components/common/BrandLettering/BrandLettering";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { LCP_SIZES } from "@/assets/lcpPhotos";
+import { Photo } from "@/components/common/Photo/Photo";
 import { useLenisReady } from "@/hooks/useLenisContext";
 import { useNeonLoaderDone } from "@/loader/neonLoader";
 import { useHeroCompleteJump } from "./heroComplete";
@@ -39,14 +41,8 @@ export function HeroLaSerenaMobile() {
     <section ref={sectionRef} className={styles.hero} aria-labelledby="hero-la-serena-title">
       {/* La foto queda fuera de la entrada animada: se pinta en cuanto llega, detrás del letrero (es el LCP del móvil). */}
       <div className={styles.photo}>
-        <img
-          src={PHOTO.src}
-          alt={`Interior de ${SITE.name} en La Serena`}
-          width={874}
-          height={583}
-          loading="eager"
-          fetchPriority="high"
-        />
+        {/* La precarga del build pide el mismo archivo (src/assets/lcpPhotos.ts, BR-144) */}
+        <Photo photo={PHOTO.photo} sizes={LCP_SIZES.laSerenaMobile} priority alt={`Interior de ${SITE.name} en La Serena`} />
       </div>
 
       <motion.div

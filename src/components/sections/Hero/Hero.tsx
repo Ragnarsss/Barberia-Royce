@@ -2,11 +2,9 @@ import { motion, useReducedMotion, useTransform } from "framer-motion";
 import { useCallback } from "react";
 import styles from "./Hero.module.css";
 import { HERO_BENEFITS_VIEW_DATA } from "@/data/heroData.tsx";
-import heroImage842w from "@/assets/optimized/hero_model_left_profile_842w.webp";
-import heroImage1060w from "@/assets/optimized/hero_model_left_profile_1060w.webp";
-import heroImage1684w from "@/assets/optimized/hero_model_left_profile_1684w.webp";
-import heroMobile780w from "@/assets/optimized/hero_mobile_780w.webp";
-import heroMobile1170w from "@/assets/optimized/hero_mobile_1170w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { LCP_SIZES } from "@/assets/lcpPhotos";
+import { MotionPhoto } from "@/components/common/Photo/Photo";
 
 import { useParallaxProgress, useBackgroundLayer, useMiddleLayer, useForegroundLayer, useFastLayer } from "@/hooks/useParallaxLayers";
 import { useLenisReady, useRefreshLenis } from "@/hooks/useLenisContext";
@@ -23,6 +21,9 @@ import { BrandLettering } from "@/components/common/BrandLettering/BrandLetterin
 import { HERO_ZOOM, HERO_ZOOM_ORIGIN } from "./heroZoom";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { MEDIA } from "@/config/breakpoints";
+
+/** La foto de escritorio del hero (desde 769 px), antes que la del móvil: gana la primera fuente que coincide. */
+const HERO_ART = [{ media: MEDIA.desktop, photo: PHOTOS.modelProfile, sizes: LCP_SIZES.homeDesktop }] as const;
 
 /** Cómo se dibuja el filo de luz de las diagonales: una constante, para que no sea un objeto nuevo en cada render. */
 const HERO_EDGE_DRAW = edgeDraw(0.35);
@@ -164,33 +165,19 @@ export function Hero() {
         />
       )}
 
-      {/* Imagen del modelo - <picture> tag para SEO con parallax y responsive images */}
-      <motion.picture className={styles.heroImageSEO} style={heroImageStyle}>
-        {/* Escritorio (desde 769 px): la foto a media pantalla. Va primero: gana la primera fuente que coincide */}
-        <source
-          media={MEDIA.desktop}
-          srcSet={`${heroImage842w} 842w, ${heroImage1060w} 1060w, ${heroImage1684w} 1684w`}
-          sizes="(max-width: 1400px) 50vw, 842px"
-          type="image/webp"
-        />
-        {/* Móvil: foto a pantalla completa como fondo (BR-061). El mismo <picture> elige el archivo, no se baja otro. */}
-        <source
-          srcSet={`${heroMobile780w} 780w, ${heroMobile1170w} 1170w`}
-          sizes="100vw"
-          type="image/webp"
-        />
-        <motion.img
-          src={heroMobile780w}
-          alt={`Barbero profesional mostrando corte moderno premium en ${SITE.name}`}
-          loading="eager"
-          fetchPriority="high"
-          width="842"
-          height="925"
-          onLoad={handleImageLoad}
-          // Llena su caja en todo tamaño: el encuadre (object-fit y punto de enfoque) lo pone el CSS (BR-093)
-          style={{ width: "100%", height: "100%" }}
-        />
-      </motion.picture>
+      {/* La foto del LCP (BR-061): en el móvil cubre toda la portada; desde 769 px, la del modelo a media pantalla. Un
+          solo <picture> elige el archivo, y la precarga del build pide el mismo (src/assets/lcpPhotos.ts, BR-144). */}
+      <MotionPhoto
+        className={styles.heroImageSEO}
+        style={heroImageStyle}
+        photo={PHOTOS.barberAtWork}
+        sizes={LCP_SIZES.homeMobile}
+        art={HERO_ART}
+        priority
+        alt={`Barbero profesional mostrando corte moderno premium en ${SITE.name}`}
+        // Llena su caja en todo tamaño: el encuadre (object-fit y punto de enfoque) lo pone el CSS (BR-093)
+        img={{ onLoad: handleImageLoad, style: { width: "100%", height: "100%" } }}
+      />
 
       <div className={styles.container}>
         <div className={styles.content}>

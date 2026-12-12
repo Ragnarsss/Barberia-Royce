@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BREAKPOINTS, MEDIA } from "@/config/breakpoints";
+import { LCP_PRELOADS } from "@/assets/lcpPhotos";
 
 // BR-024 (RNF-MANT-004, ADR-009): CSS mobile-first con un solo conjunto de cortes.
 const src = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,9 +71,10 @@ describe("Breakpoints mobile-first (BR-024, RNF-MANT-004)", () => {
     expect(scriptViolations('const SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 560px";')).toEqual([]);
   });
 
-  it("las precargas de index.html tampoco usan max-width: la de móvil es el complemento (`not all and …`) de la de escritorio", () => {
+  it("las precargas del LCP tampoco usan max-width: la de móvil es el complemento (`not all and …`) de la de escritorio", () => {
+    // Las escribe el build desde LCP_PRELOADS (BR-144); index.html suma los `media` que tenga escritos.
     const indexHtml = readFileSync(resolve(src, "../index.html"), "utf8");
-    const medias = [...indexHtml.matchAll(/\bmedia="([^"]*)"/g)].map(([, media]) => media);
+    const medias = [...[...indexHtml.matchAll(/\bmedia="([^"]*)"/g)].map(([, media]) => media), ...LCP_PRELOADS.map(({ media }) => media)];
 
     expect(medias.length).toBeGreaterThan(0);
     expect(medias.filter((media) => /max-(width|height)/.test(media))).toEqual([]);

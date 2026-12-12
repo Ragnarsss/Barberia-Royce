@@ -2,10 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import tailwindcss from "@tailwindcss/vite";
-import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 import { siteContentPlugin } from "./vite-plugins/siteContentPlugin";
 import { routeHeadPlugin } from "./vite-plugins/routeHeadPlugin";
 import { brandAssetsPlugin } from "./vite-plugins/brandAssetsPlugin";
+import { photoPipeline } from "./vite-plugins/photoPipeline";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -18,25 +18,8 @@ export default defineConfig({
     routeHeadPlugin(),
     // Íconos e imágenes para compartir, generados desde el logo vectorial y las sucursales (BR-137)
     brandAssetsPlugin(),
-    // Optimización automática de imágenes en build
-    ViteImageOptimizer({
-      // PNG optimization
-      png: {
-        quality: 80, // Compresión moderada (balance calidad/tamaño)
-      },
-      // JPEG optimization (si hay JPG en el futuro)
-      jpeg: {
-        quality: 85,
-      },
-      // WebP generation (formato moderno, -60-80% tamaño)
-      webp: {
-        lossless: false,
-        quality: 80, // Buena calidad con gran compresión
-      },
-      // Cache para acelerar rebuilds
-      cache: true,
-      cacheLocation: '.cache/image-optimizer',
-    }),
+    // Las variantes de cada foto, generadas al construir y codificadas una sola vez (BR-144, ADR-012)
+    photoPipeline(),
   ],
   resolve: {
     alias: {

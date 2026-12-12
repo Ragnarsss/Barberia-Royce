@@ -9,8 +9,8 @@ import { BenefitCard } from "./BenefitCard";
 import { FocusText } from "@/components/common/FocusText/FocusText";
 import { PIN_TITLE_END, photoLift, photoScale as pinnedPhotoScale, ramp } from "./reveal";
 import { CardCarousel } from "@/components/common/CardCarousel/CardCarousel";
-import barberBack954w from "@/assets/optimized/barber_background_954w.webp";
-import barberBack1908w from "@/assets/optimized/barber_background_1908w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { MotionPhoto } from "@/components/common/Photo/Photo";
 
 /**
  * «Estilo que te acompaña» (BR-064), fiel al Figma «Beneficios v2»: fondo charcoal, franja roja diagonal y la foto
@@ -61,25 +61,15 @@ export function Benefits() {
     <div ref={pinRef} className={`${styles.pin} ${pinned ? styles.pinned : ""}`}>
       <section id="benefits" className={styles.benefits} ref={sectionRef}>
         <div className={styles.imageBackground}>
-          <motion.picture
+          <MotionPhoto
             className={styles.photoMotion}
             data-photo-motion
             style={reducedMotion ? undefined : { scale: photoScale, y: photoY }}
-          >
-            <source
-              srcSet={`${barberBack954w} 954w, ${barberBack1908w} 1908w`}
-              sizes="(max-width: 768px) 100vw, (max-width: 1400px) 45vw, 954px"
-              type="image/webp"
-            />
-            <img
-              src={barberBack954w}
-              alt="Barbero profesional trabajando"
-              className={styles.backgroundImage}
-              loading="lazy"
-              width="954"
-              height="1304"
-            />
-          </motion.picture>
+            photo={PHOTOS.barberBack}
+            sizes="(max-width: 768px) 100vw, (max-width: 1400px) 45vw, 954px"
+            alt="Barbero profesional trabajando"
+            img={{ className: styles.backgroundImage }}
+          />
         </div>
         {/* Franja roja diagonal entre el contenido y la foto: entra en diagonal con el scroll y se asienta */}
         <motion.div

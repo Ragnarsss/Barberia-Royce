@@ -25,18 +25,24 @@
   transition: filter 0.3s ease-out;
 }
 
-/* ✅ SEO: Nueva clase para <img> tag con alt text */
-.backgroundImage {
+/* La foto de fondo: el <picture> ocupa la sección y lleva la escala y el brillo con el scroll (BR-144) */
+.backgroundPicture {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
   z-index: 0;
   will-change: transform, filter;
   transition: filter 0.3s ease-out;
+}
+
+.backgroundImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
 }
 
 .overlay {

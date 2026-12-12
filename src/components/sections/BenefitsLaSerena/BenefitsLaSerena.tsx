@@ -5,7 +5,8 @@ import { BENEFITS_SERENA_TIMELINE as T } from "@/config/animations.config";
 import { SITE } from "@/config/constants";
 import { useSiteText } from "@/content/useSiteContent";
 import { benefitsList, type Benefit } from "@/data/benefitsData";
-import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { LA_SERENA_CARD_SIZES, LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { Photo } from "@/components/common/Photo/Photo";
 import { usePinnedScene } from "@/hooks/usePinnedScene";
 import { DrawnIcon } from "../Benefits/DrawnIcon";
 import { fitsViewport } from "./fitsViewport";
@@ -148,7 +149,7 @@ export function BenefitsLaSerena() {
           <div className={styles.track}>
             {STRIP.map((photo, index) => (
               <figure key={index} className={styles.photo}>
-                <img src={photo.src} alt="" width={874} height={583} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
+                <Photo photo={photo.photo} sizes={LA_SERENA_CARD_SIZES} alt="" img={{ style: { objectPosition: photo.position } }} />
               </figure>
             ))}
           </div>

@@ -331,7 +331,7 @@ describe("HeroLaSerena en el móvil (BR-138)", () => {
     const { container } = renderHero();
     const photo = container.querySelector("section img");
 
-    expect(photo).toHaveAttribute("src", LA_SERENA_PHOTOS[0].src);
+    expect(photo).toHaveAttribute("src", LA_SERENA_PHOTOS[0].photo.img.src);
     expect(photo).toHaveAttribute("loading", "eager");
     expect(photo).toHaveAttribute("fetchpriority", "high");
     expect(photo?.getAttribute("alt")).toMatch(/La Serena/);

@@ -2815,3 +2815,51 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **Criterio 1:** las 29 direcciones de imagen distintas del respaldo y de los CSV, y las 29 de las pestañas publicadas `servicios`, `equipo` y `productos` (la misma hoja que lee producción, `2PACX-…`), responden 200 con `curl`. No quedan direcciones de las 5 fotos retiradas.
 - **Criterio 2:** el build de producción anterior traía las direcciones viejas incrustadas y las pedía antes de leer la hoja. El build que sale del merge incrusta el respaldo nuevo.
 - **Criterio 3:** `contentWiring.test.tsx` y los tests de `src/content` y `src/pages` pasan; el CI del PR #119 en verde (lint, tipos, tests y build).
+
+<a id="br-144"></a>
+
+## BR-144 — Imágenes: originales ordenados, variantes generadas en el build y prueba de AVIF
+
+**Notas de construcción (2026-12-12, rama `refactor/br-144-imagenes`):**
+- **Carpetas:** `src/assets/brand/` (los tres SVG) y `src/assets/photos/{coquimbo,la-serena,artists}/`, con nombres por
+  contenido: `hero_mobile.png` → `coquimbo/barber-at-work.png`, `hero_model_left_profile.png` → `coquimbo/model-profile.png`,
+  `cta1_model.png` → `coquimbo/model-three-quarter.png`, `barber_back.png` → `coquimbo/barber-back.png`, `cta2_crew.png` →
+  `coquimbo/crew.png`, `royce_cqbo.png` → `coquimbo/salon.png`, `royce_ls.png` → `la-serena/salon.png`,
+  `social_proof_1.png` → `artists/drefquila.png`. Se borraron `optimized/`, `royce-barber-logo.png`,
+  `scripts/optimize-images.js`, `npm run optimize:images` y `vite-plugin-image-optimizer`.
+- **Originales perdidos:** `almighty.png`, `nico_og.png` y `platense_jugadores.png` estaban sin seguimiento en git y se
+  borraron por pedido del usuario antes de saber que eran los originales del bento de La Serena. Sus fuentes son los WebP
+  de 800 px (721 en Nico OG) que se servían.
+- **Catálogo y componente:** `src/assets/photos.ts` (`PHOTOS`), `<Photo>`/`MotionPhoto` y `src/assets/lcpPhotos.ts`. Se
+  migraron Hero, CTA1, CTA2, Benefits, SocialProof1, BranchPicker, WelcomePromo, HeroLaSerenaMobile, los dos carruseles de
+  La Serena (`laSerenaPhotos.ts`) y el bento de artistas (`laSerenaArtists.ts`). CTA2 animaba la `<img>`; ahora anima el
+  `<picture>` (`.backgroundPicture`) y la `<img>` lo llena.
+- **Carruseles de La Serena:** `sizes="874px"`. Las tarjetas recortan la foto con `cover` en una caja alta: manda el alto,
+  no el ancho. Se revisa con las fotos verticales de `BR-121`.
+- **`model-profile`:** el original mide 1.672 px; el script lo agrandaba a 1.684. Ahora la variante grande es de 1.672.
+- **Problemas encontrados:**
+  - `vite-imagetools` 11 y 12 piden Vite 8: se usa la 10.
+  - Dos versiones de `sharp` en el mismo proceso (`ERR_DLOPEN_FAILED` en los tests que construyen el sitio): `sharp` del
+    proyecto sube a 0.35.6 y queda una sola copia. Con 0.35, `sharp.OverlayOptions` se importa como tipo.
+  - El código del módulo de cada foto sale minificado en producción (`sources={…}`): el lector acepta las dos formas.
+  - Sin el optimizador final, los íconos PNG pesaban de 2,5 a 5 veces más. `brandAssetsPlugin` los codifica con paleta y
+    quedan por debajo de producción (`favicon.ico` 3.179 → 1.438 bytes; `web-app-manifest-512x512.png` 5.513 → 4.720).
+- **Test-first:** sí para la lógica pura de la precarga (`src/seo/lcpPreload.test.ts`, en rojo antes de implementar) y
+  para la regla del catálogo (`imageAttributes.test.ts`). `<Photo>` se cubre con los tests de render de cada sección. El
+  viejo `src/test/lcpPreload.test.ts`, que comparaba `index.html` con el código, se reemplazó.
+
+**Verificación local (2026-12-12, `vite preview` contra `https://barberiaroyce.cl`):**
+- **Criterio 1:** el build codifica cada variante una vez (AVIF 55 y WebP 80). WebP total 1.469 KB (antes 1.446 KB con doble
+  compresión); AVIF total 1.027 KB.
+- **Criterio 2:** `imageAttributes.test.ts` falla si un archivo importa una imagen fuera de `photos.ts` o si hay imágenes
+  sueltas en `src/assets/`. Se probó el patrón con imports que debe rechazar y aceptar.
+- **Criterio 3:** capturas de `/` y `/la-serena` a 390 (DPR 3), 769 (DPR 2), 1280 (DPR 1) y 1440 px (DPR 2), y de la promo
+  de bienvenida en los cuatro anchos: entre 0 y 207 píxeles distintos de millones (`compare -fuzz 6%`). Cada `<img>` usa
+  el mismo archivo o uno mayor: las diferencias de `naturalWidth` son el original de 1.672 px y fotos de un solo ancho que
+  ahora llevan `srcset`. Todas se sirven en AVIF.
+- **Criterio 4:** `/` precarga dos fuentes excluyentes y `/la-serena` una de La Serena; `/servicios`, ninguna
+  (`lcpPreload.test.ts` y el HTML construido).
+- **Criterio 6:** tabla de AVIF en `ADR-012`.
+- **Tiempo de build local:** 17 s antes, 12 s después con la caché de variantes.
+- **Pendiente para el cierre:** LCP móvil en producción (criterio 5), tiempo de build en Vercel (criterio 8) y
+  `deuda-tecnica-auditor` (criterio 7).

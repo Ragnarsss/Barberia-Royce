@@ -35,45 +35,13 @@
 
     <!-- Performance: Fonts self-hosted, Google Fonts removido -->
 
-    <!-- Performance: Preload de la imagen del LCP (BR-011).
-         Mismo srcset y sizes que el <picture> del Hero, para que el navegador
-         descargue exactamente el mismo archivo y no dos. Si cambias uno,
-         cambia el otro. Solo para la portada de Coquimbo: data-route-preload
-         hace que el build lo deje únicamente en su HTML (BR-111). -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-      data-route-preload="home"
-      media="not all and (min-width: 769px)"
-      imagesrcset="/src/assets/optimized/hero_mobile_780w.webp 780w, /src/assets/optimized/hero_mobile_1170w.webp 1170w"
-      imagesizes="100vw"
-    />
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-      data-route-preload="home"
-      media="(min-width: 769px)"
-      imagesrcset="/src/assets/optimized/hero_model_left_profile_842w.webp 842w, /src/assets/optimized/hero_model_left_profile_1060w.webp 1060w, /src/assets/optimized/hero_model_left_profile_1684w.webp 1684w"
-      imagesizes="(max-width: 1400px) 50vw, 842px"
-    />
-    <!-- La foto del local, LCP del hero de La Serena en el móvil (BR-138), solo en el HTML de /la-serena (BR-111).
-         Mismo archivo que LA_SERENA_PHOTOS[0] (src/data/laSerenaPhotos.ts); un test los compara. -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-      data-route-preload="laSerena"
-      media="not all and (min-width: 769px)"
-      href="/src/assets/optimized/branch_la_serena_874w.webp"
-    />
+    <!-- Performance: precarga de la foto del LCP de cada ruta (BR-011, BR-111, BR-144). La escribe el build desde
+         src/assets/lcpPhotos.ts, con los mismos archivos y sizes que el <picture> de cada hero, y la deja solo en el
+         HTML de su ruta. No se copia a mano: en npm run dev no hay precarga. -->
+    <!-- lcp-preloads -->
     <!-- Letrero de neón de entrada (BR-054, BR-057, BR-123): se pinta antes del JavaScript, colgado sobre una pared de
          ladrillo; src/loader/neonLoader.ts lo apaga cuando la primera página ya está pintada. Los trazados son los de
-         src/assets/neon-name.svg (un test exige que coincidan). Sin scripts en línea: la CSP solo permite estilos. -->
+         src/assets/brand/neon-name.svg (un test exige que coincidan). Sin scripts en línea: la CSP solo permite estilos. -->
     <style id="neon-loader-css">
       /* Tiempos: copia de NEON_LOADER en neonLoader.ts (un test los compara). Colores: valores de los tokens. */
       #neon-loader {

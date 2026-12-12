@@ -5,7 +5,8 @@ import { promoStripIn } from "@/config/animations.config";
 import { trackEvent, trackReserve } from "@/analytics/track";
 import { useSiteContent, useSiteText } from "@/content/useSiteContent";
 import { useBookingUrl } from "@/branch/useBookingUrl";
-import photo from "@/assets/optimized/cta1_model_700w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { Photo } from "@/components/common/Photo/Photo";
 import styles from "./WelcomePromo.module.css";
 
 interface WelcomePromoProps {
@@ -52,7 +53,8 @@ export const WelcomePromo = ({ onClose }: WelcomePromoProps) => {
       closeLabel="Cerrar la promoción"
     >
       <motion.div className={styles.photo} {...strip(0)}>
-        <img src={photo} alt="" width="700" height="700" />
+        {/* La cinta de arriba en el móvil; desde 769 px, la primera columna (30 % del diálogo). Sale al abrir la página. */}
+        <Photo photo={PHOTOS.modelThreeQuarter} sizes="(min-width: 769px) 20rem, 100vw" alt="" img={{ loading: "eager" }} />
       </motion.div>
 
       <motion.div className={styles.headline} {...strip(1)}>

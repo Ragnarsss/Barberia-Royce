@@ -21,7 +21,7 @@ usuario ni formularios que envíen datos.
 | Estilos | CSS Modules + tokens CSS en `src/styles/tokens/` (ADR-002) |
 | Animación y scroll | `framer-motion` 12, `lenis` |
 | Iconos y fuentes | `lucide-react`, Montserrat self-hosted (`@fontsource/montserrat`) |
-| Imágenes | `sharp` (`scripts/optimize-images.js`, solo WebP: el AVIF pesaba más) + `vite-plugin-image-optimizer` |
+| Imágenes | `vite-imagetools` 10 (variantes AVIF y WebP generadas en el build, ADR-012) y `sharp` 0.35 (íconos e imágenes para compartir) |
 | Calidad | ESLint 9 (flat config), commitizen. Tests y CI: `BR-029`, `BR-030` |
 | Rendimiento | `@lhci/cli` (`lighthouserc.json`), `vite-bundle-visualizer` |
 | Hosting | Vercel (ADR-003, `BR-002`) |
@@ -571,6 +571,63 @@ No hay gestor de estado global (ADR-004).
   rutas con parámetros (`/servicios/:id`), que este esquema de un archivo por ruta no cubre; o que Vercel cambie cómo
   sirve `404.html`.
 
+### ADR-012 — Fotos: un original por foto y variantes generadas en el build
+
+> **Estado: decidido por el usuario el 2026-12-11** (`BR-144`, que sube a P1) **e implementado el 2026-12-12.** El
+> usuario pidió que las imágenes se manejen «de forma limpia y profesional» antes de que lleguen las fotos de La Serena.
+
+- **Contexto:** `src/assets/` mezclaba originales PNG, los SVG de la marca y una carpeta `optimized/` con WebP que
+  `scripts/optimize-images.js` generaba a mano desde una lista fija y que se commiteaban. Los nombres eran de la sección
+  donde se usó la foto la primera vez, no de lo que muestra. Cada WebP se codificaba dos veces con pérdida (el script con
+  calidad 85 y `vite-plugin-image-optimizer` con 80), cada componente armaba su `<picture>` y la precarga del LCP se
+  copiaba a mano en `index.html`.
+- **Decisión:**
+  1. **Un original por foto**, en `src/assets/photos/<coquimbo | la-serena | artists>/`, nombrado en inglés por lo que
+     muestra (`barber-at-work.png`, `salon.png`). Los SVG de la marca, en `src/assets/brand/`.
+  2. **Catálogo único:** `src/assets/photos.ts` es el único archivo que importa una imagen. Cada import pide sus anchos
+     (`?w=780;1170&as=picture`) y recibe el `<picture>` ya armado (`PHOTOS`).
+  3. **Variantes en el build con `vite-imagetools`** (`vite-plugins/photoPipeline.ts`, compartido con `vitest.config.ts`):
+     cada variante se codifica una sola vez desde el original, en **AVIF calidad 55** y **WebP calidad 80** de respaldo.
+     La herramienta aplica una sola calidad a todos los formatos; el plugin envuelve su paso de codificación para dar a
+     cada formato la suya. Las variantes quedan en caché en `node_modules/.cache/imagetools`.
+  4. **Componente `<Photo>`** (`src/components/common/Photo/`, y `MotionPhoto` para framer-motion): pone las `<source>`
+     de cada formato (y de cada foto de dirección de arte), `width`, `height`, `loading`, `fetchpriority` y
+     `decoding`. Sin clase propia, el `<picture>` usa `display: contents` y no cambia el diseño.
+  5. **La precarga del LCP sale del catálogo:** `src/assets/lcpPhotos.ts` lista la foto, el `media` y los `sizes` de
+     cada ruta; los heroes usan esos mismos `sizes`. `routeHeadPlugin` busca en el build el módulo de cada foto,
+     traduce sus marcas `__VITE_ASSET__…__` a los nombres finales y escribe las `<link rel="preload">` en el marcador
+     `<!-- lcp-preloads -->` (lógica pura en `src/seo/lcpPreload.ts`). Se precarga el primer formato (AVIF).
+  6. **Íconos:** sin el optimizador final, `brandAssetsPlugin` codifica los PNG con paleta. Pesan menos que antes.
+- **Prueba de AVIF** (2026-12-12, `sharp`, disimilitud SSIM de ImageMagick contra el original reducido al mismo ancho;
+  menos es mejor). Se eligió la calidad AVIF más baja que iguala o mejora a WebP 80 en las cuatro fotos:
+
+  | Foto (ancho) | WebP 80 | AVIF 55 | Diferencia | Disimilitud WebP 80 / AVIF 55 |
+  |---|---|---|---|---|
+  | `barber-at-work` (780, LCP móvil `/`) | 32,0 KB | 24 KB | −25 % | 610 / 515 |
+  | `model-profile` (1060, LCP escritorio `/`) | 118,2 KB | 72 KB | −39 % | 1474 / 716 |
+  | `la-serena/salon` (874, LCP móvil `/la-serena`) | 68,1 KB | 40 KB | −41 % | 1069 / 984 |
+  | `model-three-quarter` (700, CTA1) | 43,7 KB | 28 KB | −36 % | 1579 / 681 |
+
+  Todas superan el 15 % que pedía el ticket con igual o mejor nitidez. En el build, las 23 variantes AVIF suman 1.027 KB
+  contra 1.469 KB de las WebP (−30 %). La conclusión de `BR-011` («el AVIF pesaba más») comparaba AVIF 80 con WebP 80,
+  que no es la misma nitidez.
+- **Alternativas descartadas:**
+  - **Seguir con el script y `optimized/`:** copias generadas a mano que se desactualizan del original.
+  - **Un servicio de imágenes** (optimización de Vercel, Cloudinary): una dependencia externa con costo por uso, para unas
+    pocas decenas de fotos.
+  - **Un plugin propio con `sharp`:** daría los nombres de los archivos sin leer las marcas de Vite, pero es más código
+    que mantener que el envoltorio de `vite-imagetools`.
+- **Consecuencias:**
+  - Agregar una foto es copiar el original a su carpeta y sumar una línea a `photos.ts`. Un test falla si un archivo
+    importa una imagen fuera del catálogo o si aparecen imágenes sueltas en `src/assets/` (`imageAttributes.test.ts`).
+  - `vite-imagetools` 11 y 12 piden Vite 8: al subir de Vite, se sube también. `sharp` del proyecto va en la misma
+    versión que el de `vite-imagetools`: dos versiones en el mismo proceso fallan en Windows (`ERR_DLOPEN_FAILED`).
+  - Leer las marcas `__VITE_ASSET__` depende de un formato interno de Vite. Si cambia, el build falla con un mensaje claro
+    (no sale sin precarga en silencio) y `lcpPreload.test.ts` lo cubre con un caso copiado de un build real.
+  - Los originales de Nico OG, Almighty y Platense se perdieron; sus fuentes son los WebP de 800 px que se servían.
+- **Disparador para revisar:** que las fotos pasen de unas decenas a cientos (tiempo de build) o que el sitio necesite
+  recortes por ruta que no se puedan pedir con `?w=`.
+
 ## 10. Deuda conocida y diferida
 
 | Tema | Estado | Ticket |
@@ -597,6 +654,7 @@ No hay gestor de estado global (ADR-004).
 | Cambiar título o descripción de una página | `ROUTES` en `src/config/routes.ts` |
 | Agregar un servicio, barbero, producto o pregunta | `src/data/` |
 | Cambiar un color, espaciado o radio | `src/styles/tokens/` |
+| Agregar o cambiar una foto | Copiar el original a `src/assets/photos/<sucursal>/`, sumarlo a `src/assets/photos.ts` con sus anchos y mostrarlo con `<Photo>`; si es la foto del LCP, también `src/assets/lcpPhotos.ts` (ADR-012) |
 | Cambiar los íconos o las imágenes para compartir | `src/seo/brandAssets/` (dibujo y colores) y `src/seo/shareImages.ts` (qué imagen lleva cada ruta); los archivos los escribe `vite-plugins/brandAssetsPlugin.ts` al construir, con la dirección de `src/data/locationsData.ts` |
 | Adaptar un componente a otro ancho de pantalla | Base móvil y `@media (min-width: …)` con los cortes de `ADR-009`; en TypeScript, `useMediaQuery(MEDIA.…)` de `src/config/breakpoints.ts` |
 | Ajustar una animación de entrada o un parallax | `src/config/animations.config.ts` |

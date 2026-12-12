@@ -106,7 +106,7 @@ describe("SocialProofLaSerena (BR-142)", () => {
       expect(img).toHaveAttribute("loading", "lazy");
       expect(img).toHaveAttribute("width");
       expect(img).toHaveAttribute("height");
-      expect(img.getAttribute("srcset")).toMatch(/\d+w,/);
+      expect(img.closest("picture")?.querySelector("source")?.getAttribute("srcset")).toMatch(/\d+w,/);
     }
   });
 

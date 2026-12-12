@@ -28,7 +28,7 @@ export const SHARE_CARD_THEMES: Record<ShareImageTheme, ShareCardTheme> = {
     mark: BRAND_ICON_COLORS.mark,
     title: "#ffffff",
     text: "#f5f5f5", // --color-neutral-100
-    photo: "src/assets/royce_cqbo.png",
+    photo: "src/assets/photos/coquimbo/salon.png",
   },
   // La Serena: «taller verde» sobre el hueso (BR-113).
   "la-serena": {
@@ -37,7 +37,7 @@ export const SHARE_CARD_THEMES: Record<ShareImageTheme, ShareCardTheme> = {
     mark: "#4e6347", // --color-leaf
     title: "#2b211b", // --color-espresso
     text: "#2b211b", // --color-espresso
-    photo: "src/assets/royce_ls.png",
+    photo: "src/assets/photos/la-serena/salon.png",
   },
   // Marca: el dorado del monograma sobre el fondo oscuro, como los íconos.
   brand: {

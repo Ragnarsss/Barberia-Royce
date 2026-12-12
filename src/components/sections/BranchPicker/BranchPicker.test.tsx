@@ -47,8 +47,9 @@ describe("BranchPicker (BR-106, BR-134)", () => {
       expect(photo).toHaveAttribute("alt", "");
       expect(photo).toHaveAttribute("width");
       expect(photo).toHaveAttribute("height");
-      expect(photo.getAttribute("srcset")?.split(",")).toHaveLength(2);
-      expect(photo).toHaveAttribute("sizes");
+      const source = photo.closest("picture")?.querySelector("source");
+      expect(source?.getAttribute("srcset")?.split(",")).toHaveLength(2);
+      expect(source).toHaveAttribute("sizes");
     });
     container.querySelectorAll("svg").forEach((svg) => expect(svg).toHaveAttribute("aria-hidden", "true"));
   });

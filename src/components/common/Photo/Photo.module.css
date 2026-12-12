@@ -1,0 +1,4 @@
+/* Sin clase propia, el <picture> no dibuja una caja: la <img> se comporta como hija directa de su contenedor (BR-144). */
+.passThrough {
+  display: contents;
+}

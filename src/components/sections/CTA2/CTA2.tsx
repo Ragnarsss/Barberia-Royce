@@ -2,7 +2,8 @@ import { motion, useTransform } from "framer-motion";
 import { Calendar } from "lucide-react";
 import styles from "./CTA2.module.css";
 import { WhatsAppIcon } from "@/components/icons";
-import backgroundImage from "@/assets/optimized/cta2_crew_455w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { MotionPhoto } from "@/components/common/Photo/Photo";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useScrollDirection } from "@/hooks/useScrollMotion";
 import { useParallaxProgress, useSlowLayer } from "@/hooks/useParallaxLayers";
@@ -26,18 +27,17 @@ export function CTA2() {
 
   return (
     <section id="cta-2" ref={sectionRef} className={styles.cta}>
-      {/* Imagen de fondo - <img> tag para SEO */}
-      <motion.img
-        src={backgroundImage}
-        alt="Equipo profesional de barberos de Royce Barbería trabajando en un ambiente moderno y exclusivo"
-        className={styles.backgroundImage}
-        loading="lazy"
-        width="455"
-        height="705"
+      {/* La foto de fondo (BR-144): el <picture> lleva la escala y el brillo; la <img> lo llena */}
+      <MotionPhoto
+        className={styles.backgroundPicture}
         style={{
           scale: imageScale,
           filter: imageFilter,
         }}
+        photo={PHOTOS.crew}
+        sizes="100vw"
+        alt="Equipo profesional de barberos de Royce Barbería trabajando en un ambiente moderno y exclusivo"
+        img={{ className: styles.backgroundImage }}
       />
       <div className={styles.overlay}></div>
       <motion.div

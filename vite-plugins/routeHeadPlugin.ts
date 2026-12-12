@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import type { SiteContent } from "../src/content/types";
 import type { SiteContentApi } from "./siteContentPlugin";
@@ -6,6 +8,12 @@ import type { SiteContentApi } from "./siteContentPlugin";
 // proyecto de TypeScript de Node, igual que en `siteContentPlugin.ts`.
 interface PrerenderModule {
   prerenderPages(input: { html: string; content: SiteContent; analytics: boolean }): { fileName: string; html: string }[];
+}
+interface LcpPreloadModule {
+  photoImports(source: string): Record<string, string>;
+  pictureSourcesFromModule(code: string, fileName: (reference: string) => string, base: string): Record<string, string>;
+  renderLcpPreloads(preloads: readonly { photo: string }[], sourcesOf: (photo: string) => Record<string, string>): string;
+  injectLcpPreloads(html: string, links: string): string;
 }
 
 /**
@@ -21,6 +29,9 @@ interface PrerenderModule {
  * - Qué páginas existen (`/privacidad` solo con analítica) se decide con las variables del build, las mismas que ve la
  *   aplicación en `import.meta.env`.
  * - Solo corre al construir: en `npm run dev` los metadatos los pone React.
+ * - Antes escribe en `index.html` la precarga de la foto del LCP de cada ruta (BR-144), desde `src/assets/lcpPhotos.ts`
+ *   y con los nombres finales de los archivos que generó `vite-imagetools`. Cada precarga lleva su ruta, y el prerender
+ *   la deja solo en el HTML de esa ruta.
  */
 export function routeHeadPlugin(): Plugin {
   let config: ResolvedConfig;
@@ -56,6 +67,23 @@ export function routeHeadPlugin(): Plugin {
         });
         try {
           const { prerenderPages } = (await server.ssrLoadModule("/src/seo/prerenderPages.ts")) as unknown as PrerenderModule;
+
+          // La precarga del LCP: cada foto de la lista, con los archivos finales del módulo que generó vite-imagetools.
+          const lcp = (await server.ssrLoadModule("/src/seo/lcpPreload.ts")) as unknown as LcpPreloadModule;
+          const { LCP_PRELOADS } = (await server.ssrLoadModule("/src/assets/lcpPhotos.ts")) as unknown as {
+            LCP_PRELOADS: readonly { photo: string }[];
+          };
+          const imports = lcp.photoImports(await readFile(path.join(config.root, "src/assets/photos.ts"), "utf8"));
+          const moduleIds = [...this.getModuleIds()];
+          const sourcesOf = (photo: string) => {
+            const id = moduleIds.find((moduleId) => moduleId.endsWith(`/src/assets/${imports[photo]}`));
+            const code = id ? this.getModuleInfo(id)?.code : undefined;
+            if (!imports[photo] || !code) {
+              this.error(`[prerender] la foto «${photo}» de lcpPhotos.ts no está en el build: revisa src/assets/photos.ts.`);
+            }
+            return lcp.pictureSourcesFromModule(code, (reference) => this.getFileName(reference), config.base);
+          };
+          index.source = lcp.injectLcpPreloads(String(index.source), lcp.renderLcpPreloads(LCP_PRELOADS, sourcesOf));
           const { analyticsEnabled } = (await server.ssrLoadModule("/src/analytics/enabled.ts")) as unknown as {
             analyticsEnabled(env: Record<string, unknown>): boolean;
           };

@@ -20,6 +20,7 @@ vi.mock("framer-motion", async (importOriginal) => ({
 }));
 
 import { CTA1 } from "./CTA1";
+import { PHOTOS } from "@/assets/photos";
 import { CTA_ZOOM, CTA_ZOOM_ORIGIN, CTA_ZOOM_WINDOW } from "./ctaZoom";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -195,9 +196,8 @@ describe("CTA1 en móvil (BR-061, HU-EXP-004 CA-13)", () => {
     renderCta();
 
     // Mobile-first: la fuente de escritorio lleva `media` y va primero; la de móvil no lleva `media`
-    const source = document.querySelector("[data-figure] picture source:not([media])");
-    expect(source?.getAttribute("srcset")).toMatch(/hero_model_left_profile_842w\S*\.webp 842w/);
-    expect(source?.getAttribute("srcset")).toMatch(/hero_model_left_profile_1684w\S*\.webp 1684w/);
+    const sources = [...document.querySelectorAll("[data-figure] picture source:not([media])")];
+    expect(sources.map((source) => source.getAttribute("srcset"))).toEqual(Object.values(PHOTOS.modelProfile.sources));
   });
 
   it("CA-13: el texto va alineado a la izquierda, con una línea blanca bajo el título", () => {

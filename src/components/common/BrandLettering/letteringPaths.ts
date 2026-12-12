@@ -1,7 +1,7 @@
-import source from "@/assets/lettering.svg?raw";
+import source from "@/assets/brand/lettering.svg?raw";
 
 /**
- * El lettering «Barbería Royce» del dueño, leído de `src/assets/lettering.svg` (Inkscape) para el hero de las dos sucursales
+ * El lettering «Barbería Royce» del dueño, leído de `src/assets/brand/lettering.svg` (Inkscape) para el hero de las dos sucursales
  * y el pie (BR-114, BR-122). **El archivo es la única fuente:** para cambiar el lettering se reemplaza ese SVG y listo, sin
  * copiar nada a mano. Se espera lo que exporta Inkscape: dos capas (`<g>`), la primera «Barbería» y la segunda «Royce», con un
  * `<path>` por letra, y un `translate` en la capa que mueve el dibujo a la página.
