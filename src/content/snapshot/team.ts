@@ -58,8 +58,8 @@ export const teamMembersList: TeamMember[] = [
         bookingUrl: "",
         instagram: "",
         works: [
-            "https://images.unsplash.com/photo-1534438097545-9c89c82d5f7a?w=400&h=300&fit=crop",
-            "https://images.unsplash.com/photo-1599351431653-4c7ff2f9f8b7?w=400&h=300&fit=crop",
+            "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=400&h=300&fit=crop",
+            "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=400&h=300&fit=crop",
         ],
         quote: "Si lo imaginas, lo dibujamos.",
         workDays: [1, 2, 3, 4, 5],
