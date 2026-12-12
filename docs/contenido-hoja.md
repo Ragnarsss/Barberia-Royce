@@ -97,6 +97,11 @@ la sucursal que se está viendo** (`textos-coquimbo` o `textos-la-serena`), desp
 si tampoco está, usa el de siempre. Las tres pestañas tienen las mismas columnas y las mismas claves; en las de
 sucursal solo pones las que quieras cambiar. Mientras no exista `textos-coquimbo`, Coquimbo usa `textos`.
 
+Hoy `textos` solo tiene la promo de bienvenida (`promo.*`), que es igual en las dos sucursales. Los textos de cada
+portada van en la pestaña de su sucursal: `hero.lema` solo en `textos-coquimbo` y `heroserena.*` solo en
+`textos-la-serena`. Si repites una clave en `textos` y en la pestaña de la sucursal, gana la de la sucursal y la de
+`textos` no se ve. **Cada clave va una sola vez por pestaña:** si la repites, solo cuenta una fila.
+
 Cada fila cambia **un texto** del sitio. En `clave` va el nombre del texto y en
 `valor` lo que quieres que diga. Si dejas el valor **vacío**, el sitio usa el texto
 de siempre. Para un salto de línea dentro de la celda, presiona **Alt + Enter**

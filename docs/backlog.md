@@ -5717,6 +5717,12 @@ Alcance:
 5. Respaldo en el repo (`src/content/snapshot/`) y guía de la hoja (`docs/`, con su test) al día.
 6. El dueño escribe los textos de La Serena (las claves de la home: `hero.*`, `cta1.*`, `cta2.*`, etc.).
 
+> **Alcance ajustado (2026-12-12, decisión del usuario):** el desarrollador escribe una propuesta de los textos de La
+> Serena en `docs/contenido/textos-la-serena.csv`, apoyada en las fotos de la sesión (`BR-121`); el usuario o el dueño
+> la revisa y la pega en la hoja. `docs/contenido/textos.csv` queda solo con la promo (`promo.*`): el resto ya estaba
+> en las pestañas de cada sucursal. La pestaña `textos` publicada repite `promo.activa` en las cuatro filas de la
+> promo, y el usuario la corrige en la hoja.
+
 Fuera de alcance: las fotos de cada landing (ticket aparte, con el mismo criterio de pestaña por sucursal) y el
 prerender (`BR-034`).
 
