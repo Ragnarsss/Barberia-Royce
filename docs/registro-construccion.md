@@ -2799,3 +2799,19 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **Criterio 3:** el CI del PR #109 en verde (lint, tipos, tests y build).
 
 **Cierre (2026-12-10):** el código está en producción desde `bd37133`.
+
+<a id="br-151"></a>
+
+## BR-151 — Fotos rotas de Unsplash en servicios y en los trabajos del equipo
+
+**Notas de construcción (2026-12-12, rama `fix/br-151-fotos-rotas-unsplash`):**
+- Las 5 fotos retiradas por Unsplash se reemplazaron por fotos del respaldo que responden 200, elegidas por tema y sin repetir la de la tarjeta vecina (tabla en el alcance ajustado de la ficha). Juan Ramírez recibió dos trabajos distintos de su retrato.
+- Archivos: `src/content/snapshot/services.ts`, `src/content/snapshot/team.ts`, `docs/contenido/servicios.csv` y `docs/contenido/equipo.csv`, con los mismos valores. El usuario reimportó las pestañas `servicios` y `equipo` de la hoja desde los CSV.
+- **Decisión (2026-12-12, usuario):** reutilizar fotos del respaldo en vez de buscar fotos nuevas en Unsplash; se aceptan repeticiones hasta las fotos propias de `BR-008`.
+- **Test-first:** no. Comprobar que una imagen externa existe necesita red y no entra en la suite; la verificación es con `curl`. El respaldo nuevo lo cubre `contentWiring.test.tsx` (`CP-CNT-004`).
+- **Hallazgo:** la reimportación no basta. La hoja tenía desactivada la opción «Volver a publicar automáticamente cuando se realicen cambios», y la versión publicada siguió con las fotos viejas hasta que el usuario volvió a publicar a mano. Ahora la opción está marcada.
+
+**Verificación (2026-12-12):**
+- **Criterio 1:** las 29 direcciones de imagen distintas del respaldo y de los CSV, y las 29 de las pestañas publicadas `servicios`, `equipo` y `productos` (la misma hoja que lee producción, `2PACX-…`), responden 200 con `curl`. No quedan direcciones de las 5 fotos retiradas.
+- **Criterio 2:** el build de producción anterior traía las direcciones viejas incrustadas y las pedía antes de leer la hoja. El build que sale del merge incrusta el respaldo nuevo.
+- **Criterio 3:** `contentWiring.test.tsx` y los tests de `src/content` y `src/pages` pasan; el CI del PR #119 en verde (lint, tipos, tests y build).

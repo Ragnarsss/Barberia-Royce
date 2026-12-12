@@ -75,7 +75,7 @@ export const servicesList: Service[] = [
     includes: "Cortesia",
     category: "Colorimetría",
     image:
-      "https://images.unsplash.com/photo-1534438097545-9c89c82d5f7a?w=400&h=300&fit=crop",
+      "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=400&h=300&fit=crop",
   },
   {
     name: "DEPILACIÓN FACIAL",
@@ -86,7 +86,7 @@ export const servicesList: Service[] = [
     includes: "Cortesia",
     category: "Otros",
     image:
-      "https://images.unsplash.com/photo-1599351431653-4c7ff2f9f8b7?w=400&h=300&fit=crop",
+      "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&h=300&fit=crop",
   },
   {
     name: "MASAJE CAPILAR",
@@ -119,7 +119,7 @@ export const servicesList: Service[] = [
     includes: "Cortesia",
     category: "Corte de Cabello",
     image:
-      "https://images.unsplash.com/photo-1621605815854-b7e2c0e0b0f8?w=400&h=300&fit=crop",
+      "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=400&h=300&fit=crop",
   },
   {
     name: "PERFILADO CEJAS",
@@ -130,7 +130,7 @@ export const servicesList: Service[] = [
     includes: "Cortesia",
     category: "Otros",
     image:
-      "https://images.unsplash.com/photo-1622287162716-f311baa16138?w=400&h=300&fit=crop",
+      "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=400&h=300&fit=crop",
   },
   {
     name: "ALISADO EXPRESS",
@@ -152,7 +152,7 @@ export const servicesList: Service[] = [
     includes: "Cortesia",
     category: "Barba",
     image:
-      "https://images.unsplash.com/photo-1621607510918-6c2e45f0c23f?w=400&h=300&fit=crop",
+      "https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=400&h=300&fit=crop",
   },
   {
     name: "RETOQUE EXPRESS",
