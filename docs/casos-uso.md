@@ -112,7 +112,11 @@ navegador y, si hubo registro, en la hoja del dueño.
 
 1. El sistema muestra todos los elementos y las categorías disponibles.
 2. El cliente elige una categoría (y en productos, escribe un texto de
-   búsqueda).
+   búsqueda o elige un proveedor).
+
+> Actualizada (2026-12-12, `BR-153`): en productos se suma el filtro por
+> proveedor, que se combina con la categoría y el texto. Solo aparece si hay
+> dos o más proveedores.
 3. El sistema muestra solo los elementos que cumplen el filtro, sin
    recargar la página.
 4. El cliente vuelve a "Todos" y el sistema muestra la lista completa.

@@ -291,7 +291,8 @@ Criterios de aceptación:
 > 2. ~~**Mapa de Coquimbo**~~ (hecho el 2026-11-26) (`mapUrl` en `src/data/locationsData.ts`): apunta a Bogotá; hace falta el real (así también sale `geo` en el JSON-LD).
 > 3. **Correos de sucursal:** `centro@` y `norte@barberroyce.com` frente a `info@barberroyce.com`, con el dominio `barberroyce.com` y no `roycebarber.com`.
 > 4. **Horario en la FAQ** (`src/content/snapshot/faq.ts`): «lunes a viernes de 10:00 a 20:00, sábados de 10:00 a 18:00», frente a los datos por sucursal.
-> 5. `LocationCard` arma `tel:`, `mailto:` y `wa.me` a mano: usar `telLink` y `whatsappLink` de `src/content/business.ts`.
+> 5. ~~`LocationCard` arma `tel:`, `mailto:` y `wa.me` a mano: usar `telLink` y `whatsappLink` de `src/content/business.ts`.~~
+>    Sale a `BR-155` (2026-12-12, decisión del usuario): no depende de los datos del dueño y se puede hacer ya.
 > Sigue **bloqueado** por los datos del dueño. El detalle está en [`handoff-excepciones-epica-m-2026-11-23.md`](./handoff-excepciones-epica-m-2026-11-23.md).
 
 > **Alcance ajustado (2026-11-26, decisión del usuario):** el ticket avanza **por partes**, como `BR-006`: entra lo que ya
@@ -419,6 +420,13 @@ Criterios de aceptación:
 **Origen (2026-10-12):** servicios y productos enlazan imágenes de
 `images.unsplash.com`: riesgo de licencia y de disponibilidad, y no pasan
 por la optimización del build.
+
+> **Alcance ajustado (2026-12-11, decisión del usuario):** las fotos ya no
+> se optimizan con `scripts/optimize-images.js`, que `BR-144` elimina. El
+> original entra a `src/assets/photos/` y se registra en `photos.ts`; las
+> variantes (WebP, y AVIF si `BR-144` lo adopta) las genera el build. Si las
+> fotos llegan antes de que `BR-144` esté Hecho, se espera a ese ticket o se
+> usa el script actual y se migran después dentro de `BR-144`.
 
 Alcance:
 1. Fotos reales en `src/assets/`, optimizadas a AVIF y WebP con el script
@@ -555,6 +563,44 @@ Criterios de aceptación:
 5. Search Console acepta el sitemap sin errores.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-130).
+
+#### BR-151 — Fotos rotas de Unsplash en servicios y en los trabajos del equipo
+
+- Prioridad: P0 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-INFO-001, HU-INFO-003
+- RF/RNF: `RF-INFO-001`, `RF-INFO-010`, `RF-CNT-004`
+
+**Origen (2026-12-11, auditoría de imágenes en producción; decisión del usuario el 2026-12-12):** 7 direcciones de
+`images.unsplash.com` responden 404. Son 5 fotos distintas, y algunas se repiten:
+- `/servicios`: `photo-1534438097545-9c89c82d5f7a`, `photo-1599351431653-4c7ff2f9f8b7`,
+  `photo-1621605815854-b7e2c0e0b0f8`, `photo-1622287162716-f311baa16138` y `photo-1621607510918-6c2e45f0c23f`
+  (`src/content/snapshot/services.ts:78, 89, 122, 133, 155`);
+- trabajos de un barbero en su ficha: las dos primeras (`src/content/snapshot/team.ts:61-62`).
+
+Las mismas direcciones están en `docs/contenido/servicios.csv`, `docs/contenido/equipo.csv` y en la hoja de producción.
+Las otras 26 direcciones de Unsplash del respaldo responden 200 (comprobado el 2026-12-12).
+
+**Causa:** Unsplash retiró esas fotos. Nada en el build ni en los tests comprueba que una imagen externa siga
+existiendo, y la tarjeta de servicio usa la foto como `background-image` (`ServicesPage.tsx:87`), así que la falla
+no se ve como un error: la tarjeta queda sin foto.
+
+**Arreglo:**
+1. Reemplazar las 5 fotos por fotos de Unsplash que respondan 200 y correspondan al servicio. Es temporal, como en
+   `BR-090`, hasta las fotos propias de `BR-008`. Se cambian en la hoja (pestañas `servicios` y `equipo`), en los dos
+   CSV de `docs/contenido/` y en el respaldo (`src/content/snapshot/`), con los mismos valores en los tres lugares.
+2. Fuera de alcance:
+   - el respaldo visual cuando una foto externa falla y la validación de hosts contra la CSP (ticket aparte);
+   - el LCP de `/servicios`.
+
+Criterios de aceptación:
+1. Las 33 direcciones de imagen del respaldo y de las pestañas `servicios`, `equipo` y `productos` de la hoja
+   responden 200 (comprobado con `curl`, registrado en el registro de construcción).
+2. En producción, `/servicios` y la ficha de cada barbero no hacen ninguna petición de imagen con respuesta 404
+   (pestaña Network).
+3. Los tests de contenido (`contentWiring.test.tsx`) siguen pasando con el respaldo nuevo (`CP-CNT-004`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-151).
 
 ### Épica C — Robustez y errores
 
@@ -1479,6 +1525,96 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-013).
 
+#### BR-144 — Imágenes: originales ordenados, variantes generadas en el build y prueba de AVIF
+
+- Prioridad: P1 · Esfuerzo: L · Depende de: — (coordinar con `BR-011`, En curso, que toca el preload del LCP; y con
+  `BR-142` para las fotos de los artistas)
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica de mantenibilidad y rendimiento, sin cambios visibles.
+- RF/RNF: `RNF-MANT-005`, `RNF-PERF-004`, `RNF-PERF-001`, `RNF-MANT-003`
+
+> **Decisión del usuario (2026-12-11):** sube de P2 a P1, para que el proceso de imágenes quede listo antes de que lleguen las
+> fotos del dueño de `BR-008` y `BR-121`, y esas fotos entren directamente al flujo nuevo.
+
+**Origen (2026-12-11, auditoría de imágenes en producción; decisión del usuario el mismo día):**
+- **Carpeta mezclada:** `src/assets/` junta originales PNG (unos en git y otros no), fuentes SVG de la marca y los WebP
+  de `optimized/`, que se commitean a mano.
+- **Nombres por sección, no por contenido:** `hero_model_left_profile` se usa en CTA1, `cta1_model` en la promo y
+  `social_proof_1` en el bento de La Serena. Además, `royce_ls.png` sale como `branch_la_serena_*.webp`.
+- **Proceso que no se puede repetir:** `scripts/optimize-images.js` tiene una lista fija que no incluye `artist_*` ni
+  `branch_*_400w/480w`, generados aparte. Si una imagen falla, la salta y sigue.
+- **Doble compresión con pérdida:** el script codifica WebP con calidad 85 y `vite-plugin-image-optimizer`
+  (`vite.config.ts:22-38`) lo vuelve a codificar con calidad 80. Producción sirve `hero_mobile_780w` con 32,6 KB, contra
+  los 39,6 KB del repo.
+- **Cada componente arma su `<picture>`:** importa los WebP uno por uno. Hero y CTA1 importan los mismos tres archivos.
+  El preload de `index.html` repite a mano el `srcset` del Hero («si cambias uno, cambia el otro»).
+- **Sobrantes:** `dref.png` es un duplicado exacto de `social_proof_1.png` (mismo SHA-256, sin seguimiento). No se usan
+  `lettering.png` ni `royce-barber-logo.png` con sus WebP de 46 y 92 px.
+- **AVIF:** `BR-011` lo descartó comparando AVIF con calidad 80, que equivale a una calidad visual mayor que WebP 80.
+  Con AVIF calidad 55 pesan menos:
+  - `hero_mobile_780w`: 31 → 20 KB;
+  - `branch_la_serena_874w`: 65 → 49 KB;
+  - `hero_model_left_profile_1060w`: 114 → 70 KB;
+  - `cta1_model_700w`: 42 → 28 KB.
+
+  Falta una comparación visual.
+
+Alcance:
+1. **Carpetas por tipo y por contenido**, con nombres en inglés:
+   - `src/assets/brand/` (los SVG de la marca);
+   - `src/assets/photos/coquimbo/`, `src/assets/photos/la-serena/` y `src/assets/photos/artists/` (los originales).
+
+   Los originales se versionan en git. **Las fotos de los artistas**, solo cuando el dueño dé el permiso que pide
+   `BR-142` (punto 4), porque el repo es público. Hasta entonces siguen sus WebP de hoy, como excepción anotada en
+   `photos.ts`.
+2. **Catálogo único `src/assets/photos.ts`:** cada foto con sus anchos, sus medidas y su `srcset`. Ningún componente
+   importa archivos de imagen sueltos.
+3. **Componente `<Photo>`:** recibe la entrada del catálogo, los `sizes` y si es la imagen del LCP. Pone siempre
+   `width`, `height`, `loading`, `fetchpriority` y `decoding`, y arma el `<picture>`. Reemplaza los `<picture>` de Hero,
+   CTA1, Benefits, CTA2, SocialProof1, `SocialProofLaSerena`, `HeroLaSerena`, `BenefitsLaSerena`, `BranchPicker` y
+   `WelcomePromo`, con los mismos `sizes` de hoy.
+4. **Variantes generadas en el build con `vite-imagetools`**, con ADR nuevo en `architecture.md` §9:
+   - se quitan `scripts/optimize-images.js`, `npm run optimize:images`, la carpeta `optimized/` y
+     `vite-plugin-image-optimizer`;
+   - `sharp` se queda, porque lo usa `brandAssetsPlugin`;
+   - cada imagen se codifica una sola vez.
+5. **El preload del LCP sale del catálogo:** `routeHeadPlugin` lo escribe en el HTML de cada ruta a partir de
+   `photos.ts`, en vez de copiarlo a mano en `index.html`. Se adapta `src/test/lcpPreload.test.ts`.
+6. **Prueba de AVIF:**
+   - Codificar las fotos del LCP (`/` en móvil y escritorio, `/la-serena` en móvil) y CTA1 en AVIF y en WebP, con
+     calidades de nitidez equivalente (SSIM o comparación lado a lado a 390 px con DPR 3 y a 1440 px con DPR 2).
+   - Registrar en el ADR una tabla de peso y calidad.
+   - Se adopta AVIF (como primer `<source>`, con WebP de respaldo) solo si pesa al menos un 15 % menos con la misma
+     nitidez y el LCP no empeora.
+7. **Limpieza:** borrar `dref.png`, `lettering.png` y `royce-barber-logo*`.
+
+Fuera de alcance:
+- corregir los `sizes` de CTA1 y SocialProof1 en el móvil;
+- las fotos del catálogo de la hoja, sus 404 y el LCP de `/servicios`.
+
+Cada uno va en su propio ticket.
+
+Criterios de aceptación:
+1. No existen `src/assets/optimized/` ni `scripts/optimize-images.js`, y `vite-plugin-image-optimizer` no está en
+   `package.json`. El build codifica cada imagen una sola vez: el tamaño servido coincide con el que genera el
+   plugin (`CP-MANT-005`).
+2. Un test recorre `src/` y falla si un componente importa una imagen fuera de `src/assets/photos.ts`, o un PNG o JPG
+   sin procesar (`CP-MANT-005`).
+3. Sin cambios visibles: capturas antes y después de `/`, `/la-serena` y la promo de bienvenida a 390, 769, 1280 y
+   1440 px. En cada ancho se elige la misma variante o una de mayor resolución.
+4. El preload de `/` y de `/la-serena` coincide con el `<picture>` de su LCP, y en `/la-serena` no se precarga nada de
+   Coquimbo (`lcpPreload.test.ts`).
+5. `CP-PERF-004` y `CP-PERF-002` siguen pasando. El LCP móvil de Lighthouse en producción, mediana de 3, no empeora
+   frente a la línea base del 2026-12-11:
+   - simulación: `/` 6.331 ms y `/la-serena` 6.044 ms;
+   - devtools: 4.689 ms y 4.522 ms.
+6. El ADR registra la decisión sobre AVIF con su tabla de peso y nitidez. Si se adopta, las imágenes del LCP se sirven
+   en AVIF a los navegadores que lo aceptan.
+7. `deuda-tecnica-auditor` no encuentra imágenes huérfanas ni duplicadas en `src/assets/` (`CP-MANT-003`).
+8. Se registra el tiempo de build en Vercel antes y después.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-144).
+
 ---
 
 ### Épica G — SEO y accesibilidad
@@ -1993,6 +2129,245 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-136).
 
+#### BR-145 — `heroComplete` sale de `sections/`: `common/` no depende de una sección
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento (Atomic Design).
+`src/components/common/ScrollToTop.tsx:6` importa `wantsHeroComplete` de
+`src/components/sections/HeroLaSerena/heroComplete.ts`. Es la única pieza genérica que depende de una sección. El
+módulo es en realidad un contrato del estado de navegación que comparten el logo (`Navbar/logoTarget.ts`), los dos
+heroes de La Serena y `ScrollToTop`.
+
+**Causa:** el contrato nació dentro del hero (`BR-128`) y después lo empezaron a usar otras capas.
+
+**Arreglo:** mover `heroComplete.ts` y su test a un módulo neutral de navegación (`src/transition/`, donde ya vive la
+lógica de cambio de ruta) y actualizar los cuatro imports.
+
+Alternativas consideradas:
+- Que `RouteTransition` le pase a `ScrollToTop` una función `shouldSkipReset`: es más genérica, pero suma props para
+  un solo caso. Descartada.
+- Dejarlo así: descartada, porque es el primer caso de una dependencia hacia arriba.
+
+Criterios de aceptación:
+1. Ningún archivo de `src/components/common/` importa de `src/components/sections/` ni de `src/components/layout/`
+   (`CP-MANT-006`).
+2. El logo sigue llevando al hero de La Serena completo sin subir el scroll (`BR-128`), verificado en el preview.
+3. Sin cambio de comportamiento: los tests de `heroComplete`, `logoTarget`, `HeroLaSerena` y `CurtainOutlet` pasan
+   sin tocar sus aserciones.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-145).
+
+#### BR-146 — `DrawnIcon` pasa a una ubicación compartida
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento.
+`src/components/sections/BenefitsLaSerena/BenefitsLaSerena.tsx:10` importa `DrawnIcon` de `../Benefits/`. Una
+sección depende de otra del mismo nivel, y un cambio en Beneficios de Coquimbo puede romper La Serena.
+
+**Arreglo:** mover `DrawnIcon` (y el tipo `BenefitIconName` que recibe) a `src/components/common/DrawnIcon/`, porque
+ya lo usan dos secciones (regla "≥ 2" de `engineering-guidelines.md` §2).
+
+Alternativas consideradas:
+- Duplicarlo en cada sección: descartada, porque las dos copias terminan separándose.
+
+Criterios de aceptación:
+1. Ninguna sección importa de otra sección (`CP-MANT-006`).
+2. Los íconos de Beneficios se dibujan igual en `/` y `/la-serena`, verificado en el preview.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-146).
+
+#### BR-147 — `BookingLink`: un solo componente para el enlace de reserva
+
+- Prioridad: P1 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-DATOS-001`, `RNF-MANT-006`
+
+> **Prioridad ajustada (2026-12-11, decisión del usuario):** sube de P2 a P1. Va antes o justo después del próximo
+> despliegue, porque cada copia a mano del enlace de reserva puede romper la conversión o la analítica.
+
+**Origen (2026-12-11):** asesoría de acoplamiento. El enlace a AgendaPro está escrito a mano 8 veces, con su
+`href={bookingUrl}`, `target="_blank"`, `rel="noopener noreferrer"` y `onClick={trackReserve(…)}`: Navbar (×2),
+Footer, CTA1, CTA2, SocialProofLaSerena, NotFoundPage y WelcomePromo. La regla 8 de `CLAUDE.md` y la analítica de
+reservas (`ADR-007`) se repiten en cada copia, y basta olvidarlas en una sola. `common/Button` no tiene consumidores
+(`BR-025` lo borra).
+
+Alcance:
+1. Hook `useBookingLinkProps(origin)` que devuelve `href`, `target`, `rel` y `onClick`, con la URL de la sucursal
+   activa (`useBookingUrl`) y el `trackReserve(origin)`.
+2. Componente `BookingLink` (`origin`, `className`, `children`, `aria-label`) sobre ese hook. No trae estilo propio:
+   cada sección mantiene su aspecto (el chaflán de CTA1, el neón) por `className`.
+3. Los 8 enlaces pasan a `BookingLink` o, si necesitan una estructura propia, al hook.
+
+Alternativas consideradas:
+- Revivir `common/Button` con variantes: descartada. Cada CTA tiene un aspecto distinto, las variantes se
+  multiplicarían y `BR-025` ya decidió borrarlo.
+- Dejarlo así y agregar un test o una regla de lint que revise los `href={bookingUrl}`: descartada, porque detecta el
+  error pero no quita la duplicación.
+
+Criterios de aceptación:
+1. `trackReserve` y `useBookingUrl` solo se llaman desde el hook (`grep` sin otros resultados en componentes).
+2. Cada uno de los 8 enlaces abre la URL de AgendaPro de la sucursal activa en una pestaña nueva, con
+   `rel="noopener noreferrer"`, y registra el evento con su origen de siempre (test del hook y de `BookingLink`).
+3. Ningún cambio visual en los 8 lugares, verificado en el preview en `/` y `/la-serena`, a 390 y 1280 px.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-147).
+
+#### BR-148 — Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-145, BR-146
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento. En `src/components/common/` conviven piezas mínimas (BrandMark,
+SkipLink), piezas compuestas (FocusText, ModalDialog), bloques grandes (Honeycomb, CardCarousel), plantillas de
+página (HoneycombPage, PageHero, PageBackdrop) e infraestructura sin interfaz (ErrorBoundary, SEOHelmet,
+ScrollToTop). Ninguna regla impide que una capa importe de otra superior. Hoy hay dos casos (`BR-145`, `BR-146`) y
+nada evita el tercero.
+
+Alcance:
+1. Sacar de `common/` lo que no es interfaz: `SEOHelmet` → `src/seo/`, `ErrorBoundary` → `src/errors/`,
+   `ScrollToTop` → `src/transition/`.
+2. Documentar en `architecture.md` §3 qué nivel atómico es cada carpeta y la regla: `pages` → `sections`/`layout` →
+   `common` → `hooks`/`utils`/`config`. Las dependencias solo bajan, y una sección no importa de otra.
+3. Hacer cumplir la regla con `no-restricted-imports` de ESLint (ya viene con ESLint, no es una dependencia nueva) en
+   `eslint.config.js`.
+
+Alternativas consideradas:
+- Reorganizar en `atoms/`, `molecules/`, `organisms/`, `templates/`: descartada. Mueve casi todos los imports y abre
+  debates de clasificación sin un beneficio proporcional en unos 86 componentes. La organización por dominio y por los
+  niveles de `ADR-010` ya funciona.
+- `eslint-plugin-boundaries`: es más expresivo, pero suma una dependencia, y la regla de ESLint alcanza para este
+  tamaño. Descartada.
+
+Criterios de aceptación:
+1. `npm run lint` falla si un archivo de `common/` importa de `sections/`, `layout/` o `pages/`, o si una sección
+   importa de otra sección (probado con un import de prueba que se revierte) (`CP-MANT-006`).
+2. `src/components/common/` no contiene componentes sin interfaz.
+3. `architecture.md` §3 y `engineering-guidelines.md` §2 describen las capas y la regla.
+4. Sin cambio de comportamiento: build, tests y el preview igual que antes.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-148).
+
+#### BR-149 — Coreografía de scroll de las secciones grandes en hooks de escena
+
+- Prioridad: P2 · Esfuerzo: L · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento. `SocialProof1.tsx` (294 líneas, unos 25 imports),
+`HeroLaSerenaDesktop.tsx` (272), `Hero.tsx` (226) y `CTA1.tsx` (213) leen el contenido y la sucursal, coordinan el
+scroll (unos 15 `useTransform` en SocialProof1, más el fijado, Lenis y las media queries) y pintan, todo en el mismo
+cuerpo. `engineering-guidelines.md` §2 dice que una sección "recibe datos ya listos", y ninguna lo hace.
+
+Alcance:
+1. Un hook de escena por sección (`useSocialProof1Scene`, …) junto a su componente, que devuelve los `MotionValue` y
+   las banderas (`scrub`, `reducedMotion`) que el JSX necesita. Los tramos de tiempo siguen en sus archivos
+   (`sceneTimeline.ts`, `heroZoom.ts`).
+2. Corregir `engineering-guidelines.md` §2: una sección puede leer hooks de contexto (`useSiteText`,
+   `useSiteContent`, `useBranch`), pero no importa `data/` ni `content/snapshot/`.
+3. Separar contenedor y vista (como `TeamHoneycomb` / `TeamHoneycombView`) solo donde la vista se reutilice o se
+   testee sola. No es obligatorio.
+
+Alternativas consideradas:
+- Que las páginas lean el contenido y lo pasen por props: descartada. Obliga a pasar props por varios niveles,
+  engorda las páginas y deja sin sentido los hooks de `ADR-008`.
+- Separar contenedor y vista en todas las secciones: descartada como regla, porque suma archivos sin beneficio donde la
+  vista no se reutiliza.
+
+Criterios de aceptación:
+1. El componente de cada una de las 4 secciones no llama directamente a `useTransform`, `useScroll` ni
+   `usePinnedScene`: los recibe de su hook de escena.
+2. Sin cambio de comportamiento: la animación de cada sección se ve igual en el preview a 390 y 1280 px, también con
+   «reducir movimiento», y el scroll no re-renderiza componentes (`BR-015`).
+3. `engineering-guidelines.md` §2 refleja la regla corregida.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-149).
+
+#### BR-150 — Servicios y Preguntas frecuentes: las páginas componen y no calculan
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-002`, `RNF-MANT-006`
+
+**Origen (2026-12-11):** auditoría de separación de responsabilidades. `engineering-guidelines.md` §2 dice que
+`pages/` "compone secciones y declara su SEO; no calcula ni filtra". Dos páginas no lo cumplen:
+- `src/pages/ServicesPage.tsx:23-25` filtra los servicios por categoría en línea y arma toda la grilla de tarjetas
+  (157 líneas). Hace de sección.
+- `src/pages/FAQPage.tsx:44-47` filtra las preguntas por categoría y, para cada una, busca su posición en la lista
+  completa con `findIndex` comparando el texto de la pregunta. Como la FAQ se edita en la hoja (`ADR-008`), dos
+  preguntas con el mismo texto harían que el acordeón abra la equivocada.
+Ninguna de las dos páginas tiene test. `ProductsPage` ya sigue el patrón correcto: `filterProducts.ts` (función pura
+con test) y `ProductsCatalog`.
+
+**Causa:** las dos páginas son anteriores a la regla de §2 y no se tocaron cuando se ordenó Productos.
+
+**Arreglo:**
+1. Funciones puras con test para el filtrado de servicios y para agrupar las preguntas por categoría. El acordeón
+   usa una clave estable (categoría + posición dentro de la categoría), no el texto de la pregunta.
+2. Componentes `ServicesCatalog` y `FAQAccordion` (en `components/services/` y `components/faq/`, como
+   `components/products/`) con el estado de filtro y de acordeón. Las páginas quedan con `SEOHelmet`, `PageHero` y el
+   componente.
+
+Alternativas consideradas:
+- Una función genérica `filterByCategory` compartida por Servicios, Preguntas y Productos: se acepta si sale natural,
+  pero no se fuerza. `filterProducts` también busca por texto, así que no son la misma operación.
+- Dejar el estado en la página y solo extraer las funciones puras: descartada, porque la página seguiría haciendo de
+  sección.
+
+Criterios de aceptación:
+1. `ServicesPage.tsx` y `FAQPage.tsx` no llaman a `.filter`, `.findIndex` ni `useState`.
+2. Con dos preguntas de igual texto en categorías distintas, abrir una no abre la otra (test).
+3. Las funciones de filtrado y agrupación tienen tests, y la cobertura no baja del umbral (`CP-MANT-002`).
+4. Sin cambio visual ni de comportamiento en `/servicios` y `/preguntas-frecuentes`, verificado en el preview a 390 y
+   1280 px.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-150).
+
+#### BR-155 — Ubicación: enlaces de contacto con los helpers de `business.ts`
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-DATOS-001`, `RNF-MANT-002`
+
+**Origen (2026-12-12):** auditoría de separación de responsabilidades (asesoría de acoplamiento del 2026-12-11).
+Retoma el punto 5 del alcance ajustado de `BR-005` del 2026-11-23, que sale de ese ticket por decisión del usuario
+porque `BR-005` sigue bloqueado por datos del dueño y este punto no los necesita.
+`src/components/sections/Location/LocationCard.tsx:77-86` arma en la vista `tel:${location.phone}`,
+`mailto:${location.email}` y `https://wa.me/${location.whatsapp.replace(/\D/g, "")}`.
+
+**Causa:** `LocationCard` es anterior a `telLink` y `buildWhatsAppLink` (`src/content/business.ts`, `BR-048`).
+
+Consecuencias:
+- La regla de formato está repetida: si cambia cómo se arma un enlace, Ubicación queda distinta.
+- `tel:` lleva el número tal como se muestra, con espacios. `telLink` lo deja solo en dígitos y conserva el `+`.
+- El WhatsApp de Ubicación abre el chat sin el mensaje de saludo que sí traen el pie y CTA2.
+
+**Arreglo:** `LocationCard` usa `telLink(location.phone)` y `buildWhatsAppLink(location.whatsapp, <mensaje>)`, con el
+mismo mensaje que el enlace de WhatsApp del pie (el de la hoja o `WHATSAPP_DEFAULTS`). El `mailto:` no tiene un helper
+y queda igual, salvo que convenga agregar `mailLink` junto a los otros dos.
+
+Criterios de aceptación:
+1. `LocationCard.tsx` no contiene `tel:`, `wa.me` ni expresiones regulares (`CP-DATOS-001`).
+2. Test: para una sucursal, el enlace de teléfono es `tel:` + dígitos y el de WhatsApp lleva el número de esa
+   sucursal y el mensaje de saludo.
+3. En el preview, en `/ubicacion`, tocar el teléfono y el WhatsApp de cada sucursal abre la llamada y el chat
+   correctos, y los eventos `phone_click` y `whatsapp_click` se siguen registrando con la sección `ubicacion`.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-155).
+
 ### Épica I — Medición y privacidad
 
 > **Origen de la épica (2026-10-12):** pedido del usuario. El ítem diferido
@@ -2312,6 +2687,97 @@ Criterios de aceptación:
 2. `npm run test:run`, `npm run lint` y `npm run build` pasan, y el contenido que produce el build es idéntico al de
    antes: se compara el módulo `virtual:site-content` generado con y sin el cambio (`RNF-MANT-001`).
 3. `calidad-codigo-auditor` sobre `src/content/` sin hallazgos de diseño abiertos, o cada uno anotado con su motivo.
+
+#### BR-152 — Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo
+
+- Prioridad: P1 · Esfuerzo: S · Depende de: — (coordinar con `BR-153`, que agrega la columna `proveedor`)
+- Estado: Bloqueada (el dueño confirma el precio de venta, qué productos se publican y si se pueden usar las fotos de
+  Agiva)
+- Historia de usuario: HU-INFO-004 (CA-01, RN-02, RN-03)
+- RF/RNF: `RF-INFO-002`, `RF-CNT-004`, `RNF-PERF-004`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario entregó el catálogo 2026 del proveedor Agiva en PDF
+(`Mayor-Catalogo_Agiva_2026_.pdf`, 21 páginas). Trae 26 productos:
+- 8 ceras;
+- 2 polvos;
+- 2 sprays;
+- un gel;
+- una espuma;
+- 4 de cuidado capilar y técnica;
+- 2 de barba;
+- 6 colonias.
+
+Cada producto tiene nombre, línea o número, presentación (175 ml, 20 g…), atributos (fijación, acabado), descripción,
+precio detalle y precio por más de 12 unidades. Las colonias traen además su perfil de fragancia.
+
+Hoy la pestaña `productos` tiene 50 filas de prueba con fotos de stock de otras marcas (`BR-090`), que se reemplazan
+antes de publicar el catálogo real.
+
+Alcance:
+1. **Extraer el texto del PDF** a `docs/contenido/proveedores/agiva-2026.csv`, con todos los campos del catálogo, para
+   que sirva de fuente revisable. Se extrae del texto del PDF, no se copia a mano. Lleva una fila por producto y
+   todas las columnas, incluidas las que el sitio todavía no usa.
+2. **Mapear a la pestaña `productos`** (`id`, `nombre`, `descripcion`, `precio`, `categoria`, `imagen`, `activo`,
+   `orden` y `proveedor` de `BR-153`):
+   - nombre de producto, no de catálogo (por ejemplo «Orange Strong Aqua Wax»);
+   - una descripción de 200 caracteres como máximo (`schemas.ts`);
+   - el precio que confirme el dueño;
+   - el `color` de la paleta de `BR-154` según el envase, si `BR-154` ya fijó la paleta. Si no, queda en el CSV del
+     proveedor y se copia a la hoja con `BR-154`.
+3. **Categorías:** se agrega `Colonias` a `PRODUCT_CATEGORIES` y al esquema. El resto se asigna así: Styling para las
+   ceras, polvos, sprays, gel y espuma; Cuidado para el capilar y la técnica; Barba para el aceite; Kits para el set.
+   El dueño confirma la asignación.
+4. **Fotos:**
+   - Con permiso del dueño, se sacan del PDF en la mayor resolución disponible y entran por el flujo de `BR-144`
+     (originales en `src/assets/photos/products/agiva/`).
+   - Sin permiso, el producto se publica con el respaldo de nombre y precio del panal.
+5. **Respaldo:** `src/content/snapshot/products.ts` pasa a 6 productos reales de Agiva, uno o dos por categoría, en
+   lugar de los 6 de prueba.
+
+Fuera de alcance: el rediseño de la presentación del catálogo (ticket aparte, a decidir).
+
+Criterios de aceptación:
+1. Las filas de Agiva se leen sin avisos con el lector del sitio (`src/content/schemas.ts`), y en `/productos` no queda
+   ningún producto de prueba de `BR-090` (HU-INFO-004 CA-01).
+2. Ningún precio publicado es el precio por más de 12 unidades: un test compara el CSV del proveedor con la pestaña y
+   falla si coincide con la columna mayorista (HU-INFO-004 RN-02).
+3. Ninguna foto de Agiva entra al repo sin el permiso del dueño, anotado con fecha en esta ficha (HU-INFO-004 RN-03).
+4. `/productos` en producción muestra los productos con el filtro `Colonias` funcionando (`CP-INFO-002`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-152).
+
+#### BR-153 — Proveedor de cada producto y filtro por proveedor
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: — (`BR-152` trae los primeros datos reales; `BR-124` rediseña los filtros
+  de La Serena)
+- Estado: Propuesta
+- Historia de usuario: HU-INFO-004 (CA-04, CA-05)
+- RF/RNF: `RF-INFO-012` (nuevo), `RF-INFO-002`, `RNF-A11Y-002`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario pidió poder indicar de qué proveedor es cada producto y
+filtrar por proveedor. Hoy `Product` (`src/types/product.types.ts`) no tiene marca, y los filtros de `/productos` son
+solo categoría y texto.
+
+Alcance:
+1. **La hoja:** se agrega la columna obligatoria `proveedor` (texto corto, por ejemplo «Agiva») en la pestaña
+   `productos`, en `docs/contenido/productos.csv` y en `docs/contenido-hoja.md`. La lee `readProducts` y pasa a
+   `Product.supplier`. El usuario aprobó la columna el 2026-12-12.
+2. **La ficha** del producto muestra el proveedor junto al nombre, en las dos sucursales.
+3. **El filtro:** es una fila de proveedores que se combina con la categoría y la búsqueda (la lógica de filtrado
+   queda fuera del componente de página, como pide `BR-150`). Solo aparece si hay dos o más proveedores, y es
+   operable con teclado como los chips de categoría.
+4. **Respaldo y pruebas:** el respaldo lleva `proveedor` en cada producto. Los tests usan un respaldo de prueba con dos
+   proveedores.
+
+Criterios de aceptación:
+1. Con dos proveedores, elegir uno deja solo sus productos y respeta la categoría y el texto (HU-INFO-004 CA-05,
+   `CP-INFO-012`).
+2. Con un solo proveedor no se muestra el filtro (HU-INFO-004 CA-05).
+3. La ficha muestra el proveedor (HU-INFO-004 CA-04).
+4. Una fila sin `proveedor` se rechaza con un aviso del lector, como las demás columnas obligatorias (`CP-INFO-012`).
+5. El filtro es operable con teclado y anuncia el número de resultados como el filtro de categoría (`RNF-A11Y-002`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-153).
 
 ### Épica L — Prueba social real
 
@@ -4750,6 +5216,69 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-123).
 
+#### BR-154 — Ficha de producto en tres planos
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-152 (productos y fotos reales), BR-144 (flujo de imágenes)
+- Estado: Bloqueada (fotos de producto con permiso del dueño; `BR-152`)
+- Historia de usuario: HU-INFO-004 (CA-06)
+- RF/RNF: `RF-INFO-013` (nuevo), `RF-INFO-011`, `RNF-PERF-004`, `RNF-A11Y-002`, `RNF-A11Y-003`, `RNF-A11Y-004`
+
+**Origen (2026-12-12, decisión del usuario):** el usuario quiere romper la monotonía de las tarjetas de producto.
+Trajo de referencia la ficha de un producto diseñada "en tres planos" en lugar de plana:
+1. un fondo de color sólido propio del producto;
+2. el nombre en letras gigantes detrás;
+3. el producto recortado, sin fondo, al frente y montado sobre las letras.
+
+Debajo va un panel claro con el precio y las variantes. El catálogo de Agiva (`BR-152`) se presta para esto: cada cera
+tiene su color y su número (naranja 01, azul marino 02, verde 03…), y las fotos son de estudio sobre fondo blanco,
+fáciles de recortar.
+
+> **Decisión del usuario (2026-12-12):** el diseño en tres planos va **en la ficha** del producto (`ProductDialog`),
+> no en el listado. El panal de Coquimbo (`BR-067`) y la grilla de La Serena (`BR-124`) no cambian. El usuario acepta
+> recortar fotos a mano.
+
+Alcance:
+1. **Dirección visual con la skill `diseno-visual`:** tres direcciones dentro del esquema de tres planos y la
+   variante de cada sucursal, antes de tocar código. Incluye el movimiento de entrada (planos que llegan con un
+   desfase) y su versión con `prefers-reduced-motion`.
+2. **Fotos recortadas:**
+   - PNG con fondo transparente como original, en `src/assets/photos/products/<proveedor>/`;
+   - variantes WebP con alfa, y AVIF si `BR-144` lo adopta, generadas en el build;
+   - un procedimiento documentado para recortar (herramienta y criterios de borde y sombra), para que se pueda
+     repetir con fotos nuevas.
+3. **Color del producto:**
+   > **Decisión del usuario (2026-12-12):** columna `color` en la pestaña `productos`, con un nombre de una
+   > **paleta cerrada** extraída de los colores de los envases del catálogo.
+
+   - **La paleta** sale de los colores de las páginas 3 a 20 del PDF de Agiva. Propuesta inicial: `naranja`,
+     `azul-marino`, `verde`, `negro`, `rojo`, `turquesa`, `celeste`, `dorado`, `magenta`, `arena`, `morado`, `cafe`
+     y `plata`. Se ajusta al medir los envases.
+   - Cada nombre es un token en `src/styles/tokens/`, con su color de fondo y su color de texto con contraste AA.
+     Nunca hay hex en los módulos ni en la hoja (`ADR-002`).
+   - **La columna es opcional.** Un nombre fuera de la paleta se rechaza con un aviso del lector, y un producto
+     sin `color` usa el color neutro de la sucursal. Se documenta en `docs/contenido-hoja.md` con la lista de
+     nombres válidos.
+   - Se verifica el contraste del nombre y del texto sobre cada color (`RNF-A11Y-003`).
+4. **`ProductDialog`:** arma los tres planos cuando el producto tiene foto recortada. El nombre gigante es texto real
+   y decorativo (`aria-hidden`), y el nombre accesible sigue en el título del diálogo. Sin foto recortada, la ficha
+   queda como hoy.
+
+Fuera de alcance: el listado (`BR-067`, `BR-124`), variantes de color seleccionables y botón de compra (`BR-009`).
+
+Criterios de aceptación:
+1. La ficha de un producto con foto recortada se ve en tres planos en las dos sucursales, y la de uno sin foto
+   recortada se ve como antes (HU-INFO-004 CA-06, `CP-INFO-013`).
+2. Foco, Escape y lectura del título funcionan igual que en `CP-INFO-011` (`RNF-A11Y-002`).
+3. El texto sobre cada color de fondo cumple el contraste AA (`RNF-A11Y-003`); con `prefers-reduced-motion` no hay
+   animación de entrada (`RNF-A11Y-004`).
+4. Cada foto recortada cumple el peso de `RNF-PERF-004` y la ficha no agrega peticiones antes de abrirse
+   (`CP-PERF-004`).
+5. Capturas a 390 y 1440 px de tres productos de colores distintos, aprobadas por el usuario en el preview.
+6. Un test recorre la paleta y falla si un color no tiene su token en `src/styles/tokens/` o si su texto no cumple
+   AA sobre su fondo. Una fila de la hoja con un `color` fuera de la paleta se rechaza con un aviso del lector.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-154).
+
 ### Épica M — Multi-sucursal
 
 Coquimbo y La Serena en la misma app y el mismo dominio, cada una con su
@@ -5524,6 +6053,11 @@ Criterios de aceptación:
 
 **Origen (2026-11-27):** `/la-serena` usa fotos de Coquimbo (CTA1, SocialProof2, CTA2) y una sola foto del local repetida en los
 carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún rediseño evita que parezca la otra sucursal.
+
+> **Alcance ajustado (2026-12-11, decisión del usuario):** las fotos ya no se optimizan con `npm run optimize:images`, que `BR-144`
+> elimina. Los originales entran a `src/assets/photos/la-serena/` y se registran en `photos.ts`; las variantes las genera el build.
+> Si las fotos llegan antes de que `BR-144` esté Hecho, se espera a ese ticket o se usa el script actual y se migran después dentro
+> de `BR-144`.
 
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
@@ -6436,6 +6970,18 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
+| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
+| BR-145 | `heroComplete` sale de `sections/`: `common/` no depende de una sección | H | P2 | XS | Propuesta | — |
+| BR-146 | `DrawnIcon` pasa a una ubicación compartida | H | P2 | XS | Propuesta | — |
+| BR-147 | `BookingLink`: un solo componente para el enlace de reserva | H | P1 | S | Propuesta | — |
+| BR-148 | Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint | H | P2 | M | Propuesta | BR-145, BR-146 |
+| BR-149 | Coreografía de scroll de las secciones grandes en hooks de escena | H | P2 | L | Propuesta | — |
+| BR-150 | Servicios y Preguntas frecuentes: las páginas componen y no calculan | H | P2 | M | Propuesta | — |
+| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | Propuesta | — |
+| BR-152 | Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo | J | P1 | S | Bloqueada | — |
+| BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
+| BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
+| BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
