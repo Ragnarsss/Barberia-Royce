@@ -1543,7 +1543,9 @@ Criterios de aceptación:
 
 - Prioridad: P1 · Esfuerzo: L · Depende de: — (coordinar con `BR-011`, En curso, que toca el preload del LCP; y con
   `BR-142` para las fotos de los artistas)
-- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`)
+- Estado: Hecho (2026-12-12, rama `refactor/br-144-imagenes` → master, PR #120; verificado en producción el 2026-12-12).
+  Criterio 8 sin medir, por decisión del usuario (2026-12-12): el tiempo de build de Vercel no se registró. Ver el
+  [registro](registro-construccion.md#br-144).
 - Historia de usuario: no aplica — deuda técnica de mantenibilidad y rendimiento, sin cambios visibles.
 - RF/RNF: `RNF-MANT-005`, `RNF-PERF-004`, `RNF-PERF-001`, `RNF-MANT-003`
 
@@ -7093,7 +7095,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
-| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | En curso | — |
+| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Hecho | — |
 | BR-145 | `heroComplete` sale de `sections/`: `common/` no depende de una sección | H | P2 | XS | Propuesta | — |
 | BR-146 | `DrawnIcon` pasa a una ubicación compartida | H | P2 | XS | Propuesta | — |
 | BR-147 | `BookingLink`: un solo componente para el enlace de reserva | H | P1 | S | Propuesta | — |
