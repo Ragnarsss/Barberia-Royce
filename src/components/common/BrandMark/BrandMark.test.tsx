@@ -6,11 +6,11 @@ import { render, screen } from "@testing-library/react";
 import { BrandMark } from "./BrandMark";
 import { BRAND_MARK_PATHS, BRAND_MARK_TRANSFORM, BRAND_MARK_VIEWBOX } from "./brandMarkPaths";
 
-const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../assets/logo-RB.svg"), "utf8");
+const source = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../assets/brand/logo-rb.svg"), "utf8");
 
 // BR-115 (HU-EXP-002): el monograma BR en SVG reemplaza al PNG rojo; los trazados son los del archivo del dueño.
 describe("BrandMark (BR-115)", () => {
-  it("los trazados, el viewBox y la traslación son los de src/assets/logo-RB.svg (si el archivo cambia, se regenera brandMarkPaths.ts)", () => {
+  it("los trazados, el viewBox y la traslación son los de src/assets/brand/logo-rb.svg (si el archivo cambia, se regenera brandMarkPaths.ts)", () => {
     expect(source).toContain(`d="${BRAND_MARK_PATHS.b}"`);
     expect(source).toContain(`d="${BRAND_MARK_PATHS.r}"`);
     expect(source).toContain(`viewBox="${BRAND_MARK_VIEWBOX}"`);

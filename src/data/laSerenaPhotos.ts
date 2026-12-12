@@ -1,21 +1,34 @@
-import laSerena874w from "@/assets/optimized/branch_la_serena_874w.webp";
+import { PHOTOS, type PictureAsset } from "@/assets/photos";
 
 /**
- * Fotos del local de La Serena para los carruseles: los laterales del hero (BR-114) y la franja de Beneficios (BR-117).
- * Pendiente del dueño (BR-121): hoy hay una sola foto del local, así que cada tarjeta es un encuadre distinto de la misma.
- * Cuando lleguen las fotos (8 a 12), se reemplaza esta lista y nada más: los componentes no saben cuántas son.
+ * Fotos de La Serena para los carruseles: los laterales del hero (BR-114) y la franja de Beneficios (BR-117). Salen de la
+ * sesión del local del 2026-11-20 (BR-121), elegidas con mapas de saliencia: un solo foco por foto y sin repetir la misma
+ * ráfaga. El orden alterna personas, detalle y el local, para que dos tarjetas vecinas no se parezcan.
  */
+
+/**
+ * Ancho que ocupa cada tarjeta, medido en el build (BR-121): las del riel del hero (solo desde 769 px) rondan el 20 % del
+ * ancho hasta 18rem; las de la tira de Benefits, 15rem en el móvil y entre 20rem y 31rem desde 769 px. Con variantes de
+ * 600 y 1200 px, el tope basta para elegir bien el archivo. Las tarjetas son más altas que anchas y recortan la foto
+ * vertical con `object-fit: cover`.
+ */
+export const LA_SERENA_RAIL_SIZES = "min(20vw, 18rem)";
+export const LA_SERENA_STRIP_SIZES = "(min-width: 769px) 31rem, 15rem";
+
 export interface LaSerenaPhoto {
-  src: string;
-  /** Encuadre de la foto dentro de la tarjeta (`object-position`). */
+  /** La foto del catálogo (`src/assets/photos.ts`). */
+  photo: PictureAsset;
+  /** Encuadre de la foto dentro de la tarjeta (`object-position`): el foco del mapa de saliencia. */
   position: string;
 }
 
 export const LA_SERENA_PHOTOS: readonly LaSerenaPhoto[] = [
-  { src: laSerena874w, position: "8% 45%" },
-  { src: laSerena874w, position: "42% 30%" },
-  { src: laSerena874w, position: "72% 60%" },
-  { src: laSerena874w, position: "25% 85%" },
-  { src: laSerena874w, position: "90% 35%" },
-  { src: laSerena874w, position: "55% 70%" },
+  { photo: PHOTOS.laSerenaChair, position: "50% 40%" },
+  { photo: PHOTOS.laSerenaFade, position: "60% 35%" },
+  { photo: PHOTOS.laSerenaFinish, position: "50% 30%" },
+  { photo: PHOTOS.laSerenaTrophy, position: "50% 45%" },
+  { photo: PHOTOS.laSerenaPortraitCap, position: "50% 25%" },
+  { photo: PHOTOS.laSerenaRazor, position: "45% 40%" },
+  { photo: PHOTOS.laSerenaStyling, position: "55% 35%" },
+  { photo: PHOTOS.laSerenaPortrait, position: "50% 25%" },
 ];

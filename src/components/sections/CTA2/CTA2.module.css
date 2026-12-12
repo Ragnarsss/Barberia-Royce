@@ -25,18 +25,24 @@
   transition: filter 0.3s ease-out;
 }
 
-/* ✅ SEO: Nueva clase para <img> tag con alt text */
-.backgroundImage {
+/* La foto de fondo: el <picture> ocupa la sección y lleva la escala y el brillo con el scroll (BR-144) */
+.backgroundPicture {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
   z-index: 0;
   will-change: transform, filter;
   transition: filter 0.3s ease-out;
+}
+
+.backgroundImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
 }
 
 .overlay {
@@ -52,6 +58,21 @@
     var(--color-brand-white) 100%
   );
   z-index: 1;
+}
+
+/*
+ * La Serena (BR-121): su foto es oscura y lleva la cara del barbero arriba. El velo queda transparente sobre la cara y
+ * llega antes y más denso a la zona del texto. Funde hacia el fondo de la sección y no hacia --color-brand-white, que en
+ * La Serena es oscuro (el «blanco» de Coquimbo es su color de texto) y dejaba el texto oscuro sobre fondo oscuro.
+ */
+.overlayDense {
+  background: linear-gradient(
+    to bottom,
+    transparent 8%,
+    color-mix(in srgb, var(--color-brand-section-bg) 70%, transparent) 32%,
+    color-mix(in srgb, var(--color-brand-section-bg) 88%, transparent) 50%,
+    var(--color-brand-section-bg) 100%
+  );
 }
 
 .content {

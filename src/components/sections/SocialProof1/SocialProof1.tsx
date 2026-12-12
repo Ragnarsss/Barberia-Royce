@@ -1,9 +1,8 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from "framer-motion";
 import styles from "./SocialProof1.module.css";
-import socialProof560w from "@/assets/optimized/social_proof_560w.webp";
-import socialProof1120w from "@/assets/optimized/social_proof_1120w.webp";
-import socialProof1680w from "@/assets/optimized/social_proof_1680w.webp";
+import { PHOTOS } from "@/assets/photos";
+import { MotionPhoto } from "@/components/common/Photo/Photo";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { useParallaxProgress, useBackgroundLayer, useMiddleLayer, useForegroundLayer, useSlowLayer, useFastLayer } from "@/hooks/useParallaxLayers";
 import { useScrollDirection, useScrollSpeed } from "@/hooks/useScrollMotion";
@@ -31,7 +30,6 @@ const HEXAGON_LAYER_CLASS: Record<Sp1HexagonLayer, string> = {
   small: "hexSmall",
 };
 
-const PHOTO_SRCSET = `${socialProof560w} 560w, ${socialProof1120w} 1120w, ${socialProof1680w} 1680w`;
 const PHOTO_SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 560px";
 
 export function SocialProof1() {
@@ -197,24 +195,26 @@ export function SocialProof1() {
                     Va primero, siempre opaca, y la foto nítida se enciende encima: si las dos fueran translúcidas a la vez, a
                     mitad de camino se asomaría el marco rojo que hay detrás y la foto se vería con un tinte rojo. */}
                 {blurOn && (
-                  <motion.picture className={`${styles.pictureLayer} ${styles.pictureBlur}`} aria-hidden="true" data-photo-blur style={{ opacity: photoBlurOpacity }}>
-                    <source srcSet={PHOTO_SRCSET} sizes={PHOTO_SIZES} type="image/webp" />
-                    <img src={socialProof560w} className={styles.image} loading="lazy" alt="" width="560" height="330" />
-                  </motion.picture>
+                  <MotionPhoto
+                    className={`${styles.pictureLayer} ${styles.pictureBlur}`}
+                    aria-hidden="true"
+                    data-photo-blur
+                    style={{ opacity: photoBlurOpacity }}
+                    photo={PHOTOS.drefquila}
+                    sizes={PHOTO_SIZES}
+                    alt=""
+                    img={{ className: styles.image }}
+                  />
                 )}
                 {/* Foto nítida: aparece sobre la copia desenfocada al enfocarse (BR-075, y en móvil BR-078) */}
-                <motion.picture className={styles.pictureLayer} style={blurOn ? { opacity: photoSharpOpacity } : undefined}>
-                  <source srcSet={PHOTO_SRCSET} sizes={PHOTO_SIZES} type="image/webp" />
-                  <img
-                    src={socialProof560w}
-                    className={styles.image}
-                    loading="lazy"
-                    alt={`Cliente satisfecho en ${SITE.name}`}
-                    width="560"
-                    height="330"
-                    onLoad={refreshLenis}
-                  />
-                </motion.picture>
+                <MotionPhoto
+                  className={styles.pictureLayer}
+                  style={blurOn ? { opacity: photoSharpOpacity } : undefined}
+                  photo={PHOTOS.drefquila}
+                  sizes={PHOTO_SIZES}
+                  alt={`Cliente satisfecho en ${SITE.name}`}
+                  img={{ className: styles.image, onLoad: refreshLenis }}
+                />
                 {/* Panel del color del fondo que se retira en diagonal para revelar la foto (BR-062) */}
                 {!reducedMotion && (
                   <motion.div

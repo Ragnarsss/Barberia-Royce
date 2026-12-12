@@ -1,5 +1,5 @@
 /**
- * El monograma BR (letras B y R) como trazados vectoriales. Son los de src/assets/logo-RB.svg, el archivo de origen que
+ * El monograma BR (letras B y R) como trazados vectoriales. Son los de src/assets/brand/logo-rb.svg, el archivo de origen que
  * entregó el dueño; BrandMark.test.tsx comprueba que siguen siendo iguales. Sin color propio: se pinta con currentColor.
  */
 export const BRAND_MARK_VIEWBOX = "0 0 454 487.83";

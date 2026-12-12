@@ -33,6 +33,7 @@ vi.mock("framer-motion", async (importOriginal) => ({
 }));
 
 import { Hero } from "./Hero";
+import { PHOTOS } from "@/assets/photos";
 import { HERO_ZOOM, HERO_ZOOM_ORIGIN } from "./heroZoom";
 
 const heroCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "Hero.module.css"), "utf8");
@@ -258,10 +259,9 @@ describe("Hero: fondos con profundidad (BR-055, HU-EXP-004 CA-08)", () => {
     // Mobile-first: la fuente de escritorio lleva `media` y va primero; la de móvil no lleva `media`
     const sources = [...document.querySelectorAll("picture source")];
     expect(sources[0].getAttribute("media")).toBe("(min-width: 769px)");
-    expect(sources[0].getAttribute("srcset")).toMatch(/hero_model_left_profile_\d+w\.webp 842w/);
-    const source = document.querySelector("picture source:not([media])");
-    expect(source).not.toBeNull();
-    expect(source?.getAttribute("srcset")).toMatch(/hero_mobile_\d+w\.webp 780w/);
+    const srcsets = (selector: string) => [...document.querySelectorAll(selector)].map((source) => source.getAttribute("srcset"));
+    expect(srcsets("picture source[media]")).toEqual(Object.values(PHOTOS.modelProfile.sources));
+    expect(srcsets("picture source:not([media])")).toEqual(Object.values(PHOTOS.barberAtWork.sources));
   });
 
   it("BR-093: la foto llena su caja en móvil y en escritorio; en escritorio con `cover` y un punto de enfoque, sin `!important`", () => {

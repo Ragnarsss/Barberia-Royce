@@ -66,8 +66,8 @@ describe("BrandLettering (BR-122)", () => {
 });
 
 // BR-122: el SVG del dueño es la única fuente del lettering (antes se copiaba a mano a un archivo de código y los cambios no llegaban).
-describe("letteringPaths: lectura de src/assets/lettering.svg (BR-122)", () => {
-  const svg = readFileSync(resolve(here, "../../../assets/lettering.svg"), "utf8");
+describe("letteringPaths: lectura de src/assets/brand/lettering.svg (BR-122)", () => {
+  const svg = readFileSync(resolve(here, "../../../assets/brand/lettering.svg"), "utf8");
   const fileLayers = svg.split("</g>").slice(0, 2);
   const countPaths = (layer: string) => [...layer.matchAll(/<path d="/g)].length;
 

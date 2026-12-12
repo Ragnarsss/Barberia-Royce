@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
 import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import type { Location } from "../src/types/location.types";
 
@@ -127,9 +127,15 @@ export async function renderBrandAssets(root: string, load: Load): Promise<Map<s
   }
 }
 
-/** Un SVG en PNG al tamaño dado: se le ponen las medidas para que se dibuje nítido, sin reescalar un raster. */
+/**
+ * Un SVG en PNG al tamaño dado: se le ponen las medidas para que se dibuje nítido, sin reescalar un raster. Con paleta
+ * (BR-144): un ícono de pocos colores pesa de 3 a 5 veces menos y se ve igual. Antes lo hacía un optimizador al final del
+ * build; ahora cada archivo se codifica una sola vez, aquí.
+ */
 const svgToPng = (svg: string, width: number, height: number) =>
-  sharp(Buffer.from(svg.replace("<svg ", `<svg width="${width}" height="${height}" `))).png().toBuffer();
+  sharp(Buffer.from(svg.replace("<svg ", `<svg width="${width}" height="${height}" `)))
+    .png({ palette: true, quality: 80, compressionLevel: 9, effort: 10 })
+    .toBuffer();
 
 async function renderIcons({ icons, ico }: SourceModules): Promise<[string, Buffer][]> {
   const pngs = await Promise.all(
@@ -186,7 +192,7 @@ async function renderShareImages(root: string, { art, share, themes, locations }
   return Promise.all(
     cards.map(async (card): Promise<[string, Buffer]> => {
       const theme = themes.SHARE_CARD_THEMES[card.theme];
-      const layers: sharp.OverlayOptions[] = [];
+      const layers: OverlayOptions[] = [];
       const left = 72;
 
       if (theme.photo) {

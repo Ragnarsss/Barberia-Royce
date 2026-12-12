@@ -9,6 +9,7 @@ import { trackReserve } from "@/analytics/track";
 import { bentoCell, staggerContainer } from "@/config/animations.config";
 import { SITE } from "@/config/constants";
 import { FEATURED_TESTIMONIAL, LA_SERENA_ARTISTS, type ArtistKind, type LaSerenaArtist } from "@/data/laSerenaArtists";
+import { Photo } from "@/components/common/Photo/Photo";
 
 const KIND_ICON: Record<ArtistKind, typeof Mic> = { music: Mic, sport: Trophy };
 
@@ -31,20 +32,17 @@ function ArtistCell({ artist, index, feature, reveal, onLoad }: { artist: LaSere
   return (
     <motion.figure className={`${styles.cell} ${styles.photoCell} ${styles[artist.id]}`} {...reveal}>
       <div className={styles.frame}>
-        <img
-          className={styles.photo}
-          src={artist.src}
-          srcSet={artist.srcSet}
+        <Photo
+          photo={artist.photo}
           sizes={feature ? SIZES.feature : SIZES.cell}
           alt={artist.alt}
-          width={artist.width}
-          height={artist.height}
-          loading="lazy"
-          decoding="async"
-          // La sección queda cerca de la primera pantalla: sin esto sus fotos compiten con la del hero por la red (LCP).
-          fetchPriority="low"
-          style={{ objectPosition: artist.position }}
-          onLoad={onLoad}
+          img={{
+            className: styles.photo,
+            // La sección queda cerca de la primera pantalla: sin esto sus fotos compiten con la del hero por la red (LCP).
+            fetchPriority: "low",
+            style: { objectPosition: artist.position },
+            onLoad,
+          }}
         />
         <span className={styles.tag} aria-hidden="true">
           <Icon className={styles.tagIcon} focusable="false" />

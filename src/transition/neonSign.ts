@@ -1,7 +1,7 @@
-import source from "@/assets/neon-name.svg?raw";
+import source from "@/assets/brand/neon-name.svg?raw";
 
 /**
- * El letrero de neón real («Barber», «Royce», la tijera y el marco), leído de `src/assets/neon-name.svg` para la cortina
+ * El letrero de neón real («Barber», «Royce», la tijera y el marco), leído de `src/assets/brand/neon-name.svg` para la cortina
  * entre rutas (BR-018). Es el mismo archivo del que salen los trazados del loader de `index.html` (BR-057, BR-123): el
  * SVG sigue siendo la única fuente. Se espera lo que exporta Inkscape: una capa `<g>` con un `translate` y un `<path>`
  * por tubo. El color rojo del archivo no se usa: lo pone el CSS de cada sucursal.

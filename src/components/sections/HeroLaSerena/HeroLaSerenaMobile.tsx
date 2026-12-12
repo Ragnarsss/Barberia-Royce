@@ -4,7 +4,9 @@ import { fadeInUp, staggerContainer } from "@/config/animations.config";
 import { SITE } from "@/config/constants";
 import { useSiteText } from "@/content/useSiteContent";
 import { BrandLettering } from "@/components/common/BrandLettering/BrandLettering";
-import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { PHOTOS } from "@/assets/photos";
+import { LCP_SIZES } from "@/assets/lcpPhotos";
+import { Photo } from "@/components/common/Photo/Photo";
 import { useLenisReady } from "@/hooks/useLenisContext";
 import { useNeonLoaderDone } from "@/loader/neonLoader";
 import { useHeroCompleteJump } from "./heroComplete";
@@ -12,8 +14,6 @@ import { HERO_SERENA_POINTS } from "./heroPoints";
 import { splitTitle } from "./titleParts";
 import styles from "./HeroLaSerenaMobile.module.css";
 
-/** La foto del local que hace de fondo: la primera de la lista (hoy hay una sola, BR-121). */
-const PHOTO = LA_SERENA_PHOTOS[0];
 
 /**
  * Hero de La Serena en el móvil (BR-138, HU-SUC-002 CA-17, RF-SUC-017). La misma estructura que el de Coquimbo (`Hero.tsx`,
@@ -39,14 +39,8 @@ export function HeroLaSerenaMobile() {
     <section ref={sectionRef} className={styles.hero} aria-labelledby="hero-la-serena-title">
       {/* La foto queda fuera de la entrada animada: se pinta en cuanto llega, detrás del letrero (es el LCP del móvil). */}
       <div className={styles.photo}>
-        <img
-          src={PHOTO.src}
-          alt={`Interior de ${SITE.name} en La Serena`}
-          width={874}
-          height={583}
-          loading="eager"
-          fetchPriority="high"
-        />
+        {/* La precarga del build pide el mismo archivo (src/assets/lcpPhotos.ts, BR-144) */}
+        <Photo photo={PHOTOS.laSerenaHero} sizes={LCP_SIZES.laSerenaMobile} priority alt={`Barbero cortando el pelo a un cliente en ${SITE.name}, La Serena`} />
       </div>
 
       <motion.div

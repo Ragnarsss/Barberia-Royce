@@ -11,6 +11,7 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { SITE } from "@/config/constants";
 import { TEXTS } from "@/content/texts";
 import { LA_SERENA_PHOTOS } from "@/data/laSerenaPhotos";
+import { PHOTOS } from "@/assets/photos";
 import { LETTERING_NAME_PATHS, LETTERING_NAME_TEXT, LETTERING_PREFIX_PATHS, LETTERING_PREFIX_TEXT, LETTERING_VIEWBOX } from "@/components/common/BrandLettering/letteringPaths";
 import { MEDIA } from "@/config/breakpoints";
 
@@ -331,7 +332,7 @@ describe("HeroLaSerena en el móvil (BR-138)", () => {
     const { container } = renderHero();
     const photo = container.querySelector("section img");
 
-    expect(photo).toHaveAttribute("src", LA_SERENA_PHOTOS[0].src);
+    expect(photo).toHaveAttribute("src", PHOTOS.laSerenaHero.img.src);
     expect(photo).toHaveAttribute("loading", "eager");
     expect(photo).toHaveAttribute("fetchpriority", "high");
     expect(photo?.getAttribute("alt")).toMatch(/La Serena/);

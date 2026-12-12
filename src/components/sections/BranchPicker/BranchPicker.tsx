@@ -1,17 +1,15 @@
 import { BRANCHES, BRANCH_LABEL, type Branch } from "@/config/branches";
 import { FixedShape } from "@/components/common/FixedShape/FixedShape";
-import coquimbo400w from "@/assets/optimized/branch_coquimbo_400w.webp";
-import coquimbo697w from "@/assets/optimized/branch_coquimbo_697w.webp";
-import laSerena480w from "@/assets/optimized/branch_la_serena_480w.webp";
-import laSerena874w from "@/assets/optimized/branch_la_serena_874w.webp";
+import { PHOTOS, type PictureAsset } from "@/assets/photos";
+import { Photo } from "@/components/common/Photo/Photo";
 import { PICKER_FIGURES } from "./pickerFigures";
 import styles from "./BranchPicker.module.css";
 
-/** La foto del local de cada mitad, en dos anchos, con el tamaño real de la grande (evita saltos de diseño). */
+/** La foto del local de cada mitad. */
 const PHOTO = {
-  coquimbo: { src: coquimbo697w, srcSet: `${coquimbo400w} 400w, ${coquimbo697w} 697w`, width: 697, height: 615 },
-  "la-serena": { src: laSerena874w, srcSet: `${laSerena480w} 480w, ${laSerena874w} 874w`, width: 874, height: 583 },
-} as const satisfies Record<Branch, { src: string; srcSet: string; width: number; height: number }>;
+  coquimbo: PHOTOS.coquimboSalon,
+  "la-serena": PHOTOS.laSerenaSalon,
+} as const satisfies Record<Branch, PictureAsset>;
 
 /** El ancho de cada mitad dentro del diálogo (BR-134): en móvil, todo; desde 769 px, la mitad de sus 60rem. */
 const PHOTO_SIZES = "(min-width: 769px) 30rem, 100vw";
@@ -23,7 +21,6 @@ interface BranchPickerProps {
 }
 
 function Half({ branch, current, onSelect }: BranchPickerProps & { branch: Branch }) {
-  const { src, srcSet, width, height } = PHOTO[branch];
   return (
     <button
       type="button"
@@ -31,7 +28,8 @@ function Half({ branch, current, onSelect }: BranchPickerProps & { branch: Branc
       aria-current={branch === current ? "true" : undefined}
       onClick={() => onSelect(branch)}
     >
-      <img className={styles.photo} src={src} srcSet={srcSet} sizes={PHOTO_SIZES} width={width} height={height} alt="" decoding="async" />
+      {/* Se pide al abrir el diálogo, sin esperar a que entre en pantalla: el selector se ve completo de inmediato */}
+      <Photo photo={PHOTO[branch]} sizes={PHOTO_SIZES} alt="" img={{ className: styles.photo, loading: "eager" }} />
       <span className={styles.figures} aria-hidden="true">
         {PICKER_FIGURES[branch].map((shape, index) => (
           <span key={index} className={styles.figure}>

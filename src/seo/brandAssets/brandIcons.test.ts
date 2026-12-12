@@ -6,7 +6,7 @@ import { BRANCH_THEME_COLOR } from "@/config/branches";
 import { BRAND_MARK_PATHS, BRAND_MARK_VIEWBOX } from "@/components/common/BrandMark/brandMarkPaths";
 import { BRAND_ICON_COLORS, BRAND_ICONS, ICON_LAYOUT, brandIconSvg } from "./brandIcons";
 
-const logo = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../assets/logo-RB.svg"), "utf8");
+const logo = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../assets/brand/logo-rb.svg"), "utf8");
 const [, , markWidth, markHeight] = BRAND_MARK_VIEWBOX.split(" ").map(Number);
 
 // BR-137 (RF-SEO-004, CP-SEO-004): los íconos salen del monograma vectorial, dorado sobre el fondo oscuro (decisión del usuario).

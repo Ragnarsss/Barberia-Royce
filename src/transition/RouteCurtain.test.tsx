@@ -10,7 +10,7 @@ const noop = () => {};
 
 // BR-018, decisión del usuario (2026-11-28): la cortina que cruzaba la pantalla mareaba y solo mostraba una tijera.
 // Ahora es el letrero de neón sobre la pared de ladrillo y aparece con un fundido, sin desplazarse.
-const source = readFileSync(resolve(__dirname, "../assets/neon-name.svg"), "utf8");
+const source = readFileSync(resolve(__dirname, "../assets/brand/neon-name.svg"), "utf8");
 const css = readFileSync(resolve(__dirname, "RouteCurtain.module.css"), "utf8");
 
 describe("RouteCurtain (BR-018)", () => {
@@ -20,7 +20,7 @@ describe("RouteCurtain (BR-018)", () => {
     }
   });
 
-  it("muestra el letrero real: todos los tubos de src/assets/neon-name.svg, con su página", () => {
+  it("muestra el letrero real: todos los tubos de src/assets/brand/neon-name.svg, con su página", () => {
     const tubes = [...source.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
 
     expect(NEON_SIGN_PATHS).toEqual(tubes);

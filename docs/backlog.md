@@ -1543,7 +1543,7 @@ Criterios de aceptación:
 
 - Prioridad: P1 · Esfuerzo: L · Depende de: — (coordinar con `BR-011`, En curso, que toca el preload del LCP; y con
   `BR-142` para las fotos de los artistas)
-- Estado: Propuesta
+- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`)
 - Historia de usuario: no aplica — deuda técnica de mantenibilidad y rendimiento, sin cambios visibles.
 - RF/RNF: `RNF-MANT-005`, `RNF-PERF-004`, `RNF-PERF-001`, `RNF-MANT-003`
 
@@ -1601,6 +1601,14 @@ Alcance:
    - Se adopta AVIF (como primer `<source>`, con WebP de respaldo) solo si pesa al menos un 15 % menos con la misma
      nitidez y el LCP no empeora.
 7. **Limpieza:** borrar `dref.png`, `lettering.png` y `royce-barber-logo*`.
+
+> **Alcance ajustado (2026-12-12, durante la implementación):**
+> - **AVIF se adopta** para todas las fotos: con calidad 55 iguala o mejora la nitidez de WebP 80 y pesa entre un 25 y un
+>   41 % menos (tabla en `ADR-012`).
+> - **Los originales de Nico OG, Almighty y Platense se borraron** (decisión del usuario, sin copia en git). Sus fuentes
+>   pasan a ser los WebP de 800 px que se servían, hasta que el dueño vuelva a mandar las fotos (`BR-142`).
+> - `vite-imagetools` 10 es la última versión para Vite 7, y `sharp` sube a 0.35 para que haya una sola copia.
+> - Sin el optimizador final, los íconos se codifican con paleta en `brandAssetsPlugin`.
 
 Fuera de alcance:
 - corregir los `sizes` de CTA1 y SocialProof1 en el móvil;
@@ -6061,7 +6069,7 @@ Criterios de aceptación:
 #### BR-121 — Fotos y textos propios de La Serena
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: BR-110
-- Estado: Propuesta (desbloqueada el 2026-12-12: llegaron las fotos; los textos siguen pendientes y van con `BR-110`)
+- Estado: En curso (2026-12-12, rama `refactor/br-144-imagenes`, después de `BR-144`; los textos siguen pendientes y van con `BR-110`)
 - Historia de usuario: HU-SUC-002 (CA-01), HU-CNT-002 (CA-04 .. CA-06)
 - RF/RNF: `RF-CNT-010`, `RNF-PERF-004`
 
@@ -6105,6 +6113,11 @@ carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún red
 > así que hace falta la de sus padres (`HU-INFO-007` RN-03). Las fotos de los barberos también tocan `BR-142`.
 >
 > **Autorización (2026-12-12, informada por el usuario):** hay autorización para publicar las fotos de la sesión.
+
+> **Alcance ajustado (2026-12-12):** `SocialProof2` no muestra fotos, así que `DSC05290` y `DSC05406` van a las tarjetas de
+> los carruseles y a `BR-159`. Las tarjetas de los carruseles del hero y de Beneficios usan 8 fotos de la sesión. En CTA2, el
+> velo funde hacia el fondo de la sección: `--color-brand-white` es oscuro en La Serena y dejaba el texto oscuro sobre fondo
+> oscuro (el defecto ya existía con la foto de Coquimbo).
 
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
@@ -6866,6 +6879,10 @@ Alcance:
 2. **Imágenes optimizadas:** las fotos (de 1,4 a 1,9 MB en PNG) se publican en `src/assets/optimized/` en AVIF/WebP
    con varios anchos, con `width` y `height`, y ninguna pesa más de 300 KB (`RNF-PERF-004`).
 3. Solo cambia La Serena: con Coquimbo, las secciones se ven igual que hoy.
+
+> **Alcance ajustado (2026-12-12, `BR-144`):** `src/assets/optimized/` ya no existe. El original va en
+> `src/assets/photos/la-serena/`, se registra en `src/assets/photos.ts` con `?w=…&as=picture` y se muestra con `<Photo>`; el
+> build genera las variantes AVIF y WebP (`ADR-012`). El límite de 300 KB sigue aplicando a cada variante.
 4. Se definen el texto alternativo de cada foto y, si aparecen personas reconocibles, que el dueño tenga su permiso.
 
 Criterios de aceptación:
@@ -7047,7 +7064,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-118 | CTA1 de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-119 | «Respaldados por los mejores» (SocialProof1) de La Serena: variante propia | M | P2 | M | Propuesta | BR-113, BR-116 |
 | BR-120 | Features en La Serena: decidir si se mantiene, cambia o se reemplaza | M | P3 | S | Bloqueada | BR-117 |
-| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | Propuesta | BR-110 |
+| BR-121 | Fotos y textos propios de La Serena | M | P2 | S | En curso | BR-110 |
 | BR-122 | El lettering del dueño en el hero de Coquimbo y en el pie de página | M | P2 | S | Hecho | BR-114 |
 | BR-123 | Loader de neón: pared de ladrillo, encendido por piezas y salida con la página ya pintada | K | P2 | M | Hecho | BR-054, BR-057 |
 | BR-124 | Productos de La Serena: tarjetas de taller en grilla en vez del panal | M | P2 | M | Propuesta | BR-104, BR-113, BR-068 |
@@ -7070,7 +7087,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-141 | Limpieza de `src/content/`: código que solo usan los tests, capas delgadas y `schemas.ts` | J | P3 | S | Hecho | BR-140 |
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
-| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
+| BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | En curso | — |
 | BR-145 | `heroComplete` sale de `sections/`: `common/` no depende de una sección | H | P2 | XS | Propuesta | — |
 | BR-146 | `DrawnIcon` pasa a una ubicación compartida | H | P2 | XS | Propuesta | — |
 | BR-147 | `BookingLink`: un solo componente para el enlace de reserva | H | P1 | S | Propuesta | — |

@@ -1,12 +1,4 @@
-import socialProof560w from "@/assets/optimized/social_proof_560w.webp";
-import socialProof1120w from "@/assets/optimized/social_proof_1120w.webp";
-import socialProof1680w from "@/assets/optimized/social_proof_1680w.webp";
-import nicoOg480w from "@/assets/optimized/artist_nico_og_480w.webp";
-import nicoOg800w from "@/assets/optimized/artist_nico_og_800w.webp";
-import almighty480w from "@/assets/optimized/artist_almighty_480w.webp";
-import almighty800w from "@/assets/optimized/artist_almighty_800w.webp";
-import platense480w from "@/assets/optimized/artist_platense_jugadores_480w.webp";
-import platense800w from "@/assets/optimized/artist_platense_jugadores_800w.webp";
+import { PHOTOS, type PictureAsset } from "@/assets/photos";
 
 /** Qué ícono acompaña el nombre en la etiqueta de la foto. */
 export type ArtistKind = "music" | "sport";
@@ -20,10 +12,8 @@ export interface LaSerenaArtist {
   kind: ArtistKind;
   /** Lo que se ve en la foto, sin repetir el nombre (la etiqueta ya lo dice). */
   alt: string;
-  src: string;
-  srcSet: string;
-  width: number;
-  height: number;
+  /** La foto del catálogo (`src/assets/photos.ts`). */
+  photo: PictureAsset;
   /** Encuadre dentro de la celda (`object-position`): las celdas recortan la foto. */
   position: string;
 }
@@ -42,10 +32,7 @@ export const LA_SERENA_ARTISTS: readonly LaSerenaArtist[] = [
     role: "Artista urbano",
     kind: "music",
     alt: "Cliente con capa de Royce Barbería junto a su barbero, recién cortado",
-    src: socialProof560w,
-    srcSet: `${socialProof560w} 560w, ${socialProof1120w} 1120w, ${socialProof1680w} 1680w`,
-    width: 560,
-    height: 330,
+    photo: PHOTOS.drefquila,
     position: "50% 35%",
   },
   {
@@ -54,10 +41,7 @@ export const LA_SERENA_ARTISTS: readonly LaSerenaArtist[] = [
     role: "Artista urbano",
     kind: "music",
     alt: "Cliente con la capa de Royce Barbería y su barbero en el salón de La Serena",
-    src: nicoOg480w,
-    srcSet: `${nicoOg480w} 480w, ${nicoOg800w} 721w`,
-    width: 480,
-    height: 547,
+    photo: PHOTOS.nicoOg,
     position: "50% 30%",
   },
   {
@@ -66,10 +50,7 @@ export const LA_SERENA_ARTISTS: readonly LaSerenaArtist[] = [
     role: "Artista urbano",
     kind: "music",
     alt: "Cliente con la capa de Royce Barbería y su barbero, haciendo un gesto con las manos",
-    src: almighty480w,
-    srcSet: `${almighty480w} 480w, ${almighty800w} 800w`,
-    width: 480,
-    height: 504,
+    photo: PHOTOS.almighty,
     position: "50% 25%",
   },
   {
@@ -78,10 +59,7 @@ export const LA_SERENA_ARTISTS: readonly LaSerenaArtist[] = [
     role: "Futbolistas",
     kind: "sport",
     alt: "Dos futbolistas posan junto a su barbero",
-    src: platense480w,
-    srcSet: `${platense480w} 480w, ${platense800w} 800w`,
-    width: 480,
-    height: 483,
+    photo: PHOTOS.platensePlayers,
     position: "50% 30%",
   },
 ];

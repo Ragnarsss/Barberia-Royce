@@ -18,3 +18,9 @@ interface ImportMetaEnv {
   /** ID de medición de GA4 (BR-037). Sin él no se carga nada ni se muestra el aviso. */
   readonly VITE_GA_MEASUREMENT_ID?: string;
 }
+
+// Fotos del catálogo (BR-144): `vite-imagetools` las entrega como un `<picture>` ya armado. Ver `src/assets/photos.ts`.
+declare module "*&as=picture" {
+  const picture: import("./assets/photos").PictureAsset;
+  export default picture;
+}

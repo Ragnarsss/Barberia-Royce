@@ -95,12 +95,12 @@ describe("letrero de neón en index.html (BR-054)", () => {
 
 describe("escena de ladrillo y encendido por piezas (BR-123)", () => {
   const svg = loaderMarkup.match(/<svg[\s\S]*<\/svg>/)?.[0] ?? "";
-  const sourceSvg = readFileSync(resolve(root, "src/assets/neon-name.svg"), "utf8");
+  const sourceSvg = readFileSync(resolve(root, "src/assets/brand/neon-name.svg"), "utf8");
   const pathData = (markup: string) => [...markup.matchAll(/<path[^>]*\sd="([^"]*)"/g)].map((m) => m[1]).sort();
   /** Retraso del encendido de la pieza n (`.lit-n`), en ms. */
   const pieceDelay = (n: number) => Number(loaderCss.match(new RegExp(`\\.lit-${n}\\s*\\{[^}]*--lit-delay:\\s*(\\d+)ms`))?.[1]);
 
-  it("una sola fuente: los trazados de index.html son los de src/assets/neon-name.svg", () => {
+  it("una sola fuente: los trazados de index.html son los de src/assets/brand/neon-name.svg", () => {
     expect(pathData(svg)).toEqual(pathData(sourceSvg));
   });
 
