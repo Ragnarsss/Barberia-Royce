@@ -291,7 +291,8 @@ Criterios de aceptación:
 > 2. ~~**Mapa de Coquimbo**~~ (hecho el 2026-11-26) (`mapUrl` en `src/data/locationsData.ts`): apunta a Bogotá; hace falta el real (así también sale `geo` en el JSON-LD).
 > 3. **Correos de sucursal:** `centro@` y `norte@barberroyce.com` frente a `info@barberroyce.com`, con el dominio `barberroyce.com` y no `roycebarber.com`.
 > 4. **Horario en la FAQ** (`src/content/snapshot/faq.ts`): «lunes a viernes de 10:00 a 20:00, sábados de 10:00 a 18:00», frente a los datos por sucursal.
-> 5. `LocationCard` arma `tel:`, `mailto:` y `wa.me` a mano: usar `telLink` y `whatsappLink` de `src/content/business.ts`.
+> 5. ~~`LocationCard` arma `tel:`, `mailto:` y `wa.me` a mano: usar `telLink` y `whatsappLink` de `src/content/business.ts`.~~
+>    Sale a `BR-155` (2026-12-12, decisión del usuario): no depende de los datos del dueño y se puede hacer ya.
 > Sigue **bloqueado** por los datos del dueño. El detalle está en [`handoff-excepciones-epica-m-2026-11-23.md`](./handoff-excepciones-epica-m-2026-11-23.md).
 
 > **Alcance ajustado (2026-11-26, decisión del usuario):** el ticket avanza **por partes**, como `BR-006`: entra lo que ya
@@ -2127,6 +2128,245 @@ Criterios de aceptación:
    antes.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-136).
+
+#### BR-145 — `heroComplete` sale de `sections/`: `common/` no depende de una sección
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento (Atomic Design).
+`src/components/common/ScrollToTop.tsx:6` importa `wantsHeroComplete` de
+`src/components/sections/HeroLaSerena/heroComplete.ts`. Es la única pieza genérica que depende de una sección. El
+módulo es en realidad un contrato del estado de navegación que comparten el logo (`Navbar/logoTarget.ts`), los dos
+heroes de La Serena y `ScrollToTop`.
+
+**Causa:** el contrato nació dentro del hero (`BR-128`) y después lo empezaron a usar otras capas.
+
+**Arreglo:** mover `heroComplete.ts` y su test a un módulo neutral de navegación (`src/transition/`, donde ya vive la
+lógica de cambio de ruta) y actualizar los cuatro imports.
+
+Alternativas consideradas:
+- Que `RouteTransition` le pase a `ScrollToTop` una función `shouldSkipReset`: es más genérica, pero suma props para
+  un solo caso. Descartada.
+- Dejarlo así: descartada, porque es el primer caso de una dependencia hacia arriba.
+
+Criterios de aceptación:
+1. Ningún archivo de `src/components/common/` importa de `src/components/sections/` ni de `src/components/layout/`
+   (`CP-MANT-006`).
+2. El logo sigue llevando al hero de La Serena completo sin subir el scroll (`BR-128`), verificado en el preview.
+3. Sin cambio de comportamiento: los tests de `heroComplete`, `logoTarget`, `HeroLaSerena` y `CurtainOutlet` pasan
+   sin tocar sus aserciones.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-145).
+
+#### BR-146 — `DrawnIcon` pasa a una ubicación compartida
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento.
+`src/components/sections/BenefitsLaSerena/BenefitsLaSerena.tsx:10` importa `DrawnIcon` de `../Benefits/`. Una
+sección depende de otra del mismo nivel, y un cambio en Beneficios de Coquimbo puede romper La Serena.
+
+**Arreglo:** mover `DrawnIcon` (y el tipo `BenefitIconName` que recibe) a `src/components/common/DrawnIcon/`, porque
+ya lo usan dos secciones (regla "≥ 2" de `engineering-guidelines.md` §2).
+
+Alternativas consideradas:
+- Duplicarlo en cada sección: descartada, porque las dos copias terminan separándose.
+
+Criterios de aceptación:
+1. Ninguna sección importa de otra sección (`CP-MANT-006`).
+2. Los íconos de Beneficios se dibujan igual en `/` y `/la-serena`, verificado en el preview.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-146).
+
+#### BR-147 — `BookingLink`: un solo componente para el enlace de reserva
+
+- Prioridad: P1 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-DATOS-001`, `RNF-MANT-006`
+
+> **Prioridad ajustada (2026-12-11, decisión del usuario):** sube de P2 a P1. Va antes o justo después del próximo
+> despliegue, porque cada copia a mano del enlace de reserva puede romper la conversión o la analítica.
+
+**Origen (2026-12-11):** asesoría de acoplamiento. El enlace a AgendaPro está escrito a mano 8 veces, con su
+`href={bookingUrl}`, `target="_blank"`, `rel="noopener noreferrer"` y `onClick={trackReserve(…)}`: Navbar (×2),
+Footer, CTA1, CTA2, SocialProofLaSerena, NotFoundPage y WelcomePromo. La regla 8 de `CLAUDE.md` y la analítica de
+reservas (`ADR-007`) se repiten en cada copia, y basta olvidarlas en una sola. `common/Button` no tiene consumidores
+(`BR-025` lo borra).
+
+Alcance:
+1. Hook `useBookingLinkProps(origin)` que devuelve `href`, `target`, `rel` y `onClick`, con la URL de la sucursal
+   activa (`useBookingUrl`) y el `trackReserve(origin)`.
+2. Componente `BookingLink` (`origin`, `className`, `children`, `aria-label`) sobre ese hook. No trae estilo propio:
+   cada sección mantiene su aspecto (el chaflán de CTA1, el neón) por `className`.
+3. Los 8 enlaces pasan a `BookingLink` o, si necesitan una estructura propia, al hook.
+
+Alternativas consideradas:
+- Revivir `common/Button` con variantes: descartada. Cada CTA tiene un aspecto distinto, las variantes se
+  multiplicarían y `BR-025` ya decidió borrarlo.
+- Dejarlo así y agregar un test o una regla de lint que revise los `href={bookingUrl}`: descartada, porque detecta el
+  error pero no quita la duplicación.
+
+Criterios de aceptación:
+1. `trackReserve` y `useBookingUrl` solo se llaman desde el hook (`grep` sin otros resultados en componentes).
+2. Cada uno de los 8 enlaces abre la URL de AgendaPro de la sucursal activa en una pestaña nueva, con
+   `rel="noopener noreferrer"`, y registra el evento con su origen de siempre (test del hook y de `BookingLink`).
+3. Ningún cambio visual en los 8 lugares, verificado en el preview en `/` y `/la-serena`, a 390 y 1280 px.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-147).
+
+#### BR-148 — Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-145, BR-146
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento. En `src/components/common/` conviven piezas mínimas (BrandMark,
+SkipLink), piezas compuestas (FocusText, ModalDialog), bloques grandes (Honeycomb, CardCarousel), plantillas de
+página (HoneycombPage, PageHero, PageBackdrop) e infraestructura sin interfaz (ErrorBoundary, SEOHelmet,
+ScrollToTop). Ninguna regla impide que una capa importe de otra superior. Hoy hay dos casos (`BR-145`, `BR-146`) y
+nada evita el tercero.
+
+Alcance:
+1. Sacar de `common/` lo que no es interfaz: `SEOHelmet` → `src/seo/`, `ErrorBoundary` → `src/errors/`,
+   `ScrollToTop` → `src/transition/`.
+2. Documentar en `architecture.md` §3 qué nivel atómico es cada carpeta y la regla: `pages` → `sections`/`layout` →
+   `common` → `hooks`/`utils`/`config`. Las dependencias solo bajan, y una sección no importa de otra.
+3. Hacer cumplir la regla con `no-restricted-imports` de ESLint (ya viene con ESLint, no es una dependencia nueva) en
+   `eslint.config.js`.
+
+Alternativas consideradas:
+- Reorganizar en `atoms/`, `molecules/`, `organisms/`, `templates/`: descartada. Mueve casi todos los imports y abre
+  debates de clasificación sin un beneficio proporcional en unos 86 componentes. La organización por dominio y por los
+  niveles de `ADR-010` ya funciona.
+- `eslint-plugin-boundaries`: es más expresivo, pero suma una dependencia, y la regla de ESLint alcanza para este
+  tamaño. Descartada.
+
+Criterios de aceptación:
+1. `npm run lint` falla si un archivo de `common/` importa de `sections/`, `layout/` o `pages/`, o si una sección
+   importa de otra sección (probado con un import de prueba que se revierte) (`CP-MANT-006`).
+2. `src/components/common/` no contiene componentes sin interfaz.
+3. `architecture.md` §3 y `engineering-guidelines.md` §2 describen las capas y la regla.
+4. Sin cambio de comportamiento: build, tests y el preview igual que antes.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-148).
+
+#### BR-149 — Coreografía de scroll de las secciones grandes en hooks de escena
+
+- Prioridad: P2 · Esfuerzo: L · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-006`
+
+**Origen (2026-12-11):** asesoría de acoplamiento. `SocialProof1.tsx` (294 líneas, unos 25 imports),
+`HeroLaSerenaDesktop.tsx` (272), `Hero.tsx` (226) y `CTA1.tsx` (213) leen el contenido y la sucursal, coordinan el
+scroll (unos 15 `useTransform` en SocialProof1, más el fijado, Lenis y las media queries) y pintan, todo en el mismo
+cuerpo. `engineering-guidelines.md` §2 dice que una sección "recibe datos ya listos", y ninguna lo hace.
+
+Alcance:
+1. Un hook de escena por sección (`useSocialProof1Scene`, …) junto a su componente, que devuelve los `MotionValue` y
+   las banderas (`scrub`, `reducedMotion`) que el JSX necesita. Los tramos de tiempo siguen en sus archivos
+   (`sceneTimeline.ts`, `heroZoom.ts`).
+2. Corregir `engineering-guidelines.md` §2: una sección puede leer hooks de contexto (`useSiteText`,
+   `useSiteContent`, `useBranch`), pero no importa `data/` ni `content/snapshot/`.
+3. Separar contenedor y vista (como `TeamHoneycomb` / `TeamHoneycombView`) solo donde la vista se reutilice o se
+   testee sola. No es obligatorio.
+
+Alternativas consideradas:
+- Que las páginas lean el contenido y lo pasen por props: descartada. Obliga a pasar props por varios niveles,
+  engorda las páginas y deja sin sentido los hooks de `ADR-008`.
+- Separar contenedor y vista en todas las secciones: descartada como regla, porque suma archivos sin beneficio donde la
+  vista no se reutiliza.
+
+Criterios de aceptación:
+1. El componente de cada una de las 4 secciones no llama directamente a `useTransform`, `useScroll` ni
+   `usePinnedScene`: los recibe de su hook de escena.
+2. Sin cambio de comportamiento: la animación de cada sección se ve igual en el preview a 390 y 1280 px, también con
+   «reducir movimiento», y el scroll no re-renderiza componentes (`BR-015`).
+3. `engineering-guidelines.md` §2 refleja la regla corregida.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-149).
+
+#### BR-150 — Servicios y Preguntas frecuentes: las páginas componen y no calculan
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-002`, `RNF-MANT-006`
+
+**Origen (2026-12-11):** auditoría de separación de responsabilidades. `engineering-guidelines.md` §2 dice que
+`pages/` "compone secciones y declara su SEO; no calcula ni filtra". Dos páginas no lo cumplen:
+- `src/pages/ServicesPage.tsx:23-25` filtra los servicios por categoría en línea y arma toda la grilla de tarjetas
+  (157 líneas). Hace de sección.
+- `src/pages/FAQPage.tsx:44-47` filtra las preguntas por categoría y, para cada una, busca su posición en la lista
+  completa con `findIndex` comparando el texto de la pregunta. Como la FAQ se edita en la hoja (`ADR-008`), dos
+  preguntas con el mismo texto harían que el acordeón abra la equivocada.
+Ninguna de las dos páginas tiene test. `ProductsPage` ya sigue el patrón correcto: `filterProducts.ts` (función pura
+con test) y `ProductsCatalog`.
+
+**Causa:** las dos páginas son anteriores a la regla de §2 y no se tocaron cuando se ordenó Productos.
+
+**Arreglo:**
+1. Funciones puras con test para el filtrado de servicios y para agrupar las preguntas por categoría. El acordeón
+   usa una clave estable (categoría + posición dentro de la categoría), no el texto de la pregunta.
+2. Componentes `ServicesCatalog` y `FAQAccordion` (en `components/services/` y `components/faq/`, como
+   `components/products/`) con el estado de filtro y de acordeón. Las páginas quedan con `SEOHelmet`, `PageHero` y el
+   componente.
+
+Alternativas consideradas:
+- Una función genérica `filterByCategory` compartida por Servicios, Preguntas y Productos: se acepta si sale natural,
+  pero no se fuerza. `filterProducts` también busca por texto, así que no son la misma operación.
+- Dejar el estado en la página y solo extraer las funciones puras: descartada, porque la página seguiría haciendo de
+  sección.
+
+Criterios de aceptación:
+1. `ServicesPage.tsx` y `FAQPage.tsx` no llaman a `.filter`, `.findIndex` ni `useState`.
+2. Con dos preguntas de igual texto en categorías distintas, abrir una no abre la otra (test).
+3. Las funciones de filtrado y agrupación tienen tests, y la cobertura no baja del umbral (`CP-MANT-002`).
+4. Sin cambio visual ni de comportamiento en `/servicios` y `/preguntas-frecuentes`, verificado en el preview a 390 y
+   1280 px.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-150).
+
+#### BR-155 — Ubicación: enlaces de contacto con los helpers de `business.ts`
+
+- Prioridad: P2 · Esfuerzo: XS · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda técnica.
+- RF/RNF: `RNF-DATOS-001`, `RNF-MANT-002`
+
+**Origen (2026-12-12):** auditoría de separación de responsabilidades (asesoría de acoplamiento del 2026-12-11).
+Retoma el punto 5 del alcance ajustado de `BR-005` del 2026-11-23, que sale de ese ticket por decisión del usuario
+porque `BR-005` sigue bloqueado por datos del dueño y este punto no los necesita.
+`src/components/sections/Location/LocationCard.tsx:77-86` arma en la vista `tel:${location.phone}`,
+`mailto:${location.email}` y `https://wa.me/${location.whatsapp.replace(/\D/g, "")}`.
+
+**Causa:** `LocationCard` es anterior a `telLink` y `buildWhatsAppLink` (`src/content/business.ts`, `BR-048`).
+
+Consecuencias:
+- La regla de formato está repetida: si cambia cómo se arma un enlace, Ubicación queda distinta.
+- `tel:` lleva el número tal como se muestra, con espacios. `telLink` lo deja solo en dígitos y conserva el `+`.
+- El WhatsApp de Ubicación abre el chat sin el mensaje de saludo que sí traen el pie y CTA2.
+
+**Arreglo:** `LocationCard` usa `telLink(location.phone)` y `buildWhatsAppLink(location.whatsapp, <mensaje>)`, con el
+mismo mensaje que el enlace de WhatsApp del pie (el de la hoja o `WHATSAPP_DEFAULTS`). El `mailto:` no tiene un helper
+y queda igual, salvo que convenga agregar `mailLink` junto a los otros dos.
+
+Criterios de aceptación:
+1. `LocationCard.tsx` no contiene `tel:`, `wa.me` ni expresiones regulares (`CP-DATOS-001`).
+2. Test: para una sucursal, el enlace de teléfono es `tel:` + dígitos y el de WhatsApp lleva el número de esa
+   sucursal y el mensaje de saludo.
+3. En el preview, en `/ubicacion`, tocar el teléfono y el WhatsApp de cada sucursal abre la llamada y el chat
+   correctos, y los eventos `phone_click` y `whatsapp_click` se siguen registrando con la sección `ubicacion`.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-155).
 
 ### Épica I — Medición y privacidad
 
@@ -6731,10 +6971,17 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-142 | Prueba social de La Serena con las fotos nuevas del dueño | M | P3 | M | En curso | BR-116 |
 | BR-143 | Barra de navegación siempre visible en la portada de La Serena | M | P2 | XS | Hecho | BR-125 |
 | BR-144 | Imágenes: originales ordenados, variantes en el build y prueba de AVIF | F | P1 | L | Propuesta | — |
+| BR-145 | `heroComplete` sale de `sections/`: `common/` no depende de una sección | H | P2 | XS | Propuesta | — |
+| BR-146 | `DrawnIcon` pasa a una ubicación compartida | H | P2 | XS | Propuesta | — |
+| BR-147 | `BookingLink`: un solo componente para el enlace de reserva | H | P1 | S | Propuesta | — |
+| BR-148 | Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint | H | P2 | M | Propuesta | BR-145, BR-146 |
+| BR-149 | Coreografía de scroll de las secciones grandes en hooks de escena | H | P2 | L | Propuesta | — |
+| BR-150 | Servicios y Preguntas frecuentes: las páginas componen y no calculan | H | P2 | M | Propuesta | — |
 | BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | Propuesta | — |
 | BR-152 | Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo | J | P1 | S | Bloqueada | — |
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
+| BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
