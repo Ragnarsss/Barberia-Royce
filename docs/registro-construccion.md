@@ -2864,6 +2864,24 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **Pendiente para el cierre:** LCP móvil en producción (criterio 5), tiempo de build en Vercel (criterio 8) y
   `deuda-tecnica-auditor` (criterio 7).
 
+**Cierre (2026-12-12, PR #120 integrado; producción en `641f8de`):**
+- **Criterio 5:** Lighthouse móvil contra `https://barberiaroyce.cl`, mediana de 3. El LCP no empeora:
+
+  | Ruta | Simulación (antes → después) | Devtools (antes → después) |
+  |---|---|---|
+  | `/` | 6.331 → 5.535 ms | 4.689 → 4.674 ms |
+  | `/la-serena` | 6.044 → 5.645 ms | 4.522 → 4.489 ms |
+
+  `/la-serena` ya carga la foto nueva de `BR-121`, que es más grande que la anterior.
+- **`CP-PERF-004`:** la home transfiere 538 KB y `/la-serena` 876 KB. La imagen más pesada es de 79 KB
+  (`barber-applying-product` en AVIF) y ninguna imagen se pide a un dominio de terceros.
+- **Criterio 7:** `deuda-tecnica-auditor` no encontró imágenes huérfanas ni duplicadas, código muerto ni dependencias
+  sobrantes. Encontró documentación desactualizada: el árbol de `architecture.md` y el alcance de `BR-142` se corrigieron en
+  `4cb51cc`. Las menciones históricas a `optimize:images` en el registro y en fichas cerradas se dejan como están.
+- **Criterio 8:** sin medir. El tiempo de build de Vercel no está en GitHub y el usuario decidió cerrar sin ese dato
+  (2026-12-12). El build local bajó de 17 s a 12 s.
+- **CTA2 de La Serena:** el velo de `BR-121` quedó demasiado denso en producción y se aligeró en `fix/br-121-velo-cta2`.
+
 <a id="br-121"></a>
 
 ## BR-121 — Fotos y textos propios de La Serena
