@@ -567,7 +567,7 @@ Criterios de aceptación:
 #### BR-151 — Fotos rotas de Unsplash en servicios y en los trabajos del equipo
 
 - Prioridad: P0 · Esfuerzo: XS · Depende de: —
-- Estado: Propuesta
+- Estado: En curso (2026-12-12, rama `fix/br-151-fotos-rotas-unsplash`)
 - Historia de usuario: HU-INFO-001, HU-INFO-003
 - RF/RNF: `RF-INFO-001`, `RF-INFO-010`, `RF-CNT-004`
 
@@ -592,6 +592,20 @@ no se ve como un error: la tarjeta queda sin foto.
 2. Fuera de alcance:
    - el respaldo visual cuando una foto externa falla y la validación de hosts contra la CSP (ticket aparte);
    - el LCP de `/servicios`.
+
+> **Alcance ajustado (2026-12-12, decisión del usuario):** no se buscan fotos nuevas en Unsplash; se reutilizan fotos del
+> respaldo que responden 200, elegidas por tema y sin repetir la de la tarjeta vecina:
+>
+> | Dónde | Antes (404) | Ahora |
+> |---|---|---|
+> | Tintura & color | `1534438097545` | `1605497788044` (secado y peinado) |
+> | Depilación facial | `1599351431653` | `1503951914875` (afeitado) |
+> | Corte infantil | `1621605815854` | `1585747860715` (el local) |
+> | Perfilado cejas | `1622287162716-f311baa16138` | `1599351431202` (perfilado con navaja) |
+> | Barboterapia | `1621607510918` | `1621605815971` (productos y herramientas) |
+> | Trabajos de Juan Ramírez | `1534438097545`, `1599351431653` | `1599351431202`, `1622286342621` |
+>
+> Se aceptan repeticiones entre servicios mientras llegan las fotos propias (`BR-008`).
 
 Criterios de aceptación:
 1. Las 33 direcciones de imagen del respaldo y de las pestañas `servicios`, `equipo` y `productos` de la hoja
@@ -6089,6 +6103,8 @@ carruseles del hero (`heroLaSerenaImages.ts`). Sin contenido propio, ningún red
 >
 > **El dueño confirma antes de publicar** la autorización de las personas que aparecen. El cliente del corte parece menor de edad,
 > así que hace falta la de sus padres (`HU-INFO-007` RN-03). Las fotos de los barberos también tocan `BR-142`.
+>
+> **Autorización (2026-12-12, informada por el usuario):** hay autorización para publicar las fotos de la sesión.
 
 Alcance:
 1. Recibir del dueño de 8 a 12 fotos del local de La Serena y algunas del equipo, optimizarlas (`npm run optimize:images`) y usarlas en
@@ -6108,7 +6124,10 @@ Criterios de aceptación:
 #### BR-159 — Sección de promesa y garantías de calidad con fotos reales
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-121 (las fotos elegidas y su autorización), BR-110 (textos por sucursal)
-- Estado: Bloqueada (el dueño confirma qué pilares son ciertos y vigentes)
+- Estado: Propuesta (desbloqueada el 2026-12-12; espera a `BR-121` y `BR-110`)
+
+> **Pilares (2026-12-12, decisión del usuario):** el trofeo es de la barbería y por ahora se publican los cuatro pilares.
+> Si el dueño retira alguno, se quita de la hoja sin tocar el código.
 - Historia de usuario: HU-INFO-007
 - RF/RNF: `RF-INFO-014` (nuevo), `RNF-PERF-004`, `RNF-A11Y-003`, `RNF-A11Y-004`
 
@@ -7058,12 +7077,12 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-148 | Capas de componentes: infraestructura fuera de `common/` y regla de imports en ESLint | H | P2 | M | Propuesta | BR-145, BR-146 |
 | BR-149 | Coreografía de scroll de las secciones grandes en hooks de escena | H | P2 | L | Propuesta | — |
 | BR-150 | Servicios y Preguntas frecuentes: las páginas componen y no calculan | H | P2 | M | Propuesta | — |
-| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | Propuesta | — |
+| BR-151 | Fotos rotas de Unsplash en servicios y en los trabajos del equipo | B | P0 | XS | En curso | — |
 | BR-152 | Catálogo real de Agiva: los datos del PDF a la hoja y al respaldo | J | P1 | S | Bloqueada | — |
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 | BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
-| BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Bloqueada | BR-121, BR-110 |
+| BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Propuesta | BR-121, BR-110 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
