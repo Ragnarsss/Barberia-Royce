@@ -208,6 +208,7 @@ Salvo que el CP diga otra cosa:
 | RNF-DATOS-002 | DATOS | Hay una sola fuente editable por contenido y su formato es verificable. | Contenidos con dos fuentes editables; precios que no son enteros en CLP | 0; 0 | **CP-DATOS-002:** un test valida el snapshot con el mismo esquema que la hoja y comprueba que `src/data` no duplica el contenido. | Catálogo | Verificado (`BR-039` + `BR-041`, cerrados el 2026-12-11: respaldo y plantillas se leen como hoja sin cambios y `src/data` ya no duplica el catálogo, con tests; producción construye con la hoja) |
 | RNF-PERF-008 | PERF | El tema de la sucursal activa se pinta desde el primer cuadro. | Cuadros pintados con el tema de la otra sucursal al recargar una página común con La Serena guardada | 0 | **CP-PERF-008:** en el preview, con La Serena guardada, recargar `/servicios` con CPU 4x y 4G lenta, y revisar la tira de capturas del panel Performance de Chrome; además, un test que compara el script de arranque de `index.html` con `src/config/branches.ts`. | Todas las rutas | Propuesto (`BR-103`) |
 | RNF-SEG-005 | SEG | El script de arranque de la sucursal se permite en la CSP solo por su hash. | `script-src` con `'unsafe-inline'`; diferencia entre el hash de la CSP y el del script de `index.html` | 0; 0 | **CP-SEG-005:** un test recalcula el `sha256` del script de `index.html` y lo compara con el de `vercel.json`; en el preview, la consola no muestra violaciones de CSP. | `index.html`, `vercel.json` | Propuesto (`BR-103`) |
+| RNF-PERF-009 | PERF | Las fotos se ven nítidas en cada pantalla, sin pagar más peso del necesario. | Cobertura de cada foto visible: ancho del archivo servido ÷ ancho que exige su caja (con el recorte de `object-fit: cover`) por la densidad de la pantalla | ≥ 1,0 a 1.440 px con DPR 1 y 2; ≥ 0,75 a 390 px con DPR 3 (unos 2,25x efectivos); cada archivo dentro de `RNF-PERF-004` | **CP-PERF-009:** en el build (`vite preview`), medir con Chrome cada `<img>` de las portadas a 390 px DPR 3 y a 1.440 px DPR 1 y DPR 2: ancho del `srcset` elegido (`currentSrc`) contra el ancho requerido; además, comparación visual lado a lado con el original. Quedan fuera las fotos sin original de mayor resolución (`BR-142`). | Fotos del catálogo (`src/assets/photos.ts`) | Propuesto (`BR-160`) |
 
 ### 3.3 Notas de trazabilidad RNF
 
@@ -244,7 +245,7 @@ Salvo que el CP diga otra cosa:
 | HU-EXP-001 | — | RNF-PERF-001 .. RNF-PERF-006, RNF-COMP-001 |
 | HU-EXP-002 | RF-NAV-001 | RNF-A11Y-001 .. RNF-A11Y-004 |
 | HU-EXP-003 | RF-NAV-002, RF-NAV-003 | RNF-CONF-001, RNF-CONF-002 |
-| HU-EXP-004 | RF-INFO-004, RF-INFO-010, RF-INFO-011 | RNF-PERF-001 .. RNF-PERF-003, RNF-A11Y-003 .. RNF-A11Y-005, RNF-DATOS-001, RNF-CONF-004 |
+| HU-EXP-004 | RF-INFO-004, RF-INFO-010, RF-INFO-011 | RNF-PERF-001 .. RNF-PERF-003, RNF-PERF-009, RNF-A11Y-003 .. RNF-A11Y-005, RNF-DATOS-001, RNF-CONF-004 |
 | HU-OPS-001 | RF-OPS-001, RF-OPS-002 | RNF-SEG-001, RNF-SEG-003, RNF-MANT-001, RNF-MANT-002, RNF-MANT-003, RNF-MANT-004, RNF-MANT-005, RNF-MANT-006 |
 | HU-MED-001 | RF-MED-001 | RNF-PRIV-001, RNF-PERF-007, RNF-SEG-004 |
 | HU-MED-002 | RF-MED-002, RF-MED-004 | RNF-PRIV-001, RNF-PERF-007, RNF-SEG-004 |

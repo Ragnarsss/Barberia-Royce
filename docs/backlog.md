@@ -1639,6 +1639,67 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-144).
 
+#### BR-160 — Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-144, BR-121
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-004 (CA-44)
+- RF/RNF: `RNF-PERF-009` (nuevo), `RNF-PERF-004`, `RNF-PERF-001`
+
+**Origen (2026-12-14):** el usuario notó que las fotos de la landing de La Serena se ven pixeladas, aunque los originales
+tienen mucha calidad. Medición en el build (Chrome, `vite preview`): ancho del archivo que elige el navegador
+(`currentSrc`, según el `srcset`) contra el que exige su caja con el recorte de `object-fit: cover`, por la densidad de
+la pantalla. Bajo 1,0 la foto se estira:
+
+| Dónde | Pantalla | Archivo | Hace falta | Cobertura |
+|---|---|---|---|---|
+| Franja de fotos (Beneficios) | 390 px, DPR 3 | 1.200 px | 2.090 px | 0,57 |
+| CTA2 | 1.440 px, DPR 2 | 1.600 px | 2.856 px | 0,56 |
+| Hero móvil | 390 px, DPR 3 | 1.170 px | 1.640 px | 0,71 |
+| CTA1 | 390 px DPR 3 y 1.440 px DPR 2 | 1.400 px | 1.440 a 1.590 px | 0,88 a 0,97 |
+| Nico OG (prueba social) | 390 px DPR 3 y 1.440 px DPR 2 | 721 px | 1.060 a 1.140 px | 0,63 |
+
+Las fotos de la promesa (`BR-159`) y las del riel del hero de escritorio están bien (de 1,5 a 4,7).
+
+**Causa:**
+1. **El recorte no se contó.** Los anchos de `photos.ts` y los `sizes` se midieron con el ancho de la caja
+   (`LA_SERENA_STRIP_SIZES` dice 15rem en el celular). Las tarjetas de la franja y el hero móvil son mucho más altas que
+   anchas y recortan una foto vertical con `cover`: se ve una tajada del centro, agrandada. El navegador elige la variante
+   por el `sizes`, así que en la franja pide 720 px y hacen falta unos 2.000.
+2. **Las variantes no alcanzan la densidad.** CTA2 ocupa todo el ancho y su variante mayor es de 1.600 px; una pantalla
+   retina de 1.440 px pide unos 2.900.
+3. **El tope del original.** Las copias del repo miden 1.600 × 2.400 px (`BR-121`, reducidas a 2.400 en el lado mayor).
+   Para pasar de 1.600 px de ancho hay que volver a exportar desde la sesión (3.072 × 4.608 px).
+4. Nico OG no tiene original de mayor resolución: depende de las fotos nuevas del dueño (`BR-142`).
+
+**Arreglo:**
+1. `sizes` que digan el ancho que exige el recorte (alto de la caja × proporción de la foto), no el ancho de la caja.
+   Respetan la regla del test de cortes: una condición seguida de un ancho simple.
+2. Anchos de variantes según esos `sizes` a DPR 1, 2 y 3, con tope en el original. En el celular a DPR 3 basta una
+   cobertura de 0,75: por encima, el peso sube y la diferencia no se ve.
+3. CTA2 (y lo que ocupe toda la pantalla en escritorio) se vuelve a exportar desde la sesión con más resolución, por
+   ejemplo 2.880 px en el lado que corresponda, con el mismo comando de `BR-121`.
+4. Medir el peso antes y después: ninguna imagen pasa de `RNF-PERF-004` y el LCP móvil no empeora.
+
+Alcance:
+1. Las fotos de las dos portadas (`/` y `/la-serena`) y de CTA2: hero, CTA1, franja de fotos, prueba social y CTA2.
+2. Absorbe el pendiente de `BR-144` («corregir los `sizes` de CTA1 y SocialProof1 en el móvil»).
+3. Fuera de alcance: Nico OG, Almighty y Platense mientras no haya originales (`BR-142`); las fotos del catálogo de la
+   hoja; cambiar el formato o la calidad del ADR-012.
+
+Criterios de aceptación:
+1. Cada foto visible de las portadas cumple la cobertura de `RNF-PERF-009` a 390 px DPR 3 y a 1.440 px DPR 1 y DPR 2,
+   medida con el mismo método del origen (`CP-PERF-009`, HU-EXP-004 CA-44).
+2. Comparación lado a lado con el original a 390 px DPR 3 y a 1.440 px DPR 2: no se ve pixelado en el hero, CTA1, la
+   franja ni CTA2 (HU-EXP-004 CA-44). El usuario aprueba las capturas.
+3. Ninguna imagen servida pasa de 300 KB y el peso de la home en la primera carga sigue dentro de `RNF-PERF-004`
+   (`CP-PERF-004`).
+4. El LCP móvil de `/` y `/la-serena` no empeora frente a su línea base, medida alternando con `master`
+   (`RNF-PERF-001`).
+5. Verificado en el preview de Vercel (DoD, `engineering-guidelines.md` §6).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-160).
+
 ---
 
 ### Épica G — SEO y accesibilidad
@@ -7114,6 +7175,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 | BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
 | BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Propuesta | BR-121, BR-110 |
+| BR-160 | Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla | F | P2 | M | Propuesta | BR-144, BR-121 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
