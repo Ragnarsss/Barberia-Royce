@@ -313,10 +313,19 @@
  */
 .ctaImage {
   position: absolute;
-  right: -94%;
+  right: var(--cta-photo-right, -94%);
   bottom: 0;
   width: 140%;
   max-width: none; /* sin esto, la regla global de imágenes la limita al 100 % del contenedor */
+}
+
+/*
+ * La Serena en el celular (BR-159, encuadre pedido por el usuario el 2026-12-14): con el −94 % de Coquimbo solo se veía
+ * el tercio izquierdo de su foto, la mano con el producto. La cara del barbero está hacia el 65 % del ancho de la foto:
+ * corrida menos, entran la cara, el gesto y el cliente. Desde 769 px no aplica: ahí la foto llena la figura (`inset: 0`).
+ */
+:global([data-branch="la-serena"]) .cta {
+  --cta-photo-right: -30%;
 }
 
 /* Por el ancho: llena la figura, anclada abajo; lo que sobra a los lados lo recorta la figura */

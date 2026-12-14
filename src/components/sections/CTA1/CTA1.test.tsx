@@ -169,7 +169,9 @@ describe("CTA1 en móvil (BR-061, HU-EXP-004 CA-13)", () => {
 
     expect(figure).toMatch(/inset:\s*0/);
     expect(figure).toMatch(/clip-path:\s*none/);
-    expect(rule(/\.ctaImage/)).toMatch(/right:\s*-\d+%/);
+    expect(rule(/\.ctaImage/)).toMatch(/right:\s*var\(--cta-photo-right,\s*-\d+%\)/);
+    // La Serena corre menos la foto: con -94 % en un celular angosto solo se veían la mano y el producto (BR-159).
+    expect(css).toMatch(/:global\(\[data-branch="la-serena"\]\)\s*\.cta\s*\{[^}]*--cta-photo-right:\s*-\d+%/);
     // Sin `max-width: none` la regla global de imágenes la limita al 100 % y el rostro no se agranda.
     expect(rule(/\.ctaImage/)).toMatch(/max-width:\s*none/);
   });

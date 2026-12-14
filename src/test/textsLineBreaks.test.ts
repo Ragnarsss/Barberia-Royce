@@ -15,6 +15,7 @@ const MULTILINE: Partial<Record<TextKey, string>> = {
   "cta1.titulo": "components/sections/CTA1/CTA1.module.css",
   "socialproof2.titulo": "components/sections/SocialProof2/SocialProof2.module.css",
   "promo.titulo": "promo/WelcomePromo.module.css",
+  "promesa.frase": "components/sections/PromiseSection/PromiseSection.module.css",
 };
 
 // Desde BR-126 el título del hero de La Serena no usa `pre-line`: el componente parte el texto por sus líneas

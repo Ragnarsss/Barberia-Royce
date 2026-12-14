@@ -4,7 +4,7 @@
  */
 
 import { Star, Scissors, User, Heart } from "lucide-react";
-import type { Value, WhyUsItem } from "@/types/about.types";
+import type { Value } from "@/types/about.types";
 
 // Historia de la barbería
 export const ABOUT_STORY = {
@@ -50,21 +50,4 @@ export const VALUES: Value[] = [
     }
 ];
 
-// Por qué elegirnos
-export const WHY_US: WhyUsItem[] = [
-    {
-        number: "01",
-        title: "Profesionales Capacitados",
-        description: "Nuestro equipo cuenta con años de experiencia y capacitación constante."
-    },
-    {
-        number: "02",
-        title: "Productos Premium",
-        description: "Utilizamos solo productos de la más alta calidad para tu cuidado personal."
-    },
-    {
-        number: "03",
-        title: "Ambiente Único",
-        description: "Un espacio diseñado para tu comodidad y relajación en cada visita."
-    }
-];
+// «Por qué elegirnos» ya no está aquí: en /nosotros lo reemplazó la sección de promesa, cuyos textos salen de la hoja (BR-159).

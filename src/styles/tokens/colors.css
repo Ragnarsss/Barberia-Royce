@@ -89,6 +89,15 @@
   /* Tinta: texto oscuro sobre una foto o un fondo claro. Es oscura en los dos temas (primary-900 pasa a ser una superficie clara en La Serena). */
   --color-ink: var(--color-primary-900);
 
+  /*
+   * Texto sobre --color-brand-section-bg, aparte del principal (--color-brand-white), en la sección de promesa (BR-159).
+   * Coquimbo, sobre #332b2b: la línea secundaria en gris (5,5:1), la etiqueta en gris claro (9,3:1; el rojo da 2,7:1 y no
+   * alcanza en texto chico) y el número grande en rojo vivo (3,4:1, texto grande y decorativo).
+   */
+  --color-section-text-muted: var(--color-neutral-400);
+  --color-section-label: var(--color-neutral-300);
+  --color-section-numeral: var(--color-accent-300);
+
   /* Cortina entre rutas (BR-018): la pared de ladrillo del loader (BR-123) y la luz de su letrero, por sucursal. */
   --color-curtain-glow: var(--color-ember);
   --color-wall-brick: var(--color-brick);
@@ -210,6 +219,10 @@
   --color-detail: var(--color-leaf);
   --color-hover-text: var(--color-leaf-deep); /* el enlace ya es verde hoja: con el cursor encima se oscurece */
   --color-ink: var(--color-espresso);
+  /* Sobre la arena (BR-159): línea secundaria 5,2:1; etiqueta y número en café tierra, 5,6:1 */
+  --color-section-text-muted: var(--color-bark);
+  --color-section-label: var(--color-earth);
+  --color-section-numeral: var(--color-earth);
   --color-curtain-glow: var(--color-neon); /* neón frío, como el letrero de La Serena */
   --color-wall-brick: var(--color-plank-serena);
   --color-wall-mortar: var(--color-plank-gap-serena);

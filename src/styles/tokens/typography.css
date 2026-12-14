@@ -49,6 +49,13 @@
   --letter-spacing-wide: 0.025em;
   --letter-spacing-wider: 0.05em;
   --letter-spacing-widest: 0.1em;
+
+  /*
+   * Peso y tracking de la familia de display (BR-159). Anton tiene un solo peso: con 600 el navegador la engruesa a la
+   * fuerza y con tracking negativo las letras se pegan. La Serena los cambia para Fraunces, que es variable.
+   */
+  --font-weight-display: var(--font-weight-regular);
+  --letter-spacing-display: var(--letter-spacing-normal);
 }
 
 /*
@@ -60,4 +67,6 @@
   --font-family-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   /* Los títulos de sección y del hero usan el token de encabezado, no el de display: sin esto casi nada salía en Fraunces */
   --font-family-heading: var(--font-family-display);
+  --font-weight-display: var(--font-weight-semibold);
+  --letter-spacing-display: -0.03em;
 }

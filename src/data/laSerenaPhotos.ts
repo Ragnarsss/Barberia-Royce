@@ -24,11 +24,11 @@ export interface LaSerenaPhoto {
 
 export const LA_SERENA_PHOTOS: readonly LaSerenaPhoto[] = [
   { photo: PHOTOS.laSerenaChair, position: "50% 40%" },
-  { photo: PHOTOS.laSerenaFade, position: "60% 35%" },
+  { photo: PHOTOS.laSerenaScissors, position: "50% 30%" },
   { photo: PHOTOS.laSerenaFinish, position: "50% 30%" },
-  { photo: PHOTOS.laSerenaTrophy, position: "50% 45%" },
+  { photo: PHOTOS.laSerenaClippers, position: "45% 40%" },
   { photo: PHOTOS.laSerenaPortraitCap, position: "50% 25%" },
-  { photo: PHOTOS.laSerenaRazor, position: "45% 40%" },
+  { photo: PHOTOS.laSerenaPomade, position: "60% 30%" },
   { photo: PHOTOS.laSerenaStyling, position: "55% 35%" },
   { photo: PHOTOS.laSerenaPortrait, position: "50% 25%" },
 ];

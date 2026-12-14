@@ -11,12 +11,6 @@ export interface Value {
     icon: LucideIcon;
 }
 
-export interface WhyUsItem {
-    number: string;
-    title: string;
-    description: string;
-}
-
 export interface MissionVision {
     title: string;
     description: string;

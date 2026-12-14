@@ -877,7 +877,7 @@ y confiar en que el servicio está a la altura.
   tiene activada la reducción de movimiento.
 - RF relacionados: —
 - RNF impactados: RNF-PERF-001, RNF-PERF-002, RNF-PERF-003, RNF-A11Y-003,
-  RNF-A11Y-004, RNF-A11Y-005.
+  RNF-A11Y-004, RNF-A11Y-005, RNF-PERF-009.
 - Casos de uso relacionados: —
 
 ### Criterios de aceptación (Given/When/Then)
@@ -1058,6 +1058,9 @@ y confiar en que el servicio está a la altura.
 - CA-43 (nota 2026-11-28, `BR-018`, decisión del usuario): la cortina dura al menos 1 s y solo aparece la primera vez que
   se abre cada ruta (cuando se descarga); al volver a una ruta ya pintada no aparece. En La Serena la pared es de
   tablones de madera con cañas de bambú, no de ladrillo, y lo mismo vale para el letrero de entrada (CA-41).
+- CA-44 (2026-12-14, `BR-160`): Given abro una portada en un celular de pantalla densa o en una notebook retina, When veo
+  las fotos (hero, CTA1, la franja de fotos y CTA2), Then se ven nítidas, sin pixelado: el archivo que llega cubre el
+  tamaño en que se muestra la foto, incluido el recorte.
 
 ---
 

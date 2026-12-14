@@ -240,51 +240,6 @@
   color: color-mix(in srgb, var(--color-tint) 75%, transparent);
 }
 
-/* Por qué elegirnos */
-.whyUsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
-}
-
-.whyUsItem {
-  text-align: center;
-  padding: 32px 24px;
-  background: color-mix(in srgb, var(--color-accent-900) 30%, transparent);
-  border-radius: 12px;
-  border: 2px solid color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.whyUsItem:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--color-hover-fill) 30%, transparent);
-  background: color-mix(in srgb, var(--color-accent-900) 50%, transparent);
-}
-
-.whyUsNumber {
-  font-size: 48px;
-  font-weight: 800;
-  color: var(--color-brand-primary);
-  margin-bottom: 16px;
-  opacity: 0.3;
-}
-
-.whyUsTitle {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--color-brand-white);
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.whyUsText {
-  font-size: 16px;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--color-tint) 75%, transparent);
-}
-
 @media (min-width: 769px) {
   .title {
     font-size: 48px;
@@ -308,9 +263,5 @@
 
   .valuesGrid {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  }
-
-  .whyUsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
 }

@@ -31,6 +31,10 @@ import laSerenaRazor from "./photos/la-serena/razor-gloves.jpg?w=600;1200&as=pic
 import laSerenaPortraitCap from "./photos/la-serena/barber-portrait-cap.jpg?w=600;1200&as=picture";
 import laSerenaStyling from "./photos/la-serena/client-styling.jpg?w=600;1200&as=picture";
 import laSerenaPortrait from "./photos/la-serena/barber-portrait.jpg?w=600;1200&as=picture";
+// Para la franja, en lugar de las fotos que pasaron a la promesa (BR-159): así no se repiten en la misma página
+import laSerenaScissors from "./photos/la-serena/barber-scissors-comb.jpg?w=600;1200&as=picture";
+import laSerenaClippers from "./photos/la-serena/clippers-in-hand.jpg?w=600;1200&as=picture";
+import laSerenaPomade from "./photos/la-serena/barber-pomade.jpg?w=600;1200&as=picture";
 // Clientes conocidos (BR-142)
 import drefquila from "./photos/artists/drefquila.png?w=560;1120;1680&as=picture";
 import nicoOg from "./photos/artists/nico-og.webp?w=480;721&as=picture";
@@ -63,6 +67,9 @@ export const PHOTOS = {
   laSerenaPortraitCap,
   laSerenaStyling,
   laSerenaPortrait,
+  laSerenaScissors,
+  laSerenaClippers,
+  laSerenaPomade,
   drefquila,
   nicoOg,
   almighty,

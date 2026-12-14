@@ -18,6 +18,7 @@ vi.mock("../components/sections/Features/Features", () => ({ Features: () => nul
 vi.mock("../components/sections/Hero/Hero", () => ({ Hero: () => null }));
 // El hero de La Serena es una secuencia atada al scroll (BR-114): lo prueba HeroLaSerena.test.tsx.
 vi.mock("../components/sections/HeroLaSerena/HeroLaSerena", () => ({ HeroLaSerena: () => null }));
+vi.mock("../components/sections/PromiseSection/PromiseSection", () => ({ PromiseSection: () => null }));
 vi.mock("../components/sections/Reviews/Reviews", () => ({ Reviews: () => null }));
 vi.mock("../components/sections/SocialProof1/SocialProof1", () => ({ SocialProof1: () => null }));
 vi.mock("../components/sections/SocialProofLaSerena/SocialProofLaSerena", () => ({ SocialProofLaSerena: () => null }));
