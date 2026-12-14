@@ -173,6 +173,67 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-102).
 
+#### BR-158 — Tablero en GitHub Projects sincronizado por las skills del backlog
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — proceso de trabajo, sin superficie de usuario.
+- RF/RNF: no aplica — proceso.
+
+**Origen (2026-12-12):** el usuario quiere ver y manejar el backlog desde
+una interfaz visual. Decisión del usuario (2026-12-12): **GitHub
+Projects**, manejado con `gh`, como **vista** del backlog.
+`docs/backlog.md` sigue siendo la fuente oficial. Las skills que hoy
+escriben el backlog también actualizan el tablero, para que no se
+desincronice.
+
+Alcance:
+1. Proyecto de GitHub (Projects v2) en la cuenta dueña de
+   `Ragnarsss/Barberia-Royce`, vinculado al repo, con los campos `Estado`
+   (Propuesta, Bloqueada, En curso, Hecho), `Prioridad` (P0–P3),
+   `Esfuerzo` (XS–L) y `Épica` (A–M), y las vistas Tablero (por Estado) y
+   Tabla (por Prioridad). Una etiqueta por épica en el repo.
+2. Un issue por ticket, titulado `BR-NNN — <título>`, con el enlace a su
+   ficha en `docs/backlog.md`. La ficha guarda el enlace al issue en una
+   línea `- Issue: #N`.
+3. `nuevo-ticket` y `analisis-requerimientos`: después de escribir la
+   ficha, crean el issue, lo agregan al proyecto con sus campos y anotan
+   `- Issue: #N` en la ficha.
+4. `iniciar-ticket`: pasa el ítem a `En curso` y comenta la rama en el
+   issue.
+5. `cerrar-ticket`: el PR lleva `Closes #N` y el ítem pasa a `Hecho` solo
+   cuando se cumple la DoD. Un ticket `Descartado` o `Absorbido` cierra
+   su issue como *not planned*.
+6. `backlog-governance`: un chequeo nuevo compara el estado, la prioridad
+   y el esfuerzo de cada ficha con su ítem del tablero, y reporta los
+   tickets sin issue y los issues sin ficha. El agente sigue siendo de
+   solo lectura.
+7. Degradación: si `gh` no está autenticado, le falta el permiso
+   `project` o no hay red, la skill avisa en una línea, sigue solo con
+   `docs/backlog.md` y deja el ticket listado como pendiente de
+   sincronizar.
+8. Migración inicial: los tickets abiertos (todo lo que no está `Hecho`,
+   `Descartado` ni `Absorbido`) se crean como issues con sus campos. Los
+   cerrados se quedan solo en el backlog.
+9. Las §2 y §7 del backlog, `AGENTS.md` y `engineering-guidelines.md`
+   explican el rol del tablero: es una vista y no reemplaza a la ficha.
+
+Criterios de aceptación:
+1. Cada ticket abierto de la §6 tiene un issue en el proyecto con el mismo
+   Estado, Prioridad, Esfuerzo y Épica.
+2. Al crear un ticket de prueba con `nuevo-ticket`, el issue aparece en el
+   tablero con sus campos y la ficha queda con `- Issue: #N`.
+3. Con `iniciar-ticket` el ítem pasa a `En curso`, y con `cerrar-ticket` a
+   `Hecho` cuando se fusiona el PR.
+4. Con `gh` sin autenticar, las tres skills terminan su trabajo sobre
+   `docs/backlog.md` y avisan que el tablero quedó sin sincronizar.
+5. `backlog-governance` detecta una diferencia introducida a propósito
+   entre una ficha y su ítem (por ejemplo, la prioridad).
+6. Ningún token queda en el repo: `gh` usa su propia autenticación
+   (regla 9 de `CLAUDE.md`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-158).
+
 ---
 
 ### Épica B — Bloqueantes de despliegue
@@ -5303,6 +5364,91 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-154).
 
+#### BR-156 — Archivo de Figma: los tokens como variables y las dos portadas editables
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — herramienta de diseño interna; el sitio no cambia en este ticket.
+- RF/RNF: no aplica — no implementa ni verifica un requisito del sitio.
+
+**Origen (2026-12-12):** el usuario conectó el servidor MCP oficial de Figma
+y quiere tener las vistas del sitio en Figma para editarlas y mejorarlas, y
+después llevar las mejoras al código. Hasta ahora los Figma los dibujaba el
+usuario a mano por sección (`BR-061`, `BR-064`, `BR-065`), sin un archivo que
+reflejara el sitio completo.
+
+Decisión del usuario (2026-12-12): **camino (a)**. Claude crea las vistas
+directamente en Figma con las herramientas del MCP. Se descarta importarlas
+con el plugin html.to.design, porque deja capas planas con valores sueltos
+y no sirve para volver al código.
+
+Decisión del usuario (2026-12-12): prioridad P2, y el trabajo se parte en
+dos. Este ticket monta el archivo, las variables y las dos portadas; las
+demás rutas van en `BR-157`.
+
+Alcance:
+1. Un archivo de diseño nuevo en Figma (`create_new_file`), en el plan que
+   indique el usuario.
+2. Variables de Figma desde `src/styles/tokens/` (colores, espaciado,
+   tipografía, radios y sombras), con el mismo nombre que el token CSS para
+   que la vuelta al código sea directa.
+3. Captura de referencia de las portadas `/` (Coquimbo) y `/la-serena` con
+   `generate_figma_design`, desde el build servido en localhost
+   (`npm run preview`), a 375, 769 y 1280 px.
+4. Reconstrucción de cada portada con `use_figma`: un frame por ruta y ancho,
+   auto-layout, variables enlazadas en lugar de valores sueltos, y textos y
+   fotos reales del contenido actual. La barra de navegación y el pie quedan
+   como componentes de Figma, para reutilizarlos en `BR-157`. Al terminar se
+   borra la captura, que solo sirve de referencia.
+5. Fuera de alcance: cambiar el código del sitio. Cada mejora que salga del
+   diseño se hace en su propio ticket, leyendo el frame con
+   `get_design_context` y `get_variable_defs`.
+
+Criterios de aceptación:
+1. `/` y `/la-serena` tienen tres frames cada una, a 375, 769 y 1280 px, y el
+   usuario aprueba que reflejan el sitio actual al compararlos con el build.
+2. Ningún color, espaciado ni radio de los frames es un valor suelto: todos
+   apuntan a una variable que existe como token en `src/styles/tokens/`.
+3. Un cambio en una variable de Figma se propaga a todos los frames que la
+   usan; se prueba con un color.
+4. `get_design_context` sobre un frame cualquiera devuelve los nombres de los
+   tokens, no valores literales.
+5. El enlace al archivo de Figma queda anotado en `architecture.md`, en la
+   tabla «dónde ir para…».
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-156).
+
+#### BR-157 — Vistas en Figma de las rutas interiores
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-156
+- Estado: Propuesta
+- Historia de usuario: no aplica — herramienta de diseño interna; el sitio no cambia en este ticket.
+- RF/RNF: no aplica — no implementa ni verifica un requisito del sitio.
+
+**Origen (2026-12-12):** sale de partir `BR-156` (decisión del usuario).
+Completa el archivo de Figma con las rutas que no son portada.
+
+Alcance:
+1. Con el mismo método de `BR-156` (captura de referencia con
+   `generate_figma_design` desde `npm run preview` y reconstrucción con
+   `use_figma`), un frame a 375, 769 y 1280 px para cada una de estas rutas
+   de `src/config/routes.ts`: `/nosotros`, `/equipo`, `/productos`,
+   `/servicios`, `/ubicacion`, `/privacidad` y `/preguntas-frecuentes`.
+2. Se reutilizan las variables y los componentes (barra de navegación y pie)
+   de `BR-156`; lo que se repita entre rutas (tarjetas, acordeones,
+   hexágonos) pasa a ser un componente de Figma.
+3. Fuera de alcance: cambiar el código del sitio.
+
+Criterios de aceptación:
+1. Cada una de las siete rutas tiene tres frames, a 375, 769 y 1280 px, y el
+   usuario aprueba que reflejan el sitio actual al compararlos con el build.
+2. Ningún color, espaciado ni radio de los frames es un valor suelto: todos
+   apuntan a una variable de `BR-156`.
+3. La barra de navegación y el pie de cada frame son instancias del
+   componente de `BR-156`, no copias.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-157).
+
 ### Épica M — Multi-sucursal
 
 Coquimbo y La Serena en la misma app y el mismo dominio, cada una con su
@@ -7113,7 +7259,10 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 | BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
+| BR-156 | Archivo de Figma: los tokens como variables y las dos portadas editables | K | P2 | M | Propuesta | — |
+| BR-157 | Vistas en Figma de las rutas interiores | K | P2 | M | Propuesta | BR-156 |
 | BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Propuesta | BR-121, BR-110 |
+| BR-158 | Tablero en GitHub Projects sincronizado por las skills del backlog | A | P2 | M | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
