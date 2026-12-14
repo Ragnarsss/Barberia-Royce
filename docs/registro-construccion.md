@@ -2966,3 +2966,73 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 - **Criterios 2, 4 y 5:** los cubren `resolveContent.test.ts` y el e2e de la hoja local.
 - **Hoja:** la pestaña `textos` publicada repetía `promo.activa` en las cuatro filas de la promo. El usuario volvió a
   importar `docs/contenido/textos.csv` y a publicar; quedó con sus cuatro claves (verificado el 2026-12-12).
+
+<a id="br-159"></a>
+
+## BR-159 — Sección de promesa y garantías de calidad con fotos reales
+
+**Notas de construcción (2026-12-12, rama `feat/br-159-seccion-promesa`):**
+- **Dirección B, «promesa y pruebas»** (decisión del usuario): `PromiseSection` muestra la frase, los pilares numerados con
+  su foto al lado y el botón de reserva de la sucursal. En el celular la foto ocupa el 40 % de la fila y el botón queda al
+  final. Desde 1.025 px, la frase y el botón quedan fijos con `position: sticky` y los pilares van en dos columnas desfasadas.
+  El texto nunca va sobre la foto. Sobre la arena, el contraste es de 12,5:1 en el título, 5,6:1 en el número, 5,2:1 en la
+  línea y 6,6:1 en el botón.
+- **Dónde va:** en la landing de La Serena, entre la franja de Beneficios y las reseñas (promesa → pruebas → testimonios).
+  En `/nosotros`, con La Serena, reemplaza a «¿Por qué elegirnos?» (`WHY_US`). Con Coquimbo, `/nosotros` queda igual.
+- **Textos:** 15 claves `promesa.*` en `texts.ts` y en `docs/contenido/textos-la-serena.csv`, más la guía del dueño
+  (`contenido-hoja.md`). Cada pilar tiene un interruptor `promesa.<pilar>.activo` (decisión del usuario): solo «SI» lo
+  muestra, los demás se renumeran y sin pilares no hay sección. `isYes` pasó a `texts.ts` y la promo lo reutiliza.
+- **Fotos repetidas** (decisión del usuario): la franja de La Serena (hero de escritorio y Beneficios) cambió tres fotos
+  que ahora son de los pilares. Las nuevas son `DSC05436` (barbero con tijera y peine, 76 %), `DSC05315` (dos máquinas en
+  la mano, 85 %) y `DSC05497` (barbero con el pote de cera, 81 %). Se descartaron la bandeja de herramientas y el sillón
+  vacío (de 50 a 60 %: la atención se reparte). Un test comprueba que la franja no repite ninguna foto de los pilares. CTA1
+  conserva la foto del pilar de productos, según lo decidido.
+- **El corte diagonal** es solo CSS con `animation-timeline: view()`, dentro de `@supports` y de
+  `prefers-reduced-motion: no-preference`. La primera versión usaba `whileInView` de framer-motion: si el
+  IntersectionObserver no avisaba (pasó en Chrome sin pantalla dentro de un `<iframe>`), las fotos quedaban recortadas
+  del todo. Sin soporte o con movimiento reducido, la foto se ve directamente.
+- **Carga diferida:** las dos páginas cargan la sección con `lazy()`. Importada de forma estática, `/nosotros` esperaba
+  el trozo de la sección antes de pintar y el LCP móvil subía 1 s (4.127 → 5.184 ms), incluso con Coquimbo, que no la
+  muestra.
+- **Test-first:** no; es un componente de presentación. `PromiseSection.test.tsx` cubre CA-01, CA-03, CA-04 (dos claves),
+  el retiro de un pilar, la sección vacía, CA-05 sobre el CSS y `/nosotros` en las dos sucursales. Se ajustaron las guardas
+  que recorren las claves de texto (`textsWiring`, `contentWiring`, `textsLineBreaks`, la guía) y `portadas.test.tsx`.
+
+**Verificación local (2026-12-12, `vite preview`):**
+- **CA-2, saliencia** (DeepGaze IIE sobre capturas de la sección, parte de la atención en el 10 % más caliente):
+
+  | Página | 390 px | 1.440 px |
+  |---|---|---|
+  | Landing | 61 %: la frase y luego los títulos de los pilares | 54 %: la foto del trofeo, la frase, el botón y «01 Premiados» |
+  | `/nosotros` | 61 %: igual que la landing | 53 %: igual que la landing |
+
+  El foco nunca cae en el fondo. Las capturas y los mapas quedaron fuera del repo, en el equipo del desarrollador (sigue
+  abierto dónde guardarlos, igual que en `BR-121`).
+- **CA-5, LCP móvil** (Lighthouse con limitación real, mediana de 3): `/la-serena` 4.143 → 4.059 ms, `/nosotros`
+  4.127 → 4.102 ms, CLS 0 en las dos. La línea base se midió sobre `master` el mismo día, sin alternar.
+- `tsc -b`, `eslint .`, 1.688 tests unitarios y 48 e2e. Fallan con la suite completa y pasan solos el build de la
+  analítica y el contraste de Coquimbo en `/` a 1.280 px, igual que en `BR-121`.
+- **Pendiente:** confirmación del dueño de cada pilar y autorización de las personas de las fotos nuevas (criterio 4),
+  verificación en el preview de Vercel y pegar las filas `promesa.*` en la pestaña `textos-la-serena` de la hoja.
+
+**Notas de construcción (2026-12-14):**
+- **Coquimbo también** (decisión del usuario): la sección va en la landing de Coquimbo, entre Beneficios y las reseñas, y
+  en `/nosotros` de las dos sucursales, con las fotos de La Serena. `WHY_US`, su tipo y sus estilos se eliminaron. Las
+  15 filas `promesa.*` van también en `textos-coquimbo.csv`.
+- **Colores por rol:** la primera versión usaba tokens propios de La Serena y en Coquimbo daba texto oscuro sobre fondo
+  oscuro. Ahora usa `--color-brand-white` y tres alias nuevos (`--color-section-text-muted`, `--color-section-label`,
+  `--color-section-numeral`), definidos por sucursal en `colors.css`. Sobre el charcoal de Coquimbo: título 13,8:1, rótulo
+  9,3:1, línea 5,5:1; el número rojo (3,4:1) es texto grande y decorativo (`aria-hidden`).
+- **Tipografía por sucursal:** Anton tiene un solo peso; con `font-weight: 600` el navegador la engruesaba a la fuerza y
+  con tracking de −0,03 em las letras se pegaban. `--font-weight-display` y `--letter-spacing-display` valen 400 y 0 en
+  Coquimbo, 600 y −0,03 em en La Serena (Fraunces).
+- **CTA1 de La Serena en celular** (a la pasada, decisión del usuario): con la foto corrida −94 % a la derecha, a 320 y
+  390 px solo se veían la mano y el producto. La Serena la corre −30 % con la variable `--cta-photo-right`; se ven el
+  barbero y el cliente detrás del texto. Desde 769 px la foto usa `inset: 0` y no cambia. La guarda de `CTA1.test.tsx`
+  acepta la variable y exige el valor de La Serena.
+- **Fotos pixeladas:** se midieron y quedaron en un ticket aparte, `BR-160` (P2).
+
+**Verificación local (2026-12-14, `vite preview`):** capturas de la sección en Coquimbo y La Serena a 390 y 1.440 px y del
+CTA1 de La Serena a 320 y 390 px; `contrast.e2e.test.ts` 21/21 (incluye `/la-serena` a 390 px); `tsc -b`, `eslint .` y
+1.688 tests unitarios. El LCP no se volvió a medir: los cambios son de CSS y de qué página monta la sección, que ya era
+`lazy()`.

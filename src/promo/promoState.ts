@@ -5,6 +5,8 @@
  * indicador de «ya lo cerró». Sigue el patrón del consentimiento: lectura y escritura dentro de `try/catch`, y sin
  * almacenamiento la decisión vive en memoria durante la visita (nunca falla, solo puede volver a salir en otra visita).
  */
+import { isYes } from "@/content/texts";
+
 export const PROMO_STORAGE_KEY = "barber-royce:promo-dismissed";
 
 /** Espera desde que el letrero y el aviso de privacidad ya no estorban hasta que aparece el modal. */
@@ -14,7 +16,7 @@ type MinimalStorage = Pick<Storage, "getItem" | "setItem">;
 
 /** `promo.activa` de la hoja: solo «SI» (con o sin tilde, en cualquier mayúscula) la enciende. */
 export function isPromoActive(value: string): boolean {
-  return /^s[ií]$/i.test(value.trim());
+  return isYes(value);
 }
 
 export function readPromoDismissed(storage?: MinimalStorage): boolean {

@@ -6212,10 +6212,40 @@ Criterios de aceptación:
 #### BR-159 — Sección de promesa y garantías de calidad con fotos reales
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-121 (las fotos elegidas y su autorización), BR-110 (textos por sucursal)
-- Estado: Propuesta (desbloqueada el 2026-12-12: `BR-121` y `BR-110` están Hecho)
+- Estado: En curso (2026-12-12, rama `feat/br-159-seccion-promesa`; desbloqueada el 2026-12-12: `BR-121` y `BR-110` están Hecho)
 
 > **Pilares (2026-12-12, decisión del usuario):** el trofeo es de la barbería y por ahora se publican los cuatro pilares.
 > Si el dueño retira alguno, se quita de la hoja sin tocar el código.
+
+> **Dirección visual (2026-12-12, decisión del usuario):** de tres direcciones (A: grilla de cuatro tarjetas; B: promesa y
+> pruebas editorial; C: escena fija con fotos a sangre), eligió la **B**. En el celular, la frase arriba y cuatro filas con la
+> foto vertical al 40 % del ancho, número 01–04 (como las tarjetas del hero), título y una línea; en escritorio, la frase
+> fija con `position: sticky` mientras pasan las pruebas. Un solo gesto: cada foto se revela con un corte diagonal
+> (`clip-path`), sin animación con `prefers-reduced-motion`. El usuario remarcó que lo importante es darle una nueva cara a
+> `/nosotros`; el alcance sigue siendo solo la sección de promesa (2026-12-12): en `/nosotros`, con La Serena, **reemplaza
+> a «¿Por qué elegirnos?»** (`WHY_US`); con Coquimbo esa página queda igual. El resto de `/nosotros` no cambia en este ticket.
+> La intención (palabras del usuario): «darle una nueva cara estética, un estilo más moderno».
+>
+> **Fotos repetidas (2026-12-12, decisión del usuario):** los pilares conservan sus cuatro fotos, porque son la prueba. En
+> los carruseles de la landing de La Serena, el trofeo, el fade y la navaja se reemplazan por otras tres fotos de la sesión,
+> elegidas con el mapa de saliencia. CTA1 conserva la suya. Con eso, la franja va entre los carruseles y las reseñas.
+>
+> **Retirar un pilar desde la hoja (2026-12-12, decisión del usuario):** una fila `SI`/`NO` por pilar en la pestaña
+> `textos-la-serena` (`promesa.premiados.activo`, `promesa.higiene.activo`, `promesa.precision.activo`,
+> `promesa.productos.activo`), con `SI` por defecto, igual que `promo.activa`. Una celda vacía deja el valor por defecto.
+>
+> **Coquimbo también (2026-12-14, decisión del usuario):** reemplaza lo decidido el 2026-12-12 («Coquimbo la recibe cuando
+> tenga fotos propias»). Coquimbo muestra la sección con las mismas fotos del local de La Serena, para que exista: en su
+> landing, entre Beneficios y las reseñas, y en `/nosotros`, donde reemplaza a «¿Por qué elegirnos?» en las dos sucursales
+> (`WHY_US` se eliminó). Los textos van también en `textos-coquimbo`. Los colores pasan a alias de rol por sucursal
+> (`--color-brand-white` y los nuevos `--color-section-*`). Cuando haya fotos propias de Coquimbo, se cambian por sucursal.
+> El peso y el tracking de los titulares también pasan a tokens por sucursal (`--font-weight-display`,
+> `--letter-spacing-display`): Anton tiene un solo peso y con 600 y tracking negativo se veía empastada.
+>
+> **Alcance ajustado (2026-12-14, decisión del usuario):** entra «a la pasada» el encuadre de la foto del CTA1 de La Serena en
+> celulares angostos: con la foto corrida −94 % a la derecha, a 320–390 px solo se veían la mano y el producto. La Serena la
+> corre −30 % (`--cta-photo-right`) y se ven el barbero y el cliente; Coquimbo y el escritorio no cambian. El resto de las
+> fotos pixeladas va en `BR-160`.
 - Historia de usuario: HU-INFO-007
 - RF/RNF: `RF-INFO-014` (nuevo), `RNF-PERF-004`, `RNF-A11Y-003`, `RNF-A11Y-004`
 
@@ -7174,7 +7204,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-153 | Proveedor de cada producto y filtro por proveedor | J | P2 | S | Propuesta | — |
 | BR-154 | Ficha de producto en tres planos | K | P2 | M | Bloqueada | BR-152, BR-144 |
 | BR-155 | Ubicación: enlaces de contacto con los helpers de `business.ts` | H | P2 | XS | Propuesta | — |
-| BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | Propuesta | BR-121, BR-110 |
+| BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | En curso | BR-121, BR-110 |
 | BR-160 | Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla | F | P2 | M | Propuesta | BR-144, BR-121 |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se

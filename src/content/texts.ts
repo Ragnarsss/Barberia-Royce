@@ -56,6 +56,23 @@ export const TEXTS = {
 
   "cta2.titulo": { default: "¿Ya te decidiste a andar con el flow?", max: TITLE },
 
+  // Sección de promesa (BR-159, HU-INFO-007): una frase y cuatro pilares con su foto. Cortos a propósito: la
+  // sección se lee en menos de 5 segundos. Cada pilar se retira con su `.activo` en «NO» (solo «SI» lo muestra).
+  "promesa.frase": { default: "No te lo prometemos.\nTe lo mostramos.", max: 70 },
+  "promesa.boton": { default: "Agenda tu hora", max: 30 },
+  "promesa.premiados.activo": { default: "SI", max: 3 },
+  "promesa.premiados.titulo": { default: "Premiados", max: 30 },
+  "promesa.premiados.linea": { default: "Reconocidos en los Aconcagua Barber Awards.", max: 90 },
+  "promesa.higiene.activo": { default: "SI", max: 3 },
+  "promesa.higiene.titulo": { default: "Higiene total", max: 30 },
+  "promesa.higiene.linea": { default: "Guantes y navaja de un solo uso en cada servicio.", max: 90 },
+  "promesa.precision.activo": { default: "SI", max: 3 },
+  "promesa.precision.titulo": { default: "Precisión", max: 30 },
+  "promesa.precision.linea": { default: "Cada degradado, revisado desde todos los ángulos.", max: 90 },
+  "promesa.productos.activo": { default: "SI", max: 3 },
+  "promesa.productos.titulo": { default: "Productos profesionales", max: 30 },
+  "promesa.productos.linea": { default: "Y un consejo para mantener tu corte en casa.", max: 90 },
+
   // Modal de bienvenida (BR-100). `promo.activa` es el interruptor: solo «SI» la enciende (ver `src/promo`).
   "promo.activa": { default: "SI", max: 3 },
   "promo.titulo": { default: "Mascarilla facial\ngratis", max: TITLE },
@@ -70,6 +87,11 @@ export type TextKey = keyof typeof TEXTS;
 
 /** ¿Es una clave que el sitio sabe usar? Una clave desconocida de la hoja (un error de escritura) se ignora con un aviso. */
 export const isTextKey = (key: string): key is TextKey => Object.hasOwn(TEXTS, key);
+
+/** Interruptor de la hoja (`promo.activa`, `promesa.*.activo`): solo «SI», con o sin tilde y en cualquier mayúscula, lo enciende. */
+export function isYes(value: string): boolean {
+  return /^s[ií]$/i.test(value.trim());
+}
 
 /** El texto de la hoja si existe; si no, el que trae el código. */
 export function textOf(texts: Record<string, string>, key: TextKey): string {

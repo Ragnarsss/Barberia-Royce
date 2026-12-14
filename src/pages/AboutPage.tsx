@@ -3,9 +3,17 @@ import { SEOHelmet } from "@/components/common/SEOHelmet/SEOHelmet";
 import { Card, CardContent } from "@/components/ui/card";
 import { Target, Sparkles } from "lucide-react";
 import { PageHero } from "@/components/common/PageHero/PageHero";
-import { ABOUT_STORY, MISSION_VISION, VALUES, WHY_US } from "@/data/aboutData";
+import { ABOUT_STORY, MISSION_VISION, VALUES } from "@/data/aboutData";
+import { lazy, Suspense } from "react";
+import { SITE } from "@/config/constants";
 import styles from "./AboutPage.module.css";
 import { sectionAnimation, fadeInLeft, fadeInRight, fadeInUpShort, defaultViewport } from "@/config/animations.config";
+
+// La promesa es otro trozo de código (BR-159) y está al final: llega después del primer pintado. Importada de forma
+// estática, la página esperaba ese trozo antes de pintar y el LCP móvil subía 1 s.
+const PromiseSection = lazy(() =>
+    import("@/components/sections/PromiseSection/PromiseSection").then((m) => ({ default: m.PromiseSection })),
+);
 
 export const AboutPage = () => {
 
@@ -105,28 +113,13 @@ export const AboutPage = () => {
                             ))}
                         </div>
                     </motion.section>
-
-                    {/* Por qué Elegirnos */}
-                    <motion.section
-                        className={styles.section}
-                        variants={sectionAnimation}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={defaultViewport}
-                    >
-                        <h2 className={styles.sectionTitle}>¿Por Qué Elegirnos?</h2>
-                        <div className={styles.whyUsGrid}>
-                            {WHY_US.map((item, index) => (
-                                <div key={index} className={styles.whyUsItem}>
-                                    <div className={styles.whyUsNumber}>{item.number}</div>
-                                    <h3 className={styles.whyUsTitle}>{item.title}</h3>
-                                    <p className={styles.whyUsText}>{item.description}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.section>
                 </div>
             </div>
+
+            {/* «¿Por qué elegirnos?» pasó a ser la promesa, a todo el ancho y en las dos sucursales (BR-159) */}
+            <Suspense fallback={null}>
+                <PromiseSection eyebrow={`¿Por qué ${SITE.brand.name}?`} />
+            </Suspense>
         </div>
     );
 };

@@ -99,7 +99,7 @@ sucursal solo pones las que quieras cambiar. Mientras no exista `textos-coquimbo
 
 Hoy `textos` solo tiene la promo de bienvenida (`promo.*`), que es igual en las dos sucursales. Los textos de cada
 portada van en la pestaña de su sucursal: `hero.lema` solo en `textos-coquimbo` y `heroserena.*` solo en
-`textos-la-serena`. Si repites una clave en `textos` y en la pestaña de la sucursal, gana la de la sucursal y la de
+`textos-la-serena`. La promesa (`promesa.*`) va en las dos, para que cada sucursal tenga sus textos y sus pilares. Si repites una clave en `textos` y en la pestaña de la sucursal, gana la de la sucursal y la de
 `textos` no se ve. **Cada clave va una sola vez por pestaña:** si la repites, solo cuenta una fila.
 
 Cada fila cambia **un texto** del sitio. En `clave` va el nombre del texto y en
@@ -120,6 +120,11 @@ de siempre. Para un salto de línea dentro de la celda, presiona **Alt + Enter**
 | `features.titulo`, `features.subtitulo` | «Innovación y calidad…» | 120 / 400 |
 | `socialproof2.titulo`, `socialproof2.subtitulo` | «Clientes felices…» | 120 / 400 |
 | `cta2.titulo` | Segundo bloque de reserva | 120 |
+| `promesa.frase` | Frase grande de la sección «Nuestra promesa» (en la portada de cada sucursal y en Nosotros). Alt + Enter para cambiar de línea | 70 |
+| `promesa.boton` | Texto del botón de reserva al final de esa sección | 30 |
+| `promesa.premiados.activo`, `promesa.higiene.activo`, `promesa.precision.activo`, `promesa.productos.activo` | **Interruptor** de cada pilar de la promesa: `SI` lo muestra y `NO` lo retira (los demás se renumeran). Si dejas la celda vacía, queda encendido. Publica solo lo que puedas sostener hoy | 3 |
+| `promesa.premiados.titulo`, `promesa.higiene.titulo`, `promesa.precision.titulo`, `promesa.productos.titulo` | Título de cada pilar, junto a su foto. De una a tres palabras | 30 |
+| `promesa.premiados.linea`, `promesa.higiene.linea`, `promesa.precision.linea`, `promesa.productos.linea` | La línea bajo el título de cada pilar | 90 |
 | `promo.activa` | **Interruptor** del cuadro de bienvenida con la mascarilla gratis: escribe `SI` para mostrarlo y `NO` para apagarlo. Cualquier otro valor lo apaga; si no existe la fila (o la dejas vacía), queda encendido | 3 |
 | `promo.titulo` | Titular del cuadro de bienvenida (Alt + Enter para cambiar de línea) | 120 |
 | `promo.frase` | La frase que el cliente debe decir en el local (por defecto, «Royce web») | 30 |
