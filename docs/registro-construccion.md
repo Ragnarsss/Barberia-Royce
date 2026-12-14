@@ -3036,3 +3036,9 @@ porque está integrado. El build lee las nueve pestañas de la hoja con las mism
 CTA1 de La Serena a 320 y 390 px; `contrast.e2e.test.ts` 21/21 (incluye `/la-serena` a 390 px); `tsc -b`, `eslint .` y
 1.688 tests unitarios. El LCP no se volvió a medir: los cambios son de CSS y de qué página monta la sección, que ya era
 `lazy()`.
+
+**Revisión de cierre (2026-12-14, PR #126):** el despliegue de Vercel quedó en verde; `npm run lint -- --max-warnings=0`
+limpio; `npm run test:run` deja 1.692 en verde, y lo que falla solo con la suite completa (el build de la analítica y los
+cinco archivos e2e, por dos builds de Vite a la vez en Windows) pasa por separado: 48/48 e2e y 4/4 del build. El preview
+pide inicio de sesión en Vercel, así que la revisión ahí la hace el usuario. `RF-INFO-014` queda `Implementado`. El ticket
+sigue `En curso` hasta tener el criterio 4 y esa revisión.

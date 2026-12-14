@@ -6212,7 +6212,9 @@ Criterios de aceptación:
 #### BR-159 — Sección de promesa y garantías de calidad con fotos reales
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-121 (las fotos elegidas y su autorización), BR-110 (textos por sucursal)
-- Estado: En curso (2026-12-12, rama `feat/br-159-seccion-promesa`; desbloqueada el 2026-12-12: `BR-121` y `BR-110` están Hecho)
+- Estado: En curso (2026-12-12, rama `feat/br-159-seccion-promesa`, PR #126; implementada el 2026-12-14. No pasa a Hecho hasta
+  tener el criterio 4 (confirmación del dueño de cada pilar y autorización de las personas de las fotos nuevas) y la revisión
+  del usuario en el preview de Vercel, que pide inicio de sesión)
 
 > **Pilares (2026-12-12, decisión del usuario):** el trofeo es de la barbería y por ahora se publican los cuatro pilares.
 > Si el dueño retira alguno, se quita de la hoja sin tocar el código.
