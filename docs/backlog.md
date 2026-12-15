@@ -234,6 +234,93 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-158).
 
+#### BR-165 — Revisión de estados del backlog: tickets En curso o Bloqueada sin avance
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — proceso.
+- RF/RNF: no aplica — higiene del backlog (§7, regla de gobernanza).
+
+**Origen (2026-12-14):** auditoría de deuda técnica. Varios tickets llevan meses en `En curso` o `Bloqueada` y sus
+dependencias ya están Hechas, o lo que los bloqueaba pudo haberse resuelto en otro ticket:
+- `BR-005` y `BR-008` (P0): bloqueados por datos y fotos del dueño desde octubre. Parte de los datos reales pudo
+  llegar con `BR-066`, y parte de las fotos con el lote de fotos propias de `BR-159` y `BR-160`.
+- `BR-006` (P0): «En curso (parte sin dueño)».
+- `BR-011`, `BR-035` y `BR-016` (P1): `En curso` desde octubre.
+- `BR-038`, `BR-044`, `BR-098`, `BR-099` y `BR-100`: `En curso` con sus dependencias Hechas.
+
+Con estados viejos el tablero no dice qué falta para desplegar, y un P0 que ya no bloquea nada confunde el orden de
+trabajo de la §6.
+
+> **Alcance ajustado (2026-12-15, auditoría de gobierno del backlog):** se suman a la lista:
+> - `En curso` sin avance claro: `BR-032` (README, falta que alguien lo siga desde cero), `BR-112` (sin rama ni fecha,
+>   y `BR-113`, que depende de él, está Hecho), `BR-114` (las fotos del dueño ya llegaron con `BR-121`, y siete tickets
+>   Hechos dependen de él), `BR-115` (esperaba a `BR-113`, ya Hecho) y `BR-117` (dice «falta que la veas», sin fecha).
+> - `En curso` en observación: `BR-142`, a la espera del permiso del dueño desde el 2026-12-10.
+> - `Bloqueada` sin fecha: `BR-051`, `BR-052`, `BR-101` (además escrito «Bloqueado»), `BR-120` y `BR-161`.
+> - Dependencias contradictorias: `BR-022` depende de `BR-021` aunque su ficha dice que no hace falta, y `BR-012`
+>   (Hecho) depende de `BR-011` (En curso).
+> - Decisiones del usuario sin fecha: `BR-120`, `BR-106`, `HU-RES-003` y `BR-085` (resuelta en `BR-086`, pero el texto
+>   sigue abierto).
+
+Alcance:
+1. Para cada ticket de la lista, revisar con `git log` y el registro de construcción qué se hizo y qué falta.
+2. Proponer al usuario, ticket por ticket, uno de estos destinos: `Hecho` (si cumple la DoD), `Propuesta` con un
+   alcance ajustado a lo que falta, `Bloqueada` con el motivo concreto y actualizado, `Absorbido` o `Descartado`.
+3. Aplicar en la ficha y en el tablero lo que el usuario decida, con fecha (regla 10 de `CLAUDE.md`).
+4. Correr el agente `backlog-governance` al terminar.
+
+Criterios de aceptación:
+1. Ningún ticket queda `En curso` sin una rama o un PR abierto que lo respalde.
+2. Cada `Bloqueada` dice qué falta y de quién depende, con fecha.
+3. El tablero de la §6 coincide con las fichas (agente `backlog-governance` sin hallazgos de desincronización).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-165).
+
+#### BR-172 — Sincronizar el catálogo de requisitos y las fichas con lo que ya está hecho
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — proceso.
+- RF/RNF: no aplica — trazabilidad (§7, regla de gobernanza).
+
+**Origen (2026-12-15):** auditoría de gobierno del backlog. Los documentos dicen que el sitio está menos terminado de
+lo que está, y algunas fichas se contradicen. No hay historias, requisitos ni IDs inventados: es atraso.
+- **21 requisitos atrasados** en `rf-rnf-catalogo.md`. Siguen en `Propuesto` aunque un ticket Hecho los implementa:
+  `RF-RES-008`, `RF-CNT-009`, `RF-SUC-009`, `RF-SUC-011`, `RNF-SEG-002`, `RNF-CONF-002`, `RNF-DATOS-001`,
+  `RNF-COMP-001`, `RNF-MANT-004`, `RNF-PRIV-001`, `RNF-SEG-004`, `RNF-CONF-003`, `RNF-PERF-008`, `RNF-SEG-005`,
+  `RNF-A11Y-002`, `RNF-A11Y-004`, `RNF-SEO-001` y `RNF-PERF-004`. Siguen en `Implementado` aunque ya se verificaron en
+  producción: `RF-RES-001`, `RF-INFO-010`, `RF-INFO-011`, `RF-MED-002` y `RF-MED-003`.
+- **23 tickets Hecho no dicen de qué rama vinieron** (`BR-007`, `BR-012` a `BR-015`, `BR-017`, `BR-024`, `BR-036`,
+  `BR-037`, `BR-039` a `BR-041`, `BR-045`, `BR-081` a `BR-085`, `BR-087`, `BR-088`, `BR-096`, `BR-116`, y `BR-034`
+  con la rama borrada).
+- **5 tickets Hecho guardan notas de implementación en la ficha** en vez del registro: `BR-022`, `BR-095`, `BR-096`,
+  `BR-097` y `BR-139`. `BR-096` y `BR-097` todavía dicen «falta su revisión» aunque están verificados en producción, y
+  `BR-020` dice que `CP-CONF-002` «se comprueba en el próximo despliegue».
+- **26 fichas enlazan a una nota del registro que todavía no existe.** La plantilla pone el enlace al crear la ficha;
+  el ancla aparece al construir.
+- **Fichas inconsistentes:** `BR-159` tiene la cabecera partida por unas 35 líneas de decisiones y su alcance 2 dice
+  que Coquimbo no muestra la sección, contra la decisión del 2026-12-14. `BR-160` se corrige en su propio cierre.
+- **Menores:** `BR-109` no existe (es intencional, pero el tablero no lo dice); `BR-034` tiene dependencias distintas
+  en la ficha y en el tablero; el registro tiene dos encabezados `BR-044` con una sola ancla; ocho tickets citan una
+  historia sin el criterio que los ata.
+
+Alcance:
+1. Pasar cada requisito al estado que le corresponde, con la fecha y el ticket que lo respalda.
+2. Agregar la rama a los Hecho (desde el registro o `git log`) o escribir «sin rama propia» con el motivo.
+3. Mover las notas de implementación al registro y cerrar los textos de verificación pendiente que ya se verificaron.
+4. Decidir la regla del enlace a notas: ponerlo recién al construir. Cambia la plantilla de la §2 y la skill
+   `nuevo-ticket`, así que la confirma el usuario.
+5. Ordenar la ficha de `BR-159` y los menores.
+
+Criterios de aceptación:
+1. Ningún requisito queda en `Propuesto` o `Implementado` si un ticket Hecho lo implementó o lo verificó.
+2. Cada ficha Hecho dice su rama o por qué no tiene.
+3. Ningún enlace interno de `backlog.md` apunta a un ancla que no existe.
+4. El agente `backlog-governance` corre sin hallazgos de estos tipos.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-172).
+
 ---
 
 ### Épica B — Bloqueantes de despliegue
@@ -370,6 +457,19 @@ Criterios de aceptación:
 > 4. **Mapa de Coquimbo (hecho en la rama, 2026-11-26):** el dueño entregó el código de inserción real; reemplaza el de Bogotá en `locationsData.ts` y en la plantilla `sucursales.csv`, y el JSON-LD ya publica `geo` de Coquimbo. En la hoja hay que pegar la misma URL en la columna `mapa` de su fila.
 > 5. **Sigue pendiente:** teléfono real, correos de sucursal, contacto del pie por sucursal y `LocationCard`
 >    con `telLink`/`whatsappLink`.
+
+> **Alcance ajustado (2026-12-15, auditoría de datos del negocio):**
+> 1. **Precios de productos:** el respaldo (`src/content/snapshot/products.ts:7-47`) tiene precios en formato dólar
+>    (`$25`, `$22`, …) y no en pesos chilenos con punto de miles, como pide `engineering-guidelines.md` §16. Los
+>    servicios sí están en pesos. Hace falta que el dueño entregue los precios reales; mientras tanto, revisar qué tiene
+>    la pestaña `productos` de la hoja en producción.
+> 2. **El teléfono de relleno se ve en producción:** `(123) 456-7890` (`src/config/constants.ts:10-11`) aparece en el
+>    pie (`Footer.tsx:92-93`), y la plantilla `docs/contenido/negocio.csv:2` repite el mismo valor. Revisar qué tiene la
+>    pestaña `negocio` de la hoja. Si el dueño tarda en entregar el número, el usuario decide si el pie oculta esa fila
+>    mientras tanto.
+> 3. **Facebook sin `www`** (`constants.ts:59`): confirmar con el dueño que el perfil existe tal cual.
+> 4. El punto 4 original (un test que falle ante un teléfono, un email o una URL de AgendaPro escritos fuera de
+>    `src/config/`) no necesita datos del dueño y se puede hacer ya.
 
 #### BR-006 — Corregir SEO técnico: JSON-LD, sitemap, `og:locale`, manifest
 
@@ -770,7 +870,7 @@ Criterios de aceptación:
 
 #### BR-021 — Una sola fuente de tokens de diseño
 
-- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Prioridad: P1 (sube de P2 el 2026-12-15, decisión del usuario) · Esfuerzo: M · Depende de: —
 - Estado: Propuesta
 - Historia de usuario: no aplica — deuda técnica sin cambio visible.
 - RF/RNF: `RNF-MANT-003`
@@ -792,6 +892,26 @@ Alcance:
 Criterios de aceptación:
 1. Capturas de las 7 rutas antes y después sin diferencias visibles.
 2. Una búsqueda de `variables.css` y `COLORS` no devuelve resultados.
+
+> **Alcance ajustado (2026-12-15, auditoría del sistema de estilos; sube a P1 por decisión del usuario):** el impacto
+> está medido y es mayor que una duplicación. `App.tsx:18-19` importa `global.css` (que trae `tokens/`) y **después**
+> `variables.css`; las dos declaran en `:root`, así que en Coquimbo gana `variables.css` en 13 nombres. Solo los salvan
+> los bloques `:root[data-branch="la-serena"]`.
+> - `--shadow-sm/md/lg/xl` (`variables.css:39-42`): sombras simples. Las compuestas de `shadows.css:8-14` **nunca se
+>   aplican**.
+> - `--transition-fast/base/slow` (`variables.css:45-47`): `--transition-base` dura 300 ms y no los 250 ms de
+>   `transitions.css:26-28`. Lo heredan `--transition-colors` y las demás (`transitions.css:31-38`).
+> - `--radius-sm/md/lg/xl` (`variables.css:33-36`): mismos valores en px, sin cambio visible.
+> - `--color-text-secondary` (`variables.css:9`, `#666666` frente a `#525252` de `colors.css:169`).
+> - `--color-white` y `--color-dark` (`variables.css:11-12`) solo existen ahí y los usan 14 módulos (`ConsentBanner`,
+>   `PageError`, `NotFoundPage`, `PrivacyPage`, `SkipLink`, …): pasan a `colors.css` o a `--color-brand-white`.
+> - Unos 19 de sus 34 nombres no los lee nadie.
+>
+> Cambia el criterio 1: «sin diferencias visibles» no es posible si se borra `variables.css` tal cual, porque hoy el
+> sitio se ve con sus sombras y duraciones. Antes de borrar, el usuario elige con capturas lado a lado: **conservar lo
+> que se ve hoy** (los valores de `variables.css` pasan a `tokens/`) o **adoptar los tokens** (cambian sombras y
+> transiciones). Criterio añadido: tras el cambio, ningún nombre de token se declara en dos archivos de `:root` para la
+> misma sucursal (test).
 
 #### BR-022 — Reemplazar colores hex escritos a mano por tokens
 
@@ -1190,6 +1310,81 @@ Criterios de aceptación:
 2. El test de cortes pasa con la lista de pendientes vacía si este es el
    último grupo.
 
+#### BR-166 — Estilos globales en una capa de menor prioridad: que los módulos no tengan que deshacerlos
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda de estilos (`ADR-002`).
+- RF/RNF: `RNF-A11Y-004`
+
+**Origen (2026-12-14):** auditoría de deuda técnica. De los 21 rodeos comentados del código, 12 son módulos que
+deshacen una regla global: los casos de «sin esto manda el `a:hover` global», los `h1`–`h6` con color y peso propios y
+el `max-width` global de las imágenes. Ejemplos: `CTA2.module.css:146`, `PromiseSection.module.css:175`,
+`WelcomePromo.module.css:59`, `CTA1.module.css:319`, `typography.css:68`, `CardCarousel.tsx:129` y
+`Honeycomb.module.css:6`.
+
+**Causa:** `src/styles/global.css:27-60` y `:89-96` y `src/styles/reset.css:36` estilan elementos (`a`, `a:hover`,
+`h1`–`h6`, `img`) sin capa. Un selector como `a:hover` (especificidad 0,1,1) le gana a la clase de un módulo (0,1,0),
+así que cada componente que quiere otro color o tamaño tiene que subir la especificidad o repetir la regla.
+
+**Arreglo:** poner `reset.css` y las reglas de elementos de `global.css` dentro de `@layer` (por ejemplo
+`@layer reset, base;`). Los estilos fuera de una capa siempre le ganan a los que están en una, sin importar la
+especificidad, así que los CSS Modules (sin capa) mandan sin rodeos. Después, borrar uno por uno los parches que
+dejen de hacer falta. Los tokens (`:root`) quedan fuera de las capas. `src/index.css` no se importa y es de
+`BR-023`: no entra aquí.
+
+Criterios de aceptación:
+1. Las reglas de elementos de `reset.css` y `global.css` están dentro de una capa declarada.
+2. Los parches «sin esto manda el global» ya no existen, o los que queden explican por qué.
+3. Capturas antes y después iguales de las 8 rutas a 390 y 1280 px, en las dos sucursales, con los enlaces en
+   reposo, con `:hover` y con `:focus-visible`.
+4. `contrast.e2e.test.ts` y el anillo de foco siguen pasando (`RNF-A11Y-004`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-166).
+
+#### BR-170 — Tamaños, radios, sombras y capas a tokens, y una cabecera de página común
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: BR-021
+- Estado: Propuesta
+- Historia de usuario: no aplica — deuda de estilos (`ADR-002`).
+- RF/RNF: `RNF-MANT-003`
+
+**Origen (2026-12-15):** auditoría del sistema de estilos. `BR-022` pasó los colores a tokens; los tamaños quedaron
+escritos a mano.
+- **71 `font-size` con un valor literal** en 14 archivos. Unos 50 tienen un token equivalente (por ejemplo, `1rem` es
+  `--font-size-base` y `18px` es `--font-size-lg`). Se concentran en `FAQPage.module.css` (16), `AboutPage.module.css`
+  (12), `CTA1.module.css` (7), `SocialProofLaSerena.module.css` (7), `CatastrophicError.module.css` (6) y
+  `ServicesPage.module.css` (6). `28px` y `15px` se repiten y no tienen token.
+- **13 `border-radius` literales con token equivalente:** `8px` (`CTA2.module.css:131,160,187`,
+  `FAQPage.module.css:164,255`, `CatastrophicError.module.css:81`), `12px`, `16px` y `1.5rem`.
+- **29 `box-shadow` con desplazamientos escritos a mano** en 18 archivos. Repiten `0 4px 12px`, `0 12px 24px` y
+  `0 15px 50px`, y ninguno coincide con `--shadow-*`.
+- **4 `z-index` fuera de la escala** de `z-index.css` (máximo 1700): `ConsentBanner.module.css:7` (10000),
+  `SkipLink.module.css:9` (9999) y `ScrollProgressBar.module.css:14,21` (9998 y 9999). Solo 6 lugares usan
+  `var(--z-index-*)`.
+- **Cabecera de página duplicada:** `AboutPage.module.css:1-87` y `FAQPage.module.css:1-87` son iguales salvo el ancho
+  del contenedor, y `LocationPage.module.css` parece seguir el mismo patrón. `styles/shared/page.css`, que era la base
+  común, quedó sin uso.
+
+Depende de `BR-021` porque hoy `variables.css` decide qué sombras se ven: hay que saber cuáles son los valores
+definitivos antes de migrar.
+
+Alcance:
+1. Migrar a token cada valor que coincide exactamente con uno.
+2. Crear tokens solo para los valores que el diseño repite (`28px`, `15px`, una sombra de tarjeta), no para cada caso.
+3. Ubicar el aviso de consentimiento, el enlace de salto y la barra de progreso en la escala de `z-index`, con tokens
+   nuevos si hace falta.
+4. Una cabecera de página común (en `PageHero` o un módulo compartido) para Nosotros, Preguntas frecuentes y
+   Ubicación.
+
+Criterios de aceptación:
+1. Ningún `z-index` mayor que 10 queda fuera de `var(--z-index-*)`.
+2. Ningún `font-size`, `border-radius` ni `box-shadow` literal coincide con un token que ya existe (test, como el de
+   colores de `landingTokens.test.ts`).
+3. Capturas antes y después iguales de las 8 rutas a 390 y 1280 px, en las dos sucursales.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-170).
+
 ---
 
 ### Épica E — Animación y scroll
@@ -1467,6 +1662,82 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-135).
 
+#### BR-163 — Scroll sin re-renders: el `will-change` del Hero y del CTA1 sin estado de React
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-001 (CA-02)
+- RF/RNF: `RNF-PERF-006`
+
+**Origen (2026-12-14):** auditorías de rendimiento y de calidad de código. `useLenisScrollActive`
+(`src/hooks/useScrollActive.ts:114-154`) llama a `setIsScrolling` desde `lenis.on('scroll')`. Lo usan `Hero.tsx:42`
+(seis triángulos, líneas 94-150) y `CTA1.tsx:87`. Cada gesto de scroll re-renderiza el Hero y el CTA1 completos dos
+veces: al empezar y al terminar. Es una excepción a la regla 6 de `CLAUDE.md` y a `architecture.md` §5 («el scroll no
+re-renderiza ningún componente»), aunque el umbral de velocidad y el tiempo de espera la acotan. `CTA1.test.tsx:99`
+fija ese detalle con una expresión regular sobre el código.
+
+**Causa:** la clase `isAnimating`, que activa el `will-change`, se decide con estado de React en vez de escribirse en
+el DOM.
+
+**Arreglo:**
+1. Medir primero si el `will-change` dinámico hace falta: framer-motion ya promueve la capa mientras anima. Si no
+   cambia nada en el panel Performance, quitar el hook y la clase.
+2. Si hace falta, que el callback de Lenis ponga y quite la clase en los elementos por un ref
+   (`classList.toggle`), sin `setState`, como ya hace el carrusel de `HeroLaSerenaDesktop.tsx:124-128`.
+3. Borrar el hook si queda sin uso (su versión con `window` ya la cubre `BR-025`) y reemplazar el test por texto de
+   `CTA1.test.tsx:99` por uno de comportamiento.
+
+Criterios de aceptación:
+1. Con el Profiler de React grabando un scroll por la home, ni el Hero ni el CTA1 se renderizan por el scroll
+   (`CP-PERF-006`, HU-EXP-001 CA-02).
+2. Sin tareas largas nuevas durante el scroll ni cambio visible en los triángulos del Hero y en la foto del CTA1, en
+   el preview a 390 y 1280 px.
+3. Ningún componente del sitio llama a `setState` desde un evento de scroll de Lenis.
+
+> **Alcance ajustado (2026-12-15, auditoría de SEO y rendimiento):** el mismo patrón está fijo, no dinámico, en tres
+> capas: `CTA2.module.css:24,36` (`will-change: transform, filter` sobre una foto a pantalla completa, la más cara),
+> `Honeycomb.module.css:115` (`.parallaxLayer`) y `HeroLaSerena.module.css:194` (`.titlePart`). Cada capa promovida
+> ocupa memoria de GPU en el teléfono todo el tiempo. Se mide igual que el punto 1 del arreglo: si el trace a 390 px no
+> muestra tirones sin la propiedad, se quita. Criterio añadido: ningún `will-change` fijo en una capa más grande que la
+> pantalla, salvo que una medición lo justifique en un comentario. Esfuerzo: sigue en S.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-163).
+
+#### BR-164 — `/servicios`: la fila de tarjetas no secuestra la rueda ni el trackpad
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-INFO-001, HU-EXP-002
+- RF/RNF: `RNF-PERF-006`, `RNF-A11Y-002`
+
+**Origen (2026-12-14):** auditoría de calidad de código. `src/hooks/useScrollContainer.ts:20-59` (del 2026-10-12, solo
+lo usa `ServicesPage.tsx:19`): con el puntero sobre la fila de tarjetas, el hook detiene Lenis (`lenis.stop()`) y,
+en cada evento de rueda, llama a `preventDefault` y suma `deltaY` al `scrollLeft`.
+
+**Causa:** el hook resuelve a mano lo que Lenis ya trae (`data-lenis-prevent`, verificado en Lenis 1.3.17) y convierte
+toda rueda vertical en horizontal.
+
+Consecuencias:
+- Quien baja por la página con la rueda y pasa el puntero por la fila queda atrapado: la página deja de bajar hasta
+  recorrer la fila entera, y al llegar al final tampoco sigue.
+- El desplazamiento horizontal del trackpad (`deltaX`) se ignora.
+- El hook re-renderiza la página al entrar y salir el puntero (`setIsHovering`).
+
+**Arreglo:** la fila usa `data-lenis-prevent` y el `overflow-x` nativo, y se borra el hook. Se decide con el usuario
+si la rueda vertical debe seguir moviendo la fila hacia el lado: el patrón habitual es que la rueda baje la página y
+la fila se mueva con el trackpad, Mayús + rueda, el arrastre táctil, el teclado o sus controles.
+
+Criterios de aceptación:
+1. Con mouse, la rueda sobre la fila no deja la página detenida: sigue bajando (o, si el usuario decide mantener la
+   conversión, sigue bajando al llegar al final de la fila).
+2. Con trackpad, el gesto horizontal mueve la fila y el vertical mueve la página.
+3. En móvil, el arrastre horizontal mueve la fila y el vertical mueve la página, en el preview a 390 px.
+4. Con teclado, las tarjetas de la fila se alcanzan con `Tab` y quedan a la vista al recibir el foco
+   (HU-EXP-002 CA-01).
+5. `useScrollContainer` ya no existe y nada detiene Lenis por el puntero.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-164).
+
 ---
 
 ### Épica F — Rendimiento e imágenes
@@ -1703,7 +1974,7 @@ Criterios de aceptación:
 #### BR-160 — Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla
 
 - Prioridad: P2 · Esfuerzo: M · Depende de: BR-144, BR-121
-- Estado: Propuesta
+- Estado: En curso (2026-12-14, rama `fix/br-160-fotos-nitidas`)
 - Historia de usuario: HU-EXP-004 (CA-44)
 - RF/RNF: `RNF-PERF-009` (nuevo), `RNF-PERF-004`, `RNF-PERF-001`
 
@@ -1746,13 +2017,27 @@ Alcance:
 1. Las fotos de las dos portadas (`/` y `/la-serena`) y de CTA2: hero, CTA1, franja de fotos, prueba social y CTA2.
 2. Absorbe el pendiente de `BR-144` («corregir los `sizes` de CTA1 y SocialProof1 en el móvil»).
 3. Fuera de alcance: Nico OG, Almighty y Platense mientras no haya originales (`BR-142`); las fotos del catálogo de la
-   hoja; cambiar el formato o la calidad del ADR-012.
+   hoja; cambiar el formato del ADR-012. La calidad de CTA1 y CTA2 sí cambia, por la decisión del 2026-12-14 de abajo.
+
+> **Alcance ajustado (2026-12-14, decisión del usuario):** la línea base midió también Coquimbo. La foto del CTA2 de Coquimbo
+> (`crew`, 455 × 705 px, cobertura de 0,16 a 0,32) queda fuera: no hay original de mayor resolución. Pasa a `BR-161`. El
+> hero de escritorio de Coquimbo (0,97) queda con el tope de su original (1.672 px). El hero móvil y el CTA1 de Coquimbo sí
+> entran.
+>
+> **Calidad y heroes (2026-12-14, decisiones del usuario):**
+> 1. Las fotos grandes de CTA1 y CTA2 pasan a calidad AVIF 80 (`ADR-012`): a 55 se perdía la textura del pelo y de la
+>    piel. La variante mayor no pasa de 300 KB, así que el CTA1 de La Serena llega a 1.500 px y el recorte ancho del CTA2,
+>    a calidad 70. La franja sigue en 55: a 80 pesaría 2,9 MB en el celular.
+> 2. Los heroes móviles (y el de escritorio de Coquimbo) salen de este ticket y pasan a `BR-162`. Darles su resolución
+>    subía el LCP entre 260 y 420 ms y el usuario no quiere bajar la resolución para ganar LCP: el arreglo está en el
+>    tramo en que la foto espera para pintarse. Aquí quedan como estaban.
 
 Criterios de aceptación:
-1. Cada foto visible de las portadas cumple la cobertura de `RNF-PERF-009` a 390 px DPR 3 y a 1.440 px DPR 1 y DPR 2,
-   medida con el mismo método del origen (`CP-PERF-009`, HU-EXP-004 CA-44).
-2. Comparación lado a lado con el original a 390 px DPR 3 y a 1.440 px DPR 2: no se ve pixelado en el hero, CTA1, la
-   franja ni CTA2 (HU-EXP-004 CA-44). El usuario aprueba las capturas.
+1. Cada foto visible de las portadas dentro del alcance (CTA1, la franja, la prueba social y CTA2; los heroes van en
+   `BR-162`) cumple la cobertura de `RNF-PERF-009` a 390 px DPR 3 y a 1.440 px DPR 1 y DPR 2, medida con el mismo método
+   del origen (`CP-PERF-009`, HU-EXP-004 CA-44).
+2. Comparación lado a lado con el original a 390 px DPR 3 y a 1.440 px DPR 2: no se ve pixelado en CTA1, la franja ni
+   CTA2 (HU-EXP-004 CA-44). El usuario aprueba las capturas.
 3. Ninguna imagen servida pasa de 300 KB y el peso de la home en la primera carga sigue dentro de `RNF-PERF-004`
    (`CP-PERF-004`).
 4. El LCP móvil de `/` y `/la-serena` no empeora frente a su línea base, medida alternando con `master`
@@ -1761,9 +2046,211 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-160).
 
+#### BR-161 — Foto propia y nítida para el CTA2 de Coquimbo
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: — (una foto del dueño)
+- Estado: Bloqueada (falta una foto del local de Coquimbo con al menos 1.920 px en su lado corto o un original de `crew`
+  con esa resolución)
+- Historia de usuario: HU-EXP-004 (CA-44)
+- RF/RNF: `RNF-PERF-009`, `RNF-PERF-004`, `RNF-A11Y-004`
+
+**Origen (2026-12-14):** al medir la línea base de `BR-160`, la foto de fondo del CTA2 de Coquimbo (`PHOTOS.crew`,
+`src/components/sections/CTA2/CTA2.tsx:23`) cubre solo 0,32 de lo que exige su caja a 1.440 px con DPR 1, 0,16 con DPR 2
+y 0,29 a 390 px con DPR 3: se ve pixelada en todas las pantallas. El original del repo
+(`src/assets/photos/coquimbo/crew.png`) mide 455 × 705 px y no hay otro de mayor resolución, así que `BR-160` no puede
+arreglarla y la deja fuera (alcance ajustado del 2026-12-14, decisión del usuario). Ya estaba anotado como hallazgo en
+`BR-008` (2026-10-12): «incluir una versión de al menos 1920 px de ancho para esa sección».
+
+**Causa:** la foto viene de un archivo de baja resolución; no es un problema de `sizes` ni de variantes.
+
+**Arreglo:**
+1. Pedir al dueño una foto del local o del equipo de Coquimbo (o el original de `crew`) con resolución suficiente para un
+   fondo a pantalla completa: unos 2.900 px de ancho para escritorio retina y unos 1.600 px de alto útil en el celular.
+2. Elegir el encuadre con un mapa de saliencia, como en `BR-121`, y comprobar el contraste del texto con el velo del CTA2.
+3. Exportarla con el comando de `BR-121` y declarar sus variantes según la regla de `BR-160`.
+4. Si la foto muestra personas reconocibles, anotar su autorización con fecha en esta ficha.
+
+Criterios de aceptación:
+1. La foto del CTA2 de Coquimbo cumple la cobertura de `RNF-PERF-009` a 390 px DPR 3 y a 1.440 px DPR 1 y DPR 2
+   (`CP-PERF-009`, HU-EXP-004 CA-44).
+2. Ninguna variante pasa de 300 KB (`CP-PERF-004`).
+3. El texto del CTA2 mantiene contraste AA sobre la foto nueva (`RNF-A11Y-004`, `contrast.e2e.test.ts`).
+4. La foto tiene la confirmación del dueño y, si aparecen personas, su autorización, con fecha en esta ficha.
+5. Verificado en el preview de Vercel (DoD, `engineering-guidelines.md` §6).
+
+#### BR-162 — Heroes móviles nítidos sin empeorar el LCP: acortar el tramo «foto descargada, sin pintar»
+
+- Prioridad: P2 · Esfuerzo: L · Depende de: BR-160
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-001 (CA-01), HU-EXP-004 (CA-42, CA-44)
+- RF/RNF: `RNF-PERF-001`, `RNF-PERF-009`, `RNF-PERF-004`, `RNF-PERF-005`, `RNF-PERF-003`, `RNF-CONF-004`
+
+**Origen (2026-12-14):** en `BR-160` los heroes móviles quedaron pixelados (cobertura 0,50 en Coquimbo y 0,71 en La
+Serena a 390 px con DPR 3; el de escritorio de Coquimbo, 0,97). Darles la resolución que piden subió el LCP móvil de
+laboratorio entre 260 y 420 ms (`/` 4.249 → 4.575–4.660 ms, `/la-serena` 4.088 → 4.344–4.508 ms), porque el hero es la
+foto del LCP. El usuario decidió no bajar la resolución de las fotos para ganar LCP: el trabajo está en otra parte de la
+aplicación.
+
+Desglose del LCP móvil de la línea base (Lighthouse con limitación, build de `master` del 2026-12-14):
+
+| Tramo | `/` | `/la-serena` |
+|---|---|---|
+| Respuesta del servidor | 565 ms | 565 ms |
+| Espera antes de pedir la foto | 36 ms | 38 ms |
+| Descarga de la foto | 1.152 ms | 1.624 ms |
+| **Foto descargada, sin pintar** | **2.485 ms** | **1.822 ms** |
+
+La precarga funciona (la foto se pide casi de inmediato). El tramo más largo es el último: la foto ya está en el teléfono
+y la página todavía no la muestra. En la misma corrida, `animation-vendor` ocupa 7,9 s de CPU en `/` y 3,5 s en
+`/la-serena`, y dos hojas de estilo bloquean el pintado (~1.022 y ~722 ms). Es el mismo síntoma que ya vieron `BR-011` y
+`BR-035`, y el prerender del HTML completo que lo atacaba de raíz se descartó en `BR-034` (`ADR-011`, decisión del usuario
+del 2026-12-11): este ticket no lo reabre.
+
+Alcance:
+1. **Diagnóstico con medición** antes de cambiar nada: qué parte de `animation-vendor` corre antes del primer pintado del
+   hero y por qué cuesta tanto en `/` (framer-motion, Lenis, partículas, el letrero de carga), y qué parte del CSS que
+   bloquea hace falta para el primer pintado.
+2. **Acortar el tramo «descargada, sin pintar»** con lo que salga del diagnóstico, por ejemplo: que el hero no espere a
+   la animación para mostrarse, diferir lo que no se ve en el primer pintado o separar el CSS del hero.
+3. **Después, la nitidez de los heroes:** los anchos y `sizes` según el recorte (como en `BR-160`) y, si hace falta, una
+   versión liviana que se muestre primero y la nítida después, midiendo cómo la cuenta el LCP.
+4. Fuera de alcance: bajar la resolución o la calidad del hero para ganar LCP (decisión del usuario del 2026-12-14) y el
+   prerender del HTML completo (`ADR-011`).
+
+Criterios de aceptación:
+1. El tramo «foto descargada, sin pintar» del LCP móvil baja en `/` y en `/la-serena`, medido con el desglose de
+   Lighthouse, mediana de 3, alternando con `master` (`RNF-PERF-001`).
+2. Los heroes móviles cumplen la cobertura de `RNF-PERF-009` a 390 px con DPR 3, y el de escritorio de Coquimbo a 1.440 px
+   con DPR 1 y 2 hasta el tope de su original (`CP-PERF-009`, HU-EXP-004 CA-44).
+3. Con los heroes nítidos, el LCP móvil de `/` y `/la-serena` no queda peor que la línea base de este ticket
+   (HU-EXP-001 CA-01).
+4. Ninguna imagen pasa de 300 KB (`CP-PERF-004`) y el JavaScript inicial sigue dentro de `RNF-PERF-005`.
+5. Sin cambios visibles en la animación de entrada salvo los que el usuario apruebe; con `prefers-reduced-motion` todo
+   se ve sin movimiento.
+6. Verificado en el preview de Vercel (DoD, `engineering-guidelines.md` §6).
+
+> **Alcance ajustado (2026-12-14, auditoría de rendimiento y decisión del usuario):** el diagnóstico del punto 1 ya
+> tiene una primera respuesta, leída en el código (falta confirmarla con un trace de Performance):
+>
+> - **Corrección de la premisa.** En `/` el tramo «descargada, sin pintar» no lo causa sobre todo el JavaScript: lo
+>   causa una compuerta de opacidad. `Hero.tsx:83-90` anima la sección entera desde `hidden` (`opacity: 0`,
+>   `animations.config.ts:213`) y la `<img>` es hija de esa sección (`Hero.tsx:170`). La sección se muestra cuando
+>   `isReady` (`Hero.tsx:38`) ve el letrero de neón terminado, y el letrero dura al menos 2,2 s en la primera visita
+>   (`neonLoader.ts:23`). Chrome no cuenta como pintado lo que está en `opacity: 0`. En `/la-serena` la foto móvil ya
+>   está fuera de la animación (`HeroLaSerenaMobile.tsx:41`): ahí el retraso sí es de la cadena de carga.
+> - **El letrero de neón se queda** (`BR-123`). El usuario aclaró su propósito: es un loader real que tapa la página la
+>   primera vez hasta que está cargada, para que no se vea una pantalla en blanco. Decisión del usuario (2026-12-14):
+>   el letrero sale cuando está listo **todo lo que se ve en la primera pantalla**, no la página completa. Esperar el
+>   `load` completo (fotos bajo el pliegue, analítica, secciones diferidas) alarga la espera sin mostrar nada más.
+>
+> El alcance pasa a ser (los puntos 3 y 4 originales siguen igual):
+> 1. **Sacar la foto del hero de `/` de la sección animada**, como en La Serena. El letrero la sigue tapando
+>    (`z-index` 10001) y el título, el texto y el botón conservan su entrada.
+> 2. **El letrero espera lo visible de la primera pantalla:** la página montada (como hoy, `useReleaseNeonLoader`), las
+>    fuentes (`document.fonts.ready`) y la foto del hero descargada y decodificada (`img.decode()`). Se mantienen el
+>    mínimo de 2,2 s de la primera visita, la salida inmediata en las siguientes de la sesión, el salto con cualquier
+>    interacción y el tope de 8 s (`MAX_MS`), para que nunca quede pegado.
+> 3. **Menos JavaScript de animación antes del primer pintado:** `LazyMotion` con `domAnimation` y `m.*` (hoy 48
+>    archivos importan `framer-motion` y ninguno usa `LazyMotion`), y Lenis creado después del primer pintado
+>    (`App.tsx:8,38`, `useCreateLenis.ts:35`), que no lo necesita.
+> 4. **`/la-serena` sin cascada:** `modulepreload` del chunk de `LaSerenaPage` y de su CSS en `la-serena.html` (o la
+>    ruta eager), porque hoy se pide recién después de ejecutar `index-*.js` (`App.tsx:24`).
+> 5. **CSS que bloquea:** `lenis.css` (`App.tsx:17`) viaja dentro del CSS global y no como una petición aparte (unos
+>    722 ms en la red limitada); medir con la cobertura de DevTools qué parte de `index-*.css` (114 KB) no hace falta
+>    para el primer pintado antes de partirlo.
+> 6. Después, la nitidez de los heroes (punto 3 original).
+>
+> Esfuerzo: pasa de M a L. Se puede partir en dos si el usuario lo prefiere: los puntos 1 a 5 (LCP) y el 6 (nitidez).
+>
+> Criterios que se suman:
+> 7. El letrero no sale antes de que la foto del hero y las fuentes estén listas, salvo por una interacción o por el
+>    tope de 8 s; al salir, el hero ya muestra su foto (HU-EXP-004 CA-42, nota del 2026-12-14).
+> 8. En `/`, la foto del hero es el elemento LCP y su tiempo no depende de la duración del letrero: el desglose de
+>    Lighthouse muestra que el tramo «sin pintar» baja con el letrero todavía en pantalla.
+> 9. En `/la-serena`, el chunk de la página se pide en paralelo con `index-*.js` (cascada de red de Lighthouse).
+> 10. El TBT móvil no sube frente a la línea base (`RNF-PERF-003`).
+
+#### BR-171 — Precargar las fuentes de la primera pantalla y ajustar sus métricas de respaldo
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-001 (CA-01)
+- RF/RNF: `RNF-PERF-001`, `RNF-PERF-002`
+
+**Origen (2026-12-15):** auditoría de SEO y rendimiento. `src/main.tsx:6-12` importa Montserrat (400, 500, 600 y
+700), Anton y Fraunces con `@fontsource`. Cada una trae su `@font-face` con `font-display: swap` y subconjuntos por
+`unicode-range`, y eso está bien. Pero ningún HTML trae `<link rel="preload" as="font">`: el navegador descubre cada
+archivo recién al leer el CSS que bloquea el pintado, y después cambia de la fuente de respaldo a la real sin ajuste de
+métricas (no hay `size-adjust` ni `ascent-override`). El letrero de neón tapa ese cambio en la primera visita, pero no
+en las siguientes de la sesión, donde el letrero sale apenas carga la página.
+
+Se relaciona con `BR-162`, cuyo letrero espera a `document.fonts.ready`: con las fuentes precargadas, esa espera se
+acorta.
+
+Alcance:
+1. Precargar el archivo `latin` de las fuentes que pinta la primera pantalla de cada ruta. Anton y Montserrat en todas;
+   Fraunces solo donde la sucursal activa es La Serena (`branch-init` la conoce antes de pintar). Lo genera el
+   `routeHeadPlugin` desde los imports, sin nombres de archivo escritos a mano.
+2. Fuentes de respaldo con métricas ajustadas (`size-adjust`, `ascent-override`) para que el cambio no mueva el texto.
+3. Revisar si Montserrat 500 y 600 hacen falta las dos.
+
+Criterios de aceptación:
+1. En la cascada de red de Lighthouse móvil, las fuentes de la primera pantalla se piden junto con el CSS, no después.
+2. El CLS móvil sigue en 0 en `/` y `/la-serena`, también en una segunda visita de la sesión (`RNF-PERF-002`).
+3. El LCP móvil no empeora frente a la línea base, mediana de 3 (`RNF-PERF-001`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-171).
+
 ---
 
 ### Épica G — SEO y accesibilidad
+
+#### BR-169 — Accesibilidad de Preguntas frecuentes, Servicios, Ubicación y Productos
+
+- Prioridad: P1 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-EXP-002 (CA-01, CA-04)
+- RF/RNF: `RNF-A11Y-001`, `RNF-A11Y-002`
+
+**Origen (2026-12-15):** auditoría de accesibilidad. No hay barreras críticas, pero sí estas, que ningún ticket
+cubre (el menú móvil y los enlaces a pestaña nueva son de `BR-033`; la fila de `/servicios`, de `BR-164`):
+
+1. **Las respuestas cerradas de las preguntas frecuentes se siguen leyendo** (seria). `FAQPage.tsx:60-89` y
+   `FAQPage.module.css:180` colapsan la respuesta solo con `height: 0` y `opacity: 0`, sin `hidden`, `inert` ni
+   `visibility: hidden`. Un lector de pantalla lee todas las respuestas, abiertas o no, y el `aria-expanded` del botón
+   deja de tener sentido. Faltan `aria-controls` y un `id` en la respuesta. WCAG 1.3.1 y 4.1.2.
+2. **El panel de pestañas de `/ubicacion` no muestra el foco.** Radix le da `tabindex="0"` y `ui/tabs.tsx:83` le
+   quita el contorno (`outline-none`) sin sustituto. WCAG 2.4.7.
+3. **El buscador y los filtros de `/productos` no anuncian el resultado.** `ProductsPage.tsx:68-78` solo anuncia «sin
+   resultados» y los lotes de «Ver más»: al escribir o filtrar no se sabe cuántos productos quedaron. WCAG 4.1.3.
+4. **`/servicios` salta de `h1` a `h3`** (`ServicesPage.tsx:95`). WCAG 1.3.1.
+5. **Menores:** los íconos de precio, duración e «incluye» de `ServicesPage.tsx:100-139` no son `aria-hidden` y el
+   dato no dice qué es («30 min» sin «Duración»); el separador «|» de `Navbar.tsx:104-106` se lee como «barra
+   vertical»; el pie lee dos veces el nombre de la marca (`Footer.tsx:62-67`); `role="navigation"` y `role="main"`
+   sobran en `<nav>` y `<main>` (`Navbar.tsx:79`, `Layout.tsx:33`); el botón de las preguntas no declara
+   `type="button"`.
+
+Alcance:
+1. Respuesta cerrada fuera del árbol de accesibilidad (`inert` o `hidden` al terminar la animación), con
+   `aria-controls`, `id` y región con `aria-labelledby`. La animación de apertura se conserva.
+2. Anillo de foco visible en el panel de pestañas, con el token de foco del sitio.
+3. Una región `aria-live="polite"` que anuncie «N productos» al cambiar la búsqueda o el filtro, sin anunciar en cada
+   tecla (con el valor diferido que ya usa la página).
+4. `h2` en los servicios, o un `h2` por categoría.
+5. Los menores.
+
+Criterios de aceptación:
+1. Con la respuesta cerrada, el árbol de accesibilidad de Chrome no la muestra; al abrirla, sí (test de render y
+   revisión en el preview).
+2. Con teclado, el panel de `/ubicacion` muestra el foco sobre los dos temas (HU-EXP-002 CA-01).
+3. Al filtrar en `/productos`, la región anuncia la cantidad (test de render).
+4. axe sin violaciones `serious` ni `critical` en `/preguntas-frecuentes`, `/servicios`, `/ubicacion` y `/productos`,
+   en el preview y con los dos temas (`CP-A11Y-002`); Lighthouse de accesibilidad ≥ 95 en esas rutas (`CP-A11Y-001`,
+   HU-EXP-002 CA-04).
+5. Revisado con NVDA o VoiceOver por el usuario en las preguntas frecuentes, porque un lector real es lo único que
+   confirma el criterio 1.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-169).
 
 #### BR-033 — Accesibilidad del menú móvil, imágenes y formularios
 
@@ -1793,6 +2280,19 @@ Criterios de aceptación:
 > 5. `Navbar`: sus transiciones dentro de `prefers-reduced-motion`, y el `aria-label` del logo coherente con su texto visible.
 > Criterio añadido: `accesibilidad-auditor` sin hallazgos sobre esos componentes y `axe` sin violaciones en el preview con los dos temas.
 > El detalle está en [`handoff-excepciones-epica-m-2026-11-23.md`](./handoff-excepciones-epica-m-2026-11-23.md).
+
+> **Alcance ajustado (2026-12-15, auditoría de accesibilidad):**
+> - El punto 1 está hecho en parte: `Navbar.tsx:126-144` ya es un *disclosure* con `aria-expanded`, `aria-controls` e
+>   `inert`, y devuelve el foco al elegir sucursal (`Navbar.tsx:57-72`). **Falta:** Escape no cierra el menú y el foco
+>   no entra al abrirlo (HU-EXP-002 CA-03). Es lo más urgente del ticket.
+> - El punto 4 se queda corto. Además de los componentes que lista, abren una pestaña nueva sin avisarlo:
+>   `FAQPage.tsx:116`, `NotFoundPage.tsx:34-43`, `LocationCard.tsx:85-94`, `PromiseSection.tsx:51`,
+>   `WelcomePromo.tsx:75-83`, `SocialProofLaSerena.tsx:123-130`, `BarberProfileDialog.tsx:107-121` y las redes del pie
+>   (`Footer.tsx:111-147`). Conviene un componente `ExternalLink` con el aviso `sr-only`, para no repetirlo en cada
+>   lugar.
+> - El punto 5 incluye el nombre del logo (`Navbar.tsx:83`, WCAG 2.5.3).
+> - La promoción que se abre sola (`PromoGate.tsx:35-45`) toma el foco mientras la persona lee. No viola WCAG y ya
+>   espera al letrero y al aviso de consentimiento; queda anotado como decisión de producto del usuario, no como arreglo.
 
 > **Hallazgo (2026-10-12):** en el footer, el título "Barber Royce" se ve
 > oscuro sobre fondo oscuro (casi ilegible; incumple `RNF-A11Y-004`).
@@ -2073,6 +2573,35 @@ Alcance:
    `@radix-ui/react-tabs` duplicado; declarar o eliminar
    `@radix-ui/react-progress`.
 
+> **Alcance ajustado (2026-12-14, auditorías de deuda técnica y de calidad de código):** dos meses después, el
+> alcance sigue vigente y creció. `BR-014`, su dependencia, ya está Hecho, así que nada lo bloquea.
+> - Siguen sin importador: `src/hooks/useRAFThrottle.ts` (135 líneas), `src/hooks/useWillChange.ts` (182) y
+>   `src/components/common/Button/Button.tsx` (62). Su `Button.module.css` ya figura como muerto en
+>   `src/test/landingTokens.test.ts:13`, que debe dejar de nombrarlo.
+> - Nuevos: `src/components/ui/input.tsx` y la versión con `window` de `useScrollActive`
+>   (`useScrollActive.ts:45-96`), que nadie usa. En `animations.config.ts` y `performance.constants.ts` hay unos 10
+>   exports sin consumidores.
+> - Las tres dependencias del punto 2 siguen sin importarse en `src/`, `vite.config.ts`, `vite-plugins/`,
+>   `scripts/`, `eslint.config.js` ni `index.html`: `honeycomb-grid` (el panal usa `honeycombLayout.ts`),
+>   `@radix-ui/react-tabs` (`ui/tabs.tsx` importa de `radix-ui`) y `@fontsource-variable/montserrat` (solo se
+>   importa `@fontsource/montserrat`).
+> - Antes de borrar, se vuelve a buscar cada archivo de la lista original: parte pudo haberse ido en tickets
+>   posteriores.
+> - `ui/input.tsx` está dentro de `ui/*`, que es de `BR-023`. Si `BR-023` se hace antes, sale de aquí.
+>
+> **Alcance ajustado (2026-12-15, auditoría del sistema de estilos):** estilos muertos.
+> - `src/styles/mixins.css`: de unas 20 clases globales solo se usa `.sr-only` (`Footer.tsx:66`,
+>   `ProductDialog.tsx:34`, `ProductsCatalog.tsx:85`). Las demás (`.container`, `.flex*`, `.grid*`, `.truncate`,
+>   `.hidden`, `.skeleton`, …) imitan utilidades de Tailwind y nadie las usa. `.sr-only` se queda.
+> - `src/styles/performance.css`: `.isAnimating` se usa (y lo revisa `BR-163`); `.gpu-accelerate`, `.text-optimized`
+>   y `.composite-layer` no aparecen en ningún componente.
+> - `src/styles/shared/page.css`: sin importadores (ya estaba en el punto 1).
+> - Tokens sin uso fuera de `tokens/`: más de 50, entre los colores de estado (`--color-success*`, `--color-error*`,
+>   `--color-warning*`, `--color-info*`) y los pasos de escala que nadie lee (`--radius-none`, `--shadow-2xl`,
+>   `--z-index-popover`, `--container-*`, `--breakpoint-*`, …). Las escalas de referencia pueden quedarse; antes de
+>   podar, el usuario decide qué grupos se conservan como escala completa.
+> - `COLORS` (`constants.ts:81-86`), sin consumidores, lo retira `BR-021`.
+
 Criterios de aceptación:
 1. CP-MANT-003 pasa; `npm run build` y las 7 rutas siguen iguales.
 
@@ -2207,6 +2736,13 @@ Alcance:
 
 Criterios de aceptación:
 1. Un PR que baja la accesibilidad de 0,95 queda en rojo.
+
+> **Alcance ajustado (2026-12-15, auditoría de SEO y rendimiento):** sigue vigente y hoy mide lo menos útil.
+> `lighthouserc.json` apunta solo a `/`, con perfil de escritorio, CPU sin ralentizar y red rápida, y todo en `warn`.
+> El riesgo real está en el teléfono y en las rutas con heroes y fotos de terceros. El job corre con perfil móvil
+> (como las mediciones de `BR-160` y `BR-162`) y al menos en `/`, `/la-serena` y `/productos`; las demás rutas, si el
+> tiempo del CI lo permite. El rendimiento queda como aviso, porque varía entre corridas: el LCP y el TBT de una sola
+> corrida no deciden un PR.
 
 #### BR-095 — Los e2e de Chrome real no corren en paralelo
 
@@ -2513,6 +3049,88 @@ Criterios de aceptación:
    correctos, y los eventos `phone_click` y `whatsapp_click` se siguen registrando con la sección `ubicacion`.
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-155).
+
+#### BR-167 — Estrategia de tests: qué guardas que leen el código como texto se quedan y cuáles pasan a comportamiento
+
+- Prioridad: P2 · Esfuerzo: M · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: no aplica — calidad del proceso.
+- RF/RNF: `RNF-MANT-001`, `RNF-MANT-002`
+
+**Origen (2026-12-14):** auditoría de calidad de código. 58 de los 153 archivos de test leen el código o el CSS como
+texto con `readFileSync` y le aplican expresiones regulares. Ejemplos: `CTA1.test.tsx:61,99,172-176` y
+`Hero.test.tsx:198-215`. Esos tests fallan al reformatear o refactorizar sin cambiar el comportamiento, y no detectan
+un error visual real. Es el costo de mantenimiento más grande de la suite y el menos visible: cada cambio de
+implementación obliga a reescribir tests que no protegían nada.
+
+No todos son malos. Hay un grupo que funciona como regla de lint del proyecto y vale la pena: sin colores hex en los
+módulos (`ADR-002`), sin `max-width` de ancho (`breakpoints.test.ts`, `ADR-009`), fotos solo del catálogo
+(`imageAttributes.test.ts`), datos del negocio sin literales (`RNF-DATOS-001`).
+
+Alcance:
+1. Clasificar los 58 archivos en tres grupos:
+   - **Regla del proyecto:** revisa una convención en todo `src/` y no un detalle de un componente. Se queda, en
+     `src/test/` o como regla de ESLint si sale más simple.
+   - **Comportamiento:** se reescribe con Testing Library (lo que el usuario ve, roles, atributos) o pasa a los
+     e2e en Chrome real que ya existen (geometría, contraste, cortes).
+   - **Detalle de implementación:** fija cómo está escrito el código, no qué hace. Se borra.
+2. Escribir la regla en `engineering-guidelines.md` §1: cuándo un test puede leer el código como texto.
+3. Aplicar la clasificación por tandas, sin bajar la cobertura.
+
+Criterios de aceptación:
+1. Cada test que lee código como texto que queda en `src/` es una regla del proyecto de la lista del punto 1 y
+   lo dice en su descripción.
+2. `engineering-guidelines.md` §1 tiene la regla.
+3. La cobertura no baja del umbral (`CP-MANT-002`) y el CI sigue en verde (`CP-MANT-001`).
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-167).
+
+#### BR-168 — Limpieza menor de la auditoría del 2026-12-14
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-CNT-002 (textos editables); el resto no aplica — deuda técnica.
+- RF/RNF: `RNF-MANT-004`, `RNF-SEO-001`
+
+**Origen (2026-12-14):** auditoría de calidad de código. Puntos chicos que no justifican un ticket cada uno. Lo de
+`SocialProof1.tsx`, que hace demasiado, ya está en `BR-149`; los pares `heroData.ts`/`.tsx` y
+`featuresData.ts`/`.tsx`, en `BR-027`.
+
+Alcance:
+1. **Un mismo rodeo en tres lugares.** La copia del avance del scroll en un `MotionValue` propio, que evita la
+   aceleración nativa de framer-motion, está en `HeroLaSerenaDesktop.tsx:81-82`, `BenefitsLaSerena.tsx:209-210` y
+   `SocialProof1.tsx:95`. Va a un hook (`useMainThreadProgress`) con el porqué escrito una vez. El
+   `Math.min(1, Math.max(0, …))` repetido 5 veces en `BenefitsLaSerena.tsx:152,212-216` usa `ramp` de
+   `utils/scrollReveal.ts`.
+2. **Textos escritos en el código.** El mismo testimonio está en `SocialProof1.tsx:277-285` y en
+   `SocialProofLaSerena.tsx:106-112`; solo el segundo usa `FEATURED_TESTIMONIAL`. El subtítulo de Beneficios se repite
+   en `Benefits.tsx:89` y `BenefitsLaSerena.tsx:275`. Los subtítulos de `Hero.tsx:306` y `CTA2.tsx:89` están en el
+   código, aunque los títulos de esas secciones vienen de la hoja. Antes de moverlos, revisar si `BR-110` los dejó
+   fuera de la hoja a propósito. Si van a la hoja, agregar campos es una decisión del usuario.
+3. **Número copiado del CSS.** `NAVBAR_PX = 80` (`BenefitsLaSerena.tsx:19`) repite el `padding-top` de
+   `Layout.module.css`. Sale de un solo lugar (una constante en `config/` con un test que la compare con el CSS, o la
+   variable CSS leída en tiempo de ejecución).
+4. **`sizes` desde el escritorio.** `lcpPhotos.ts:17`, `Benefits.tsx:69` y `SocialProof1.tsx:33` usan `max-width` y
+   cortes de 768, 1200 y 1400 px que no están en `ADR-009`. Se arman con los cortes de `MEDIA`, como en CTA1. El de
+   `lcpPhotos.ts` se coordina con `BR-162`.
+5. **Comentarios viejos.** «OPTIMIZACIÓN FASE 3» (`Hero.tsx:41`) y los «✅ React 19» de `Features.tsx`,
+   `Reviews.tsx`, `useNavbarScroll.ts` y `useScrollContainer.ts`. Se borran o se reescriben con el porqué.
+6. **(2026-12-15, auditorías de datos y de SEO)** `SITE.description` (`constants.ts:76`) dice «Barbería premium en
+   Coquimbo» y se usa en el JSON-LD de las dos sucursales (`structuredData.ts:172`) y en la 404 (`routeHead.ts:84`):
+   se redacta para las dos ciudades, con un test. El `© 2026` de `Footer.tsx:154` sale del año actual.
+7. **(2026-12-15)** `public/sitemap.xml` tiene `lastmod` del 2026-03-07 en cuatro rutas que cambiaron después. Se
+   actualiza o se quita `lastmod` (Google ignora `changefreq` y `priority`).
+8. **(2026-12-15)** `/productos`, `/servicios` y `/equipo` cargan fotos de `images.unsplash.com` sin conexión previa.
+   Mientras no lleguen las fotos propias (`BR-008`, `BR-142`), un `<link rel="preconnect">` solo en esas rutas.
+
+Criterios de aceptación:
+1. El rodeo del `MotionValue` vive en un solo hook, con test.
+2. El testimonio sale de un solo lugar.
+3. `NAVBAR_PX` no se repite: si el alto de la barra cambia en el CSS, un test falla.
+4. Ningún `sizes` usa un corte fuera de `ADR-009` (`RNF-MANT-004`).
+5. Sin cambio visible en el preview a 390 y 1280 px, en las dos sucursales.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-168).
 
 ### Épica I — Medición y privacidad
 
@@ -7219,11 +7837,11 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-018 | Transiciones de página (cortina diagonal de marca, ampliado el 2026-11-28) | E | P2 | M | Hecho | BR-017, BR-123 |
 | BR-019 | Error boundaries | C | P1 | S | Hecho | — |
 | BR-020 | Recuperación de chunks | C | P1 | S | Hecho | BR-019 |
-| BR-021 | Fuente única de tokens | D | P2 | M | Propuesta | — |
+| BR-021 | Fuente única de tokens | D | P1 | M | Propuesta | — |
 | BR-022 | Hex → tokens | D | P1 | M | Hecho | BR-021 |
 | BR-023 | Retirar Tailwind y shadcn | D | P2 | L | Propuesta | BR-021 |
 | BR-024 | Breakpoints unificados, mobile-first (base de la migración) | D | P2 | S | Hecho | — |
-| BR-025 | Código muerto y dependencias | H | P2 | M | Propuesta | BR-014 |
+| BR-025 | Código muerto y dependencias | H | P2 | M | Propuesta (alcance ajustado 2026-12-14) | BR-014 |
 | BR-026 | Rutas desde `ROUTES` | H | P2 | S | Propuesta | BR-003, BR-019 |
 | BR-027 | Ordenar data, types e iconos | H | P2 | S | Propuesta (íconos hechos) | — |
 | BR-028 | Prettier y alias | H | P2 | S | Propuesta | BR-004 |
@@ -7356,7 +7974,19 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-157 | Vistas en Figma de las rutas interiores | K | P2 | M | Propuesta | BR-156 |
 | BR-158 | Tablero en GitHub Projects sincronizado por las skills del backlog | A | P2 | M | Propuesta | — |
 | BR-159 | Sección de promesa y garantías de calidad con fotos reales | M | P2 | M | En curso | BR-121, BR-110 |
-| BR-160 | Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla | F | P2 | M | Propuesta | BR-144, BR-121 |
+| BR-160 | Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla | F | P2 | M | En curso | BR-144, BR-121 |
+| BR-161 | Foto propia y nítida para el CTA2 de Coquimbo | F | P2 | S | Bloqueada | — |
+| BR-162 | Heroes móviles nítidos sin empeorar el LCP: acortar el tramo «foto descargada, sin pintar» | F | P2 | L | Propuesta | BR-160 |
+| BR-163 | Scroll sin re-renders: el `will-change` del Hero y del CTA1 sin estado de React | E | P2 | S | Propuesta | — |
+| BR-164 | `/servicios`: la fila de tarjetas no secuestra la rueda ni el trackpad | E | P2 | S | Propuesta | — |
+| BR-165 | Revisión de estados del backlog: tickets En curso o Bloqueada sin avance | A | P2 | S | Propuesta | — |
+| BR-166 | Estilos globales en una capa de menor prioridad | D | P2 | M | Propuesta | — |
+| BR-167 | Estrategia de tests: guardas por texto que se quedan y cuáles pasan a comportamiento | H | P2 | M | Propuesta | — |
+| BR-168 | Limpieza menor de la auditoría del 2026-12-14 | H | P2 | S | Propuesta | — |
+| BR-169 | Accesibilidad de Preguntas frecuentes, Servicios, Ubicación y Productos | G | P1 | S | Propuesta | — |
+| BR-170 | Tamaños, radios, sombras y capas a tokens, y una cabecera de página común | D | P2 | M | Propuesta | BR-021 |
+| BR-171 | Precargar las fuentes de la primera pantalla y ajustar sus métricas de respaldo | F | P2 | S | Propuesta | — |
+| BR-172 | Sincronizar el catálogo de requisitos y las fichas con lo que ya está hecho | A | P2 | M | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.
