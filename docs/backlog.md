@@ -3132,6 +3132,123 @@ Criterios de aceptación:
 
 **Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-168).
 
+#### BR-173 — Revisión de calidad dentro del flujo: lint y tipos al editar, y `calidad-codigo-auditor` al cerrar
+
+- Prioridad: P1 (decisión del usuario, 2026-12-15) · Esfuerzo: M · Depende de: —
+- Estado: En curso (2026-12-15, rama `chore/br-173-revision-calidad`)
+- Historia de usuario: HU-OPS-001 (desplegar cambios verificados); el resto no aplica — proceso.
+- RF/RNF: `RNF-MANT-007` (nuevo), `RNF-MANT-001`
+
+**Origen (2026-12-15, pedido del usuario):** las auditorías del 2026-12-14 y 15 encontraron problemas que entraron con
+tickets ya cerrados: `sizes` con `max-width`, `will-change` permanente, textos escritos en el código, patrones
+repetidos (`BR-163`, `BR-168`, `BR-170`). Hoy el lint y los tipos corren solo al cerrar y en el CI, y la revisión de
+diseño del código depende de lanzar una auditoría a mano. El usuario pidió un ciclo de diseño, desarrollo, revisión y
+corrección alineado con los estándares del proyecto y del stack.
+
+Alcance:
+1. **Al editar:** un hook `PostToolUse` de Claude Code corre ESLint sobre el archivo `.ts`/`.tsx` de `src/` recién
+   editado y devuelve los errores en el mismo turno. No corre al editar documentación.
+2. **Al terminar un turno:** un hook `Stop` corre la verificación de tipos (`tsc -b`) si el turno tocó `src/`. Si
+   tarda demasiado para cada turno, se mide y se decide con el usuario si pasa al cierre.
+3. Los hooks son comandos directos en la configuración, sin scripts propios (preferencia del usuario), y funcionan en
+   Windows (PowerShell y Git Bash).
+4. **Al cerrar:** `cerrar-ticket` suma un paso después del build: `calidad-codigo-auditor` sobre
+   `git diff master...HEAD` y, según lo que tocó el ticket, el auditor de su área (`design-tokens-auditor` si cambió
+   CSS, `accesibilidad-auditor` si cambió un componente interactivo, `seo-performance-auditor` en las épicas E, F y G,
+   `datos-negocio-auditor` si cambió `src/config/` o el SEO). Cada hallazgo se corrige en la rama o queda anotado
+   en el registro con su motivo o con el ticket nuevo que lo cubre.
+5. La DoD (`engineering-guidelines.md` §6), la plantilla del PR y `AGENTS.md` suman el paso de revisión. Una sección
+   corta de `engineering-guidelines.md` describe el ciclo: con qué herramienta se hace cada paso.
+6. Fuera de alcance: auditorías periódicas programadas (`deuda-tecnica-auditor`, `backlog-governance`) y cambios al CI.
+
+> **Alcance ajustado (2026-12-15, decisión del usuario):** el ciclo suma cinco pasos y el esfuerzo pasa de S a M.
+> 1. **Diseño técnico breve** (`iniciar-ticket`, solo tickets M y L): enfoque elegido, alternativa descartada, código
+>    existente que se reutiliza y ADR que toca. Si depende de una API del stack, se contrasta con la documentación oficial
+>    de la versión instalada. El usuario lo aprueba antes de que se escriba código.
+> 2. **Corrección con criterio de salida** (`cerrar-ticket`): revisar, corregir y repetir tests, lint y tipos, con un
+>    máximo de dos vueltas. Los errores y las reglas rotas se arreglan siempre; lo menor se anota o pasa a un ticket.
+> 3. **Aprobación visual antes de fusionar:** si cambia algo visible, el PR lleva capturas a 390 y 1280 px y queda en
+>    borrador hasta que el usuario las aprueba. `BR-159` y `BR-160` se fusionaron con esa revisión pendiente.
+> 4. **Cierre después de fusionar:** revisar producción en la ruta tocada, pasar el ticket a `Hecho` y borrar la rama.
+> 5. **Lo repetido se vuelve regla:** un hallazgo que aparece por segunda vez genera una regla de ESLint o un test que lo
+>    impide, en la misma rama o con su ticket.
+
+> **Revisión adversarial (2026-12-15, decisión del usuario):** `cerrar-ticket` suma una revisión que intenta demostrar que
+> el código está mal: busca la entrada, el estado o el orden de eventos que lo rompe.
+> 1. **Cuándo:** en los tickets M y L, y en cualquiera que toque `src/content/`, el consentimiento o el canje. No en
+>    cambios que son solo de estilos.
+> 2. **Quién:** un agente nuevo en `.claude/agents/` (nombre propuesto: `revisor-adversarial`), con contexto limpio. Recibe
+>    el diff, la ficha y la HU, no la conversación en que se escribió el código. No modifica el código de la rama.
+> 3. **Qué entrega:** cada hallazgo trae un caso reproducible que falla (entrada, resultado esperado y obtenido). Lo que no
+>    se puede reproducir se descarta o se informa aparte como sospecha.
+> 4. **Corrección:** el caso se escribe como test en rojo y después se arregla, dentro del máximo de dos vueltas.
+
+> **Decisiones del usuario (2026-12-15, al iniciar):** los hooks van en `.claude/settings.json`, versionado en el repo. Los
+> comandos quedan en una línea, sin scripts propios, aunque cuesten más de leer: la versión corta de ESLint (todo `src/` con
+> caché) resultó más lenta.
+
+Criterios de aceptación:
+1. Un error de lint provocado a propósito en un `.tsx` de `src/` aparece en el mismo turno en que se edita, y
+   desaparece al corregirlo. Editar un `.md` no dispara el hook (`CP-MANT-007`).
+2. Un error de tipos provocado a propósito se informa al terminar el turno.
+3. Duración medida de cada hook, anotada en el registro. El de edición no pasa de 5 s.
+4. `cerrar-ticket` incluye el paso de revisión, y el primer ticket que se cierra después de este lo aplica, con el
+   resultado anotado en su entrada del registro (`RNF-MANT-007`).
+5. DoD, plantilla del PR y `AGENTS.md` actualizados; `backlog-governance` sin hallazgos de desincronización.
+6. `iniciar-ticket` pide el diseño técnico en los tickets M y L, y no en los XS y S.
+7. `cerrar-ticket` fija el límite de dos vueltas de corrección, la aprobación visual antes de fusionar, el cierre después
+   de fusionar y la regla automática para los hallazgos repetidos.
+8. El agente de revisión adversarial existe, está en `AGENTS.md` y `cerrar-ticket` dice cuándo se usa. Probado sobre un
+   cambio con un error puesto a propósito: lo encuentra y entrega el caso que falla.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-173).
+
+#### BR-174 — Tests de propiedades con `fast-check` para el contenido de la hoja
+
+- Prioridad: P2 · Esfuerzo: S · Depende de: —
+- Estado: Propuesta
+- Historia de usuario: HU-CNT-001 (cambiar el contenido desde una hoja)
+- RF/RNF: `RNF-CONF-003`, `RNF-MANT-002`, `RF-CNT-002`
+
+**Origen (2026-12-15, decisión del usuario):** al armar el ciclo de calidad de `BR-173`. `src/content/` lee lo que el dueño
+escribe a mano en la hoja, con muchas más entradas posibles que los ejemplos de los tests actuales. Un test de propiedades
+fija una regla que siempre debe cumplirse, genera cientos de entradas y reduce cada falla al caso más simple.
+
+Alcance:
+1. `fast-check` como dependencia de desarrollo. No entra al bundle ni es de los tipos que descarta la regla 7 de
+   `CLAUDE.md`.
+2. **CSV de ida y vuelta:** `parseCsv(toCsv(filas))` devuelve las mismas filas, con comas, comillas, saltos de línea y
+   tildes. Excepciones por diseño: las filas totalmente vacías se ignoran y el BOM inicial se descarta.
+3. **Precios de ida y vuelta:** `parseClp(formatClp(n))` devuelve `n` para todo entero desde 0 hasta el máximo que se
+   defina como precio válido.
+4. **La hoja nunca rompe el sitio:** con cualquier texto en cualquier pestaña, `resolveContent` no lanza un error, no
+   modifica el respaldo que recibe y no deja sin filas servicios, productos, equipo, preguntas ni sucursales. El generador
+   combina texto al azar con tablas de encabezados válidos y celdas raras: solo con texto al azar, casi todo se rechaza en
+   el encabezado y no se prueba nada más.
+5. Las propiedades van en los `*.test.ts` que ya existen junto a cada archivo. Cada falla se guarda además como un ejemplo
+   fijo, para que no dependa del azar.
+6. Un error real que aparezca se corrige aquí si es chico; si no, va en su propio ticket.
+7. `engineering-guidelines.md` §1 dice cuándo usar esta técnica: lógica pura con muchas entradas posibles, no componentes
+   ni animaciones.
+8. **Por revisar:** `parseClp("1.5")` devuelve 15, porque quita todos los puntos (`format.ts:8`). Decidir si un punto que
+   no separa miles debe rechazar el precio.
+9. **(2026-12-15, prueba del `revisor-adversarial` en `BR-173`)** Dos puntos en `csv.ts`, con test en rojo primero:
+   - **Error:** el número de fila que se informa queda corto si hay una fila en blanco antes. `parseCsv` quita las filas
+     vacías y `toTable` cuenta después (`row: index + 2`), así que un problema de la fila 4 se informa en la 3, contra
+     `RF-CNT-002`.
+   - **Caso sin test:** la última fila cuando termina en una celda vacía y el CSV no trae salto de línea final, que es como
+     lo publica Google. Hoy funciona, pero si se rompe se pierde el último servicio sin aviso y los 218 tests de
+     `src/content/` siguen en verde.
+
+Criterios de aceptación:
+1. Las tres propiedades corren en `npm run test:run` y en el CI, con al menos 100 entradas cada una (`RNF-CONF-003`).
+2. Cada propiedad falla si se rompe a propósito la función que prueba. Se comprueba y se anota en el registro.
+3. Una falla en el CI muestra la semilla y el caso reducido, y se puede repetir en local.
+4. El tiempo que suman a la suite queda medido y no pasa de 5 s.
+5. `fast-check` está en `devDependencies` y no aparece en el bundle de producción.
+
+**Notas de construcción:** ver [`registro-construccion.md`](./registro-construccion.md#br-174).
+
 ### Épica I — Medición y privacidad
 
 > **Origen de la épica (2026-10-12):** pedido del usuario. El ítem diferido
@@ -7987,6 +8104,8 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-170 | Tamaños, radios, sombras y capas a tokens, y una cabecera de página común | D | P2 | M | Propuesta | BR-021 |
 | BR-171 | Precargar las fuentes de la primera pantalla y ajustar sus métricas de respaldo | F | P2 | S | Propuesta | — |
 | BR-172 | Sincronizar el catálogo de requisitos y las fichas con lo que ya está hecho | A | P2 | M | Propuesta | — |
+| BR-173 | Revisión de calidad dentro del flujo: lint y tipos al editar, y `calidad-codigo-auditor` al cerrar | H | P1 | M | En curso | — |
+| BR-174 | Tests de propiedades con `fast-check` para el contenido de la hoja | H | P2 | S | Propuesta | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

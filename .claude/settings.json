@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 1; f=$(node -e 'const p=require(\"path\");const f=p.relative(process.cwd(),JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")).tool_input.file_path).split(p.sep).join(\"/\");if(/^src\\/.+\\.tsx?$/.test(f))console.log(f)'); [ -z \"$f\" ] || node node_modules/eslint/bin/eslint.js --max-warnings=0 \"$f\" >&2 || exit 2",
+            "timeout": 30,
+            "statusMessage": "ESLint sobre el archivo editado"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 1; retry=$(node -p 'JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")).stop_hook_active===true'); ok=node_modules/.cache/claude-tsc-ok; if [ -f \"$ok\" ] && [ -z \"$(find src \\( -type d -o -name '*.ts' -o -name '*.tsx' \\) -newer \"$ok\" -print -quit)\" ]; then exit 0; fi; if node node_modules/typescript/bin/tsc -b >&2; then mkdir -p node_modules/.cache && touch \"$ok\"; elif [ \"$retry\" = true ]; then exit 1; else exit 2; fi",
+            "timeout": 90,
+            "statusMessage": "Verificación de tipos"
+          }
+        ]
+      }
+    ]
+  }
+}

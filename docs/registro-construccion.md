@@ -3088,3 +3088,53 @@ sigue `En curso` hasta tener el criterio 4 y esa revisión.
 - Capturas del CTA2 de La Serena a 1.440 y 390 px: la cara se ve y el texto se lee sobre el velo. Comparación lado a
   lado (copia del repo, `master`, rama) del CTA1, la franja y el CTA2 para que el usuario la apruebe.
 - `tsc -b`, `eslint . --max-warnings=0`, 1.692 tests unitarios y 48 e2e.
+
+<a id="br-173"></a>
+
+## BR-173 — Revisión de calidad dentro del flujo: lint y tipos al editar, y `calidad-codigo-auditor` al cerrar
+
+**Notas de construcción (2026-12-15, rama `chore/br-173-revision-calidad`):**
+- **Hook de edición** (`PostToolUse`, `Edit|Write`): saca la ruta del JSON que Claude Code entrega por la entrada estándar,
+  la vuelve relativa al proyecto y, si es un `.ts`/`.tsx` de `src/`, corre ESLint solo sobre ese archivo. Sale con código 2
+  para que el error le llegue a Claude. Llama a ESLint con `node` y no con `npx`, que suma cerca de medio segundo.
+- **Hook de cierre de turno** (`Stop`): `tsc -b` solo si algún archivo o carpeta de `src/` es más nuevo que la marca
+  `node_modules/.cache/claude-tsc-ok`, que se renueva con cada verificación en verde. Se miran también las carpetas para
+  detectar un archivo borrado. Si Claude ya está reintentando (`stop_hook_active`), el error se informa sin bloquear, para
+  no dejar el turno en un ciclo.
+- **Límites:** el hook de edición no ve los archivos que se cambian por la terminal; el de tipos sí. Los dos necesitan
+  `node_modules` instalado y Git Bash en Windows.
+- **Alternativa descartada:** `npx eslint src --cache`, más corta de leer. Tarda unos 4,4 s contra 3 y revisa todo `src/` en
+  cada edición. El usuario decidió dejar los comandos como están.
+- **Skills:** `iniciar-ticket` suma el diseño técnico (M y L) y cerrar primero los tickets ya fusionados; `cerrar-ticket`
+  suma la revisión con agentes, la corrección con máximo dos vueltas, la aprobación visual con el PR en borrador, el
+  cierre después de fusionar y la regla para lo repetido.
+- **Paso a `Hecho`:** como no se hace commit directo a `master`, el cambio de estado va como primer commit de la rama
+  siguiente.
+- **Agente nuevo:** `revisor-adversarial`. Escribe tests temporales en `src/adversarial-tmp/` y los borra al terminar.
+- **Documentos:** `engineering-guidelines.md` (§6 y §18 nueva; «Documentos relacionados» pasa a §19), plantilla del PR,
+  `AGENTS.md` y `RNF-MANT-007`.
+- **Test:** sin test unitario; es configuración. Se verifica con errores provocados.
+
+**Verificación local (2026-12-15, Windows 10, Git Bash):**
+
+| Caso | Resultado | Tiempo |
+|---|---|---|
+| Error de lint en un `.ts` de `src/` | Código 2, error informado | 3,3 s |
+| Archivo de `src/` sin errores | Código 0 | 2,6 s |
+| Un `.md`, o un archivo fuera del proyecto | Código 0, sin correr ESLint | 0,1 s |
+| Error de tipos al terminar el turno | Código 2, error informado | 8,2 s |
+| El mismo error en el reintento | Código 1, informa sin bloquear | 7,6 s |
+| Archivo nuevo o borrado en `src/` | Corre `tsc -b` | 8,4 a 8,6 s |
+| Sin cambios en `src/` | No corre `tsc -b` | 0,3 s |
+
+- **En vivo:** al crear un `.tsx` con una variable sin usar, el error llegó en el mismo turno.
+- **Prueba del `revisor-adversarial`:** con un error puesto a propósito en `csv.ts` (se perdía la última fila si terminaba en
+  una celda vacía), los 218 tests de `src/content/` seguían en verde. El agente lo encontró, entregó el caso que falla y dejó
+  el repo como estaba. También encontró un error anterior, el número de fila informado, que pasó a `BR-174`. La corrida se
+  hizo con un agente general que siguió el archivo del agente, porque el nuevo aún no estaba cargado en la sesión.
+- **Revisión de este ticket:** no toca código de `src/`, así que `calidad-codigo-auditor` no aplica. `backlog-governance`,
+  acotado a estos cambios, encontró contradicciones que se corrigieron: el diseño técnico iba después del esqueleto de
+  tests, «arranca directo» se saltaba su aprobación, el catálogo pasaba a `Verificado` antes que la ficha a `Hecho`, y
+  `AGENTS.md` decía que ningún agente escribe archivos.
+- **Pendiente:** que el primer ticket que se cierre después use el flujo completo, con `revisor-adversarial` corriendo
+  como agente propio (criterios 4 y 8).

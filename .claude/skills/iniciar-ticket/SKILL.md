@@ -18,6 +18,11 @@ criterio de verificación).
 
 ## 2. Rama
 
+Antes de abrirla, busca en `docs/backlog.md` tickets `En curso` cuyo PR ya
+se fusionó (`gh pr list --state merged`). Si a alguno solo le falta el paso
+"Después de fusionar" de `cerrar-ticket`, ciérralo primero: su cambio a
+`Hecho` va como primer commit de la rama nueva.
+
 Desde `master` actualizado: `git checkout -b <tipo>/br-nnn-<descripcion>`
 (`feat`, `fix`, `perf`, `refactor`, `docs`, `chore`, `ci`). Cambia la ficha
 a `Estado: En curso`.
@@ -44,15 +49,32 @@ Si un solo ejemplo no fuerza la regla real (la implementación podría
 devolver una constante), lista al menos dos casos con entradas y
 resultados distintos, sacados de los criterios Given/When/Then.
 
-## 5. Esqueleto
+## 5. Diseño técnico (solo tickets M y L)
+
+Pocas líneas, no un documento:
+
+- **Enfoque** elegido y la **alternativa** descartada, con el motivo.
+- **Qué se reutiliza:** componentes, hooks, utilidades o tokens que ya
+  existen. Búscalos antes de proponer algo nuevo.
+- **ADR** que toca (`architecture.md` §9). Si el diseño contradice uno, se
+  dice y se detiene.
+- Si depende de una API del stack, contrástala con la documentación oficial
+  de la **versión instalada** (`package.json`) o con sus `.d.ts`, no de
+  memoria.
+
+El usuario lo aprueba antes de que se escriba código, incluido el esqueleto
+de tests. En tickets XS y S este paso no va.
+
+## 6. Esqueleto
 
 Si aplica test primero: un caso por criterio de aceptación, con el
 `CA-NN` o el `CP-*` en el nombre del test, todos en rojo. No escribas la
 implementación en este paso.
 
-## 6. Reportar el plan y esperar
+## 7. Reportar el plan y esperar
 
 Resume: dependencias, rama creada, clasificación (test antes/después o
-medición), casos a cubrir y línea base medida si aplica. Espera la
-confirmación del usuario antes de implementar, salvo que haya dicho
-"arranca directo".
+medición), casos a cubrir, línea base medida si aplica y el diseño técnico
+si el ticket es M o L. Espera la confirmación del usuario antes de
+implementar. Si dijo "arranca directo", no hace falta esperar en tickets XS
+y S; en M y L el diseño técnico se aprueba igual.
