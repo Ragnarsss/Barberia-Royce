@@ -27,6 +27,16 @@ No es "todo test-first". La regla práctica:
 - **Triangulación** cuando la regla no es obvia con un ejemplo: al menos
   dos casos con entradas y resultados distintos antes de generalizar (por
   ejemplo, un filtro sin coincidencias y uno con coincidencias parciales).
+- **Propiedades (`fast-check`, `BR-174`)** cuando la lógica es pura y las
+  entradas posibles son muchas: ida y vuelta (`parseCsv(toCsv(x))` da `x`) o
+  algo que nunca debe pasar (la hoja nunca deja el sitio vacío). Van en el
+  mismo `*.test.ts`, junto a los ejemplos. No sirven para componentes ni
+  animaciones. Tres cuidados: la propiedad debe fallar si se rompe la función
+  a propósito; el generador debe producir casos válidos y no solo basura; y
+  la comprobación va entre llaves, porque `fast-check` toma lo que devuelve
+  como resultado. Si el CI encuentra una falla, muestra la semilla y el caso
+  reducido: se repite en local con `fc.assert(…, { seed, path })` y el caso
+  se guarda como ejemplo fijo.
 - **Componentes de presentación → test después, pero antes de cerrar el
   ticket.** Un test de render con Testing Library que fije el contrato
   mínimo (se ve el CTA de reserva, el enlace abre en pestaña nueva con
@@ -320,7 +330,8 @@ Cada ticket recorre el mismo ciclo (`BR-173`, decisión del usuario del
 - Al editar un `.ts` o `.tsx` de `src/`, ESLint revisa ese archivo y los
   errores le llegan a Claude en el mismo turno.
 - Al terminar un turno, `tsc -b` corre solo si cambió algo en `src/` desde
-  la última verificación en verde.
+  la última verificación en verde. Espera mientras exista
+  `src/adversarial-tmp/`, la carpeta de pruebas del `revisor-adversarial`.
 
 No reemplazan al CI: son un aviso temprano. Quien edita sin Claude Code no
 pasa por ellos.
