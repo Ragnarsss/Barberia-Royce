@@ -22,8 +22,10 @@ BR-NNN — <título> ([ficha](../blob/master/docs/backlog.md))
 - [ ] Tests en verde (o la ficha explica por qué no aplica)
 - [ ] `npm run lint -- --max-warnings=0` sin errores
 - [ ] `npm run build` limpio
+- [ ] Revisión de calidad sobre el diff: agentes que corrieron y hallazgos anotados en el registro (o no toca código: solo documentación o `.claude/`)
+- [ ] Si cambia algo visible: capturas a 390 y 1280 px aprobadas antes de fusionar (el PR queda en borrador hasta entonces)
 - [ ] Criterios verificados en el preview de Vercel, escritorio y móvil
 - [ ] Lighthouse móvil contra el preview, si toca rendimiento, SEO o accesibilidad (antes → después)
-- [ ] `docs/backlog.md` en `Hecho` y entrada en `docs/registro-construccion.md`
+- [ ] Entrada en `docs/registro-construccion.md` (`docs/backlog.md` pasa a `Hecho` después de fusionar)
 - [ ] Commits `tipo(alcance): descripción (BR-NNN)`
 - [ ] Sin datos del negocio fuera de `src/config/` ni colores fuera de los tokens

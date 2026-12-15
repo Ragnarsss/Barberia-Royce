@@ -110,15 +110,25 @@ Un ticket está `Hecho` cuando se cumple **todo** esto:
 
    Los puntos 1–3 son el pipeline de CI en verde (`BR-029`). Mientras no
    exista, se corren a mano los mismos comandos.
+
+   **Revisión de calidad (`BR-173`, `RNF-MANT-007`):** si el ticket toca
+   código, pasó por `calidad-codigo-auditor` y por los demás agentes que le
+   tocan (§18). No queda ningún error ni regla rota, y lo menor está anotado
+   en el registro o tiene ticket.
 4. Criterio de aceptación verificado **en el sistema real**: el preview de
    Vercel del PR (o `npm run preview` mientras no haya Vercel), en un
    navegador de escritorio **y** en uno móvil (o emulación). "Funciona en
    `npm run dev`" no alcanza: el build de producción, el rewrite SPA y los
    assets optimizados solo existen en el preview.
+
+   Si cambia algo visible, el usuario aprobó las capturas a 390 y 1280 px
+   **antes** de fusionar. Hasta entonces el PR está en borrador.
 5. Si el ticket toca rendimiento, SEO o accesibilidad: Lighthouse contra el
    preview, con los umbrales de los RNF que cita la ficha.
-6. `backlog.md` actualizado a `Estado: Hecho (fecha, rama → master)` y las
-   notas de construcción en `registro-construccion.md`.
+6. Notas de construcción en `registro-construccion.md`, con el resultado de
+   la revisión. `backlog.md` pasa a `Estado: Hecho (fecha, rama → master)`
+   después de fusionar y revisar producción, en el primer commit de la rama
+   siguiente.
 7. El ticket cita su `HU-XXX` y su `RF/RNF`, o dice por qué no aplica.
 8. Commits atómicos que referencian el ticket (§7), en una rama de trabajo.
 9. Integrado a `master` vía PR (merge `--no-ff`), rama borrada, y el
@@ -290,7 +300,35 @@ umbrales están en `rf-rnf-catalogo.md` (`RNF-PERF-*`).
 - La configuración del hosting (rewrites, cabeceras, caché) vive en
   `vercel.json`, versionada, nunca solo en el panel de Vercel.
 
-## 18. Documentos relacionados
+## 18. Ciclo de trabajo con Claude Code
+
+Cada ticket recorre el mismo ciclo (`BR-173`, decisión del usuario del
+2026-12-15). El detalle de cada paso vive en su skill:
+
+| Paso | Con qué | Sale cuando |
+|---|---|---|
+| Ticket | `nuevo-ticket`, `analisis-requerimientos` | Hay ficha con criterios verificables. |
+| Diseño técnico (M y L) | `iniciar-ticket` §5 | El usuario lo aprueba. |
+| Desarrollo | Hooks de `.claude/settings.json` | Los hooks no informan errores. |
+| Revisión | `cerrar-ticket`: `calidad-codigo-auditor`, `revisor-adversarial` y el auditor del área | Cada hallazgo está comprobado o descartado. |
+| Corrección | `cerrar-ticket`, máximo dos vueltas | Sin errores ni reglas rotas. |
+| Aprobación visual | PR en borrador con capturas | El usuario las aprueba. |
+| Cierre | `cerrar-ticket`, "Después de fusionar" | Producción revisada, ficha en `Hecho`. |
+
+**Hooks** (corren solos, en cualquier sesión de Claude Code en este repo):
+
+- Al editar un `.ts` o `.tsx` de `src/`, ESLint revisa ese archivo y los
+  errores le llegan a Claude en el mismo turno.
+- Al terminar un turno, `tsc -b` corre solo si cambió algo en `src/` desde
+  la última verificación en verde.
+
+No reemplazan al CI: son un aviso temprano. Quien edita sin Claude Code no
+pasa por ellos.
+
+**Lo que se repite se vuelve regla.** Un hallazgo que aparece por segunda
+vez genera una regla de ESLint o un test que lo impide.
+
+## 19. Documentos relacionados
 
 - [`architecture.md`](./architecture.md): estructura, decisiones (ADR) y
   deuda conocida.
