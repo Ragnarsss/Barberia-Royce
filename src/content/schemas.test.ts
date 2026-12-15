@@ -27,6 +27,12 @@ describe("pestaña servicios (BR-039, RF-CNT-002)", () => {
     ]);
   });
 
+  it("una columna que falta se informa en la fila real del encabezado, aunque haya filas vacías arriba (BR-174)", () => {
+    const { issues } = readServices(table("\n,,\nid,nombre,descripcion,duracion,categoria\ncorte,Corte,d,30 min,Barba\n"));
+
+    expect(issues).toEqual([{ tab: "servicios", row: 3, field: "precio", message: "falta esta columna en el encabezado" }]);
+  });
+
   it("separa los miles de precios grandes", () => {
     const { items } = readServices(table(`${SERVICIOS}\na,A,d,125000,10 min,,Barba,,,\n`));
 

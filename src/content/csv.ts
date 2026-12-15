@@ -6,7 +6,7 @@
  * No es un lector general: no soporta otros separadores ni comillas simples.
  */
 
-/** Convierte el texto CSV en filas de celdas. Ignora el BOM inicial y las filas totalmente vacías. */
+/** Convierte el texto CSV en filas de celdas, una por fila de la hoja (también las vacías). Ignora el BOM inicial. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -20,7 +20,7 @@ export function parseCsv(text: string): string[][] {
   };
   const endRow = () => {
     endCell();
-    if (row.some((value) => value.trim() !== "")) rows.push(row);
+    rows.push(row);
     row = [];
   };
 
@@ -67,20 +67,28 @@ export function normalizeHeader(header: string): string {
 export interface CsvTable {
   /** Encabezados normalizados, en el orden de la hoja. */
   headers: string[];
-  /** Una entrada por fila de datos. `row` es el número de fila en la hoja (el encabezado es la 1). */
+  /** Número de fila del encabezado en la hoja: casi siempre la 1, salvo que haya filas vacías arriba. */
+  headerRow: number;
+  /** Una entrada por fila de datos. `row` es el número de fila en la hoja, donde la primera es la 1. */
   records: { row: number; values: Record<string, string> }[];
 }
 
-/** Separa el encabezado de los datos y arma un objeto por fila. Las celdas se recortan (`trim`). */
+const isBlank = (cells: string[]): boolean => cells.every((cell) => cell.trim() === "");
+
+/**
+ * Separa el encabezado de los datos y arma un objeto por fila. Las celdas se recortan (`trim`). Las filas vacías se
+ * saltan, pero cuentan para `row`: el número que se informa es el que el dueño ve en la hoja.
+ */
 export function toTable(rows: string[][]): CsvTable {
-  const [headerRow = [], ...dataRows] = rows;
-  const headers = headerRow.map(normalizeHeader);
+  const [header, ...data] = rows.map((cells, index) => ({ row: index + 1, cells })).filter(({ cells }) => !isBlank(cells));
+  const headers = (header?.cells ?? []).map(normalizeHeader);
 
   return {
     headers,
-    records: dataRows.map((cells, index) => ({
-      row: index + 2,
-      values: Object.fromEntries(headers.map((header, column) => [header, (cells[column] ?? "").trim()])),
+    headerRow: header?.row ?? 1,
+    records: data.map(({ row, cells }) => ({
+      row,
+      values: Object.fromEntries(headers.map((name, column) => [name, (cells[column] ?? "").trim()])),
     })),
   };
 }
