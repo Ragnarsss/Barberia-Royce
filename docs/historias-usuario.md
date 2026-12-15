@@ -1049,6 +1049,9 @@ y confiar en que el servicio está a la altura.
 - CA-42 (2026-11-28, `BR-123`): Given entro directo a cualquier ruta (incluida `/la-serena`) o recargo en la misma
   sesión, When el letrero sale, Then debajo ya está la página pintada, sin pantalla vacía ni un indicador de carga
   genérico entre el letrero y la página (`RNF-CONF-004`).
+- CA-42 (nota 2026-12-14, `BR-162`, decisión del usuario): el letrero es un loader real. Sale cuando está listo todo
+  lo que se ve en la primera pantalla (la página montada, las fuentes y la foto del hero decodificada), no al cargar la
+  página completa; se mantienen el mínimo de la primera visita, el salto con una interacción y el tope de 8 s.
 - CA-43 (2026-11-28, `BR-018`): Given estoy en una página del sitio, When navego a otra ruta, Then una cortina diagonal
   de la marca tapa el cambio, el salto de scroll y la descarga de la página nueva, y se retira con la página nueva ya
   pintada, con el foco en su título; no aparece en la primera carga ni al cambiar de sucursal, y con reducir movimiento

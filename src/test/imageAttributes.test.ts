@@ -47,7 +47,9 @@ describe("las fotos salen solo del catálogo (BR-144, CP-MANT-005)", () => {
     const imports = [...catalog.matchAll(/import \w+ from "([^"]+)"/g)].map(([, path]) => path);
 
     expect(imports.length).toBeGreaterThan(5);
-    expect(imports.filter((path) => !/^\.\/photos\/[\w-]+\/[\w-]+\.(png|jpe?g|webp)\?w=[\d;]+&as=picture$/.test(path))).toEqual([]);
+    // Una foto puede pedir otra calidad que la del plugin (las grandes de CTA1 y CTA2, BR-160 y ADR-012)
+    const catalogImport = /^\.\/photos\/[\w-]+\/[\w-]+\.(png|jpe?g|webp)\?w=[\d;]+(&quality=\d+)?&as=picture$/;
+    expect(imports.filter((path) => !catalogImport.test(path))).toEqual([]);
   });
 
   it("src/assets solo tiene las carpetas brand/ y photos/ y el código del catálogo: ni optimized/ ni imágenes sueltas", () => {

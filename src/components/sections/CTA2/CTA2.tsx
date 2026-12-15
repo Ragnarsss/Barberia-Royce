@@ -3,7 +3,8 @@ import { Calendar } from "lucide-react";
 import styles from "./CTA2.module.css";
 import { WhatsAppIcon } from "@/components/icons";
 import { PHOTOS, type PictureAsset } from "@/assets/photos";
-import { MotionPhoto } from "@/components/common/Photo/Photo";
+import { MotionPhoto, type PhotoArt } from "@/components/common/Photo/Photo";
+import { MEDIA } from "@/config/breakpoints";
 import { useBranch } from "@/branch/useBranch";
 import type { Branch } from "@/config/branches";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
@@ -17,21 +18,33 @@ import { scaleIn } from "@/config/animations.config";
 /**
  * La foto de fondo de cada sucursal (ADR-010, nivel 2; La Serena desde BR-121). La de La Serena es oscura y lleva la cara
  * arriba: sube el encuadre y usa un velo más denso para que el texto se lea.
+ *
+ * Nitidez (BR-160): en el celular la foto vertical cubre una caja más alta que ancha y hace falta un 140 % del ancho de la
+ * pantalla. En escritorio La Serena usa un recorte horizontal de la misma foto, exportado de la sesión a 2.880 px: el
+ * retrato entero a ese ancho pasaría de 300 KB. La cara del barbero queda a un 30 % del borde izquierdo en las dos.
+ * La foto de Coquimbo no tiene original más grande: va en `BR-161`.
  */
 const CTA2_PHOTO = {
   coquimbo: {
     photo: PHOTOS.crew,
+    sizes: "100vw",
+    art: [],
     position: undefined,
     overlay: styles.overlay,
     alt: "Equipo profesional de barberos de Royce Barbería trabajando en un ambiente moderno y exclusivo",
   },
   "la-serena": {
     photo: PHOTOS.laSerenaSpray,
-    position: "center 12%",
+    sizes: "140vw",
+    art: [{ media: MEDIA.desktop, photo: PHOTOS.laSerenaSprayWide, sizes: "100vw" }],
+    position: "30% 12%",
     overlay: `${styles.overlay} ${styles.overlayDense}`,
     alt: "Barbero de Royce Barbería La Serena peinando a un cliente con spray",
   },
-} as const satisfies Record<Branch, { photo: PictureAsset; position: string | undefined; overlay: string; alt: string }>;
+} as const satisfies Record<
+  Branch,
+  { photo: PictureAsset; sizes: string; art: readonly PhotoArt[]; position: string | undefined; overlay: string; alt: string }
+>;
 
 export function CTA2() {
   const { business } = useSiteContent();
@@ -57,7 +70,8 @@ export function CTA2() {
           filter: imageFilter,
         }}
         photo={background.photo}
-        sizes="100vw"
+        sizes={background.sizes}
+        art={background.art}
         alt={background.alt}
         img={{ className: styles.backgroundImage, style: { objectPosition: background.position } }}
       />

@@ -3042,3 +3042,49 @@ limpio; `npm run test:run` deja 1.692 en verde, y lo que falla solo con la suite
 cinco archivos e2e, por dos builds de Vite a la vez en Windows) pasa por separado: 48/48 e2e y 4/4 del build. El preview
 pide inicio de sesión en Vercel, así que la revisión ahí la hace el usuario. `RF-INFO-014` queda `Implementado`. El ticket
 sigue `En curso` hasta tener el criterio 4 y esa revisión.
+
+<a id="br-160"></a>
+
+## BR-160 — Fotos pixeladas: variantes y `sizes` según el recorte y la densidad de la pantalla
+
+**Notas de construcción (2026-12-14, rama `fix/br-160-fotos-nitidas`):**
+- **Método:** la misma página de medición del origen, en el build (`vite preview`): para cada `<img>` de las portadas, el
+  ancho de la variante que eligió el navegador (`currentSrc`) contra el que exige su caja con el recorte de
+  `object-fit: cover` por la densidad, a 390 px DPR 3 y a 1.440 px DPR 1 y 2. La línea base midió también Coquimbo.
+- **`sizes` según el recorte:** la franja de La Serena pasa a `(min-width: 769px) 35rem, 42rem` (su alto por 2/3, no
+  su ancho; 42rem deja que una pantalla de densidad 1,75 elija 1.200 px), el CTA1 de La Serena a 720 px en escritorio,
+  el de Coquimbo a 945 px (la foto casi cuadrada en una caja de 720 × 900) y el CTA2 de La Serena a 140vw en el celular.
+- **Variantes:** 1.600 px en las ocho fotos de la franja; 800/1.200/1.500 en el CTA1 de La Serena; 960/1.400/1.920 en el
+  de Coquimbo; 800/1.200/1.600 en el retrato del CTA2.
+- **CTA2 de La Serena en escritorio:** un recorte horizontal de `DSC05249` exportado de la sesión a 2.880 × 1.815
+  (`barber-with-spray-wide.jpg`, mismo comando de `BR-121`), como dirección de arte desde 769 px. El retrato entero a
+  ese ancho pasaba de 300 KB. La posición pasa a `30% 12%` para que la cara del barbero no se corte en tabletas.
+- **Calidad (decisión del usuario):** CTA1 y CTA2 piden `quality=80` en su import; con AVIF 55 se perdía la textura del
+  pelo y de la piel (comparación al tamaño de pantalla). Con el tope de 300 KB, el CTA1 de La Serena llega a 1.500 px y
+  el recorte ancho del CTA2 a calidad 70. La franja sigue en 55: a 80 pesaría 2,9 MB en el celular. Nota en `ADR-012`.
+- **Heroes fuera (decisión del usuario):** darles su resolución subía el LCP móvil entre 260 y 420 ms. El usuario no
+  quiere bajar resolución para ganar LCP: el desglose muestra que el tramo largo es la foto ya descargada esperando para
+  pintarse (1,8 a 2,5 s, JavaScript de animación y CSS que bloquea). Pasa a `BR-162`. La foto `crew` del CTA2 de
+  Coquimbo (455 px, sin original mayor) pasa a `BR-161`.
+- **Test:** no test-first (es rendimiento: la verificación es la medición). `src/test/photoSharpness.test.ts` fija el
+  ancho mínimo de la variante mayor de cada foto arreglada; `imageAttributes.test.ts` acepta `&quality=` en el catálogo.
+
+**Verificación local (2026-12-14, `vite preview`):**
+- **Cobertura** (antes → después; umbral 1,0 en escritorio y 0,75 en el celular):
+
+  | Foto | 1.440 DPR 1 | 1.440 DPR 2 | 390 DPR 3 |
+  |---|---|---|---|
+  | Franja de La Serena | 1,10 → 1,10 | 1,10 → 1,10 | 0,57 → 0,77 |
+  | CTA1 de La Serena | 0,97 → 1,11 | 0,97 → 1,04 | 0,88 → 0,94 |
+  | CTA2 de La Serena | 1,12 → 1,01 | 0,56 → 1,01 | 0,99 → 0,99 |
+  | CTA1 de Coquimbo | 0,85 → ≈1,02 | 0,85 → ≈1,02 | 1,05 → 1,05 |
+
+  Siguen bajo el umbral, con su ticket: los heroes móviles (0,50 y 0,71) y el de escritorio de Coquimbo (0,97), `crew`
+  (0,16 a 0,32) y Nico OG (0,63 a 0,90).
+- **Peso:** ninguna imagen pasa de 300 KB (la mayor, el retrato del CTA2 a 286 KB). Peso total en Lighthouse móvil: `/`
+  536 → 537 KB; `/la-serena` 858 → 1.245 KB, casi todo por la franja.
+- **LCP móvil** (Lighthouse con limitación real, mediana de 3, contra la línea base de `master` del mismo día): `/`
+  4.249 → 4.280 ms, `/la-serena` 4.088 → 4.086 ms, CLS 0. Los heroes no cambiaron, así que la diferencia es ruido.
+- Capturas del CTA2 de La Serena a 1.440 y 390 px: la cara se ve y el texto se lee sobre el velo. Comparación lado a
+  lado (copia del repo, `master`, rama) del CTA1, la franja y el CTA2 para que el usuario la apruebe.
+- `tsc -b`, `eslint . --max-warnings=0`, 1.692 tests unitarios y 48 e2e.
