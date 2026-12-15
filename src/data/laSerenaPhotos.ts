@@ -7,13 +7,15 @@ import { PHOTOS, type PictureAsset } from "@/assets/photos";
  */
 
 /**
- * Ancho que ocupa cada tarjeta, medido en el build (BR-121): las del riel del hero (solo desde 769 px) rondan el 20 % del
- * ancho hasta 18rem; las de la tira de Benefits, 15rem en el móvil y entre 20rem y 31rem desde 769 px. Con variantes de
- * 600 y 1200 px, el tope basta para elegir bien el archivo. Las tarjetas son más altas que anchas y recortan la foto
- * vertical con `object-fit: cover`.
+ * Ancho que exige cada tarjeta, medido en el build. Las del riel del hero (solo desde 769 px) rondan el 20 % del ancho
+ * hasta 18rem y no recortan casi nada (BR-121). Las de la tira de Benefits son mucho más altas que anchas y recortan la
+ * foto vertical (2:3) con `object-fit: cover`, así que el `sizes` es su alto por 2/3, no su ancho (BR-160): en el celular
+ * la sección crece con las tarjetas apiladas (unos 1.045 px de alto a 390 px, así que unos 700 px de foto; 42rem deja que
+ * una pantalla de densidad 1,75 elija la variante de 1.200 px). Desde 769 px mide la pantalla menos la barra (820 px a
+ * 1.440 × 900, de ahí 35rem).
  */
 export const LA_SERENA_RAIL_SIZES = "min(20vw, 18rem)";
-export const LA_SERENA_STRIP_SIZES = "(min-width: 769px) 31rem, 15rem";
+export const LA_SERENA_STRIP_SIZES = "(min-width: 769px) 35rem, 42rem";
 
 export interface LaSerenaPhoto {
   /** La foto del catálogo (`src/assets/photos.ts`). */

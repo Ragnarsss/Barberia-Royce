@@ -612,6 +612,11 @@ No hay gestor de estado global (ADR-004).
   Todas superan el 15 % que pedía el ticket con igual o mejor nitidez. En el build, las 23 variantes AVIF suman 1.027 KB
   contra 1.469 KB de las WebP (−30 %). La conclusión de `BR-011` («el AVIF pesaba más») comparaba AVIF 80 con WebP 80,
   que no es la misma nitidez.
+- **Excepción por foto (2026-12-14, `BR-160`, decisión del usuario):** la prueba se hizo con variantes chicas (de 700
+  a 1.060 px). En las fotos grandes de fondo, a 1.400 px o más, AVIF 55 lava la textura del pelo y de la piel, y se nota
+  junto al original. CTA1 y CTA2 piden `quality=80` en su import (`photos.ts`); el plugin respeta la calidad que pide un
+  import. Tope: la variante mayor no pasa de 300 KB (`RNF-PERF-004`), así que el CTA1 de La Serena llega a 1.500 px y el
+  recorte ancho del CTA2 de La Serena se queda en 70. Los heroes, que son la foto del LCP, siguen en 55 hasta `BR-162`.
 - **Alternativas descartadas:**
   - **Seguir con el script y `optimized/`:** copias generadas a mano que se desactualizan del original.
   - **Un servicio de imágenes** (optimización de Vercel, Cloudinary): una dependencia externa con costo por uso, para unas

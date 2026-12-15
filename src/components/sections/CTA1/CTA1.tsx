@@ -28,17 +28,20 @@ import { FixedShape } from "@/components/common/FixedShape/FixedShape";
  * La foto de cada sucursal (ADR-010, nivel 2). Coquimbo: desde 769 px, la foto propia de esta sección; en el móvil, la
  * del hero de escritorio, que muestra mejor al modelo (BR-061). La Serena: una foto de su sesión, la misma en todo ancho
  * (BR-121).
+ *
+ * Los `sizes` dicen el ancho que exige el recorte (BR-160): desde 769 px la caja mide 720 × 900 px y la foto la cubre;
+ * la de Coquimbo es casi cuadrada (1,05), así que hacen falta 900 × 1,05 = 945 px de ancho, no 720.
  */
 const CTA_PHOTO = {
   coquimbo: {
     photo: PHOTOS.modelProfile,
     sizes: "140vw",
-    art: [{ media: MEDIA.desktop, photo: PHOTOS.modelThreeQuarter, sizes: "700px" }],
+    art: [{ media: MEDIA.desktop, photo: PHOTOS.modelThreeQuarter, sizes: "945px" }],
     alt: `Modelo con corte premium de ${SITE.name}`,
   },
   "la-serena": {
     photo: PHOTOS.laSerenaProduct,
-    sizes: "(min-width: 769px) 700px, 140vw",
+    sizes: "(min-width: 769px) 720px, 140vw",
     art: [],
     alt: `Barbero de ${SITE.name} La Serena aplicando producto a un cliente`,
   },
