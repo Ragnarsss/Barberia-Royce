@@ -68,7 +68,7 @@ export const BRANCH_TEXT_TAB = {
   "la-serena": "textos-la-serena",
 } as const satisfies Record<Branch, ContentTab>;
 
-/** Un problema encontrado en una pestaña. `row` es el número de fila en la hoja (la 1 es el encabezado). */
+/** Un problema encontrado en una pestaña. `row` es el número de fila en la hoja, donde la primera es la 1. */
 export interface ContentIssue {
   tab: ContentTab;
   row: number;

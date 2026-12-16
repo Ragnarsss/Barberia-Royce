@@ -3206,7 +3206,7 @@ Criterios de aceptación:
 #### BR-174 — Tests de propiedades con `fast-check` para el contenido de la hoja
 
 - Prioridad: P2 · Esfuerzo: S · Depende de: —
-- Estado: Propuesta
+- Estado: En curso (2026-12-15, rama `fix/br-174-propiedades-contenido`)
 - Historia de usuario: HU-CNT-001 (cambiar el contenido desde una hoja)
 - RF/RNF: `RNF-CONF-003`, `RNF-MANT-002`, `RF-CNT-002`
 
@@ -3239,6 +3239,13 @@ Alcance:
    - **Caso sin test:** la última fila cuando termina en una celda vacía y el CSV no trae salto de línea final, que es como
      lo publica Google. Hoy funciona, pero si se rompe se pierde el último servicio sin aviso y los 218 tests de
      `src/content/` siguen en verde.
+
+> **Alcance ajustado (2026-12-15, al implementar):**
+> 1. En el punto 2 ya no hay excepción para las filas vacías: `parseCsv` las conserva y `toTable` las salta, que es lo que
+>    permite informar la fila real (punto 9).
+> 2. El punto 8 no afecta al sitio: `parseClp` solo lo usan los tests, y el precio de la hoja lo valida `RowReader.price`,
+>    que ya rechaza `1.5`. Se corrige igual: un punto que no separa miles no es un precio, y `15000` sin puntos sí.
+> 3. La columna que falta en el encabezado también se informa en su fila real, no siempre en la 1.
 
 Criterios de aceptación:
 1. Las tres propiedades corren en `npm run test:run` y en el CI, con al menos 100 entradas cada una (`RNF-CONF-003`).
@@ -8105,7 +8112,7 @@ Orden sugerido: P0 de la épica B → P1 → P2 → P3.
 | BR-171 | Precargar las fuentes de la primera pantalla y ajustar sus métricas de respaldo | F | P2 | S | Propuesta | — |
 | BR-172 | Sincronizar el catálogo de requisitos y las fichas con lo que ya está hecho | A | P2 | M | Propuesta | — |
 | BR-173 | Revisión de calidad dentro del flujo: lint y tipos al editar, y `calidad-codigo-auditor` al cerrar | H | P1 | M | En curso | — |
-| BR-174 | Tests de propiedades con `fast-check` para el contenido de la hoja | H | P2 | S | Propuesta | — |
+| BR-174 | Tests de propiedades con `fast-check` para el contenido de la hoja | H | P2 | S | En curso | — |
 
 Los IDs `BR-011` a `BR-034` no siguen el orden de las épicas porque se
 asignaron en el orden en que se detectaron; nunca se renumeran.

@@ -1,4 +1,6 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { parseCsv, toCsv } from "./csv";
 import { formatReports, resolveContent, type SheetCsv } from "./resolveContent";
 import { contentToSheet } from "@/test/sheetFormat";
 import { snapshot } from "./snapshot";
@@ -28,6 +30,35 @@ const goodSheet: SheetCsv = {
     "id,nombre,direccion,ciudad,telefono,email,whatsapp,mapa,horario_semana,horario_sabado,horario_domingo\n" +
     "s,Sucursal,Calle 1,Ciudad,+56 9 5555 4444,a@b.cl,+56 9 5555 4444,https://www.google.com/maps/embed?pb=1,09:00,09:00,Cerrado\n",
 };
+
+/** Lo que puede quedar en una celda cuando la escribe una persona: nada, un valor creíble o cualquier texto. */
+const oddCell = fc.oneof(
+  fc.constantFrom("", " ", "0", "-1", "1.5", "$4.000", "SI", "NO", "=A1", "#REF!", "__proto__", "constructor", "Lun a Vie", "https://", "/foto.avif"),
+  fc.string({ unit: "grapheme" }),
+);
+
+/** Una pestaña como la escribiría el sitio, con algunas celdas cambiadas y, a veces, filas de menos. */
+const editedTab = (csv: string) => {
+  const rows = parseCsv(csv);
+  const edit = fc.record({ row: fc.nat({ max: rows.length - 1 }), column: fc.nat({ max: rows[0].length - 1 }), value: oddCell });
+
+  return fc.record({ edits: fc.array(edit, { maxLength: 3 }), length: fc.integer({ min: 0, max: rows.length }) }).map(({ edits, length }) => {
+    const edited = rows.map((row) => [...row]);
+    for (const { row, column, value } of edits) edited[row][column] = value;
+    return toCsv(edited.slice(0, length));
+  });
+};
+
+/** Una hoja cualquiera: cada pestaña falta, es texto sin sentido o es una pestaña real con cambios. */
+const anySheet = fc.record(
+  Object.fromEntries(
+    Object.entries(contentToSheet(snapshot)).map(([tab, csv]) => [
+      tab,
+      fc.oneof({ weight: 1, arbitrary: fc.string({ unit: "grapheme" }) }, { weight: 4, arbitrary: editedTab(csv) }),
+    ]),
+  ),
+  { requiredKeys: [] },
+) as fc.Arbitrary<SheetCsv>; // `Object.fromEntries` pierde las claves: son las de `contentToSheet`, que devuelve un `SheetCsv`
 
 describe("resolveContent: hoja o respaldo (BR-039, HU-CNT-001, RNF-CONF-003)", () => {
   describe("sin hoja", () => {
@@ -138,6 +169,28 @@ describe("resolveContent: hoja o respaldo (BR-039, HU-CNT-001, RNF-CONF-003)", (
         resolved = resolveContent(sheet, OTHER);
       }).not.toThrow();
       expect(resolved!.content.services).toEqual(OTHER.services);
+    });
+
+    it("propiedad: con cualquier hoja no lanza, no toca el respaldo y ninguna pestaña del catálogo queda vacía (BR-174)", () => {
+      const before = structuredClone(OTHER);
+      const accepted = new Set<string>();
+
+      fc.assert(
+        fc.property(anySheet, (sheet) => {
+          const { content, reports } = resolveContent(sheet, OTHER);
+
+          expect(OTHER).toEqual(before);
+          for (const list of [content.services, content.products, content.team, content.faq, content.locations]) {
+            expect(list.length).toBeGreaterThan(0);
+          }
+          expect(reports.map((report) => report.tab)).toEqual(CONTENT_TABS);
+          for (const { tab, source } of reports) if (source === "hoja") accepted.add(tab);
+        }),
+      );
+
+      // El generador sirve solo si cada pestaña del catálogo se acepta alguna vez: si siempre cayera al respaldo, la
+      // propiedad pasaría sin probar nada.
+      expect([...accepted]).toEqual(expect.arrayContaining(["servicios", "productos", "equipo", "preguntas", "sucursales"]));
     });
 
     it("un texto con HTML se conserva como texto: el sitio nunca lo interpreta como código (RN-01 de HU-CNT-002)", () => {

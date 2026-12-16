@@ -180,7 +180,7 @@ export function readTab<T>(tab: ContentTab, table: CsvTable, spec: TabSpec<T>): 
 
   const missing = spec.required.filter((column) => !table.headers.includes(column));
   if (missing.length > 0) {
-    return { items: [], issues: missing.map((field) => ({ tab, row: 1, field, message: "falta esta columna en el encabezado" })), warnings };
+    return { items: [], issues: missing.map((field) => ({ tab, row: table.headerRow, field, message: "falta esta columna en el encabezado" })), warnings };
   }
 
   const collected: { item: T; order: number | undefined; position: number }[] = [];

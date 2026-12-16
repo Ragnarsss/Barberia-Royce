@@ -3138,3 +3138,44 @@ sigue `En curso` hasta tener el criterio 4 y esa revisión.
   `AGENTS.md` decía que ningún agente escribe archivos.
 - **Pendiente:** que el primer ticket que se cierre después use el flujo completo, con `revisor-adversarial` corriendo
   como agente propio (criterios 4 y 8).
+- **Primer uso (2026-12-15, `BR-174`):** los dos agentes corrieron sobre el cambio, `revisor-adversarial` ya como agente
+  propio, y hubo una vuelta de corrección. Apareció un choque entre dos piezas: el hook de tipos avisó errores de las
+  pruebas temporales del agente en `src/adversarial-tmp/`. Ahora espera mientras esa carpeta exista.
+
+<a id="br-174"></a>
+
+## BR-174 — Tests de propiedades con `fast-check` para el contenido de la hoja
+
+**Notas de construcción (2026-12-15, rama `fix/br-174-propiedades-contenido`):**
+- **Número de fila (test primero):** `parseCsv` ya no descarta las filas vacías; `toTable` numera todas y salta las vacías,
+  así que `row` es la fila que el dueño ve. `CsvTable` suma `headerRow`, y la columna que falta se informa en esa fila.
+- **`parseClp` (test primero):** declara la forma de un monto en vez de quitar los puntos. `1.5` y `15.00` no son precios.
+- **Propiedades** en los tests que ya existían: CSV de ida y vuelta, precio de ida y vuelta y «la hoja nunca rompe el
+  sitio». La última parte de pestañas reales (el respaldo escrito como hoja) con hasta tres celdas cambiadas y filas de
+  menos, y exige que cada pestaña del catálogo se acepte alguna vez: en 100 entradas, entre 9 y 50.
+- **Rango de precios:** hasta 999.999.999, más que el máximo de la hoja. Con 1.000.000 casi nunca salía un monto con dos
+  puntos y una rotura de `formatClp` pasaba sin detectarse.
+- **`fast-check` 4.11** (MIT), solo en `devDependencies`.
+- **Guía:** `engineering-guidelines.md` §1 dice cuándo usar propiedades y cómo repetir una falla.
+
+**Comprobación de las propiedades** (se rompe la función y la propiedad debe fallar): `toCsv` sin duplicar comillas y sin
+proteger `\r`, `formatClp` con un solo punto, y `resolveContent` aceptando pestañas vacías, modificando el respaldo o
+lanzando un error. Las seis se detectan. La última fila que termina en celda vacía no la detecta la propiedad, porque
+`toCsv` siempre cierra con salto de línea: la cubre un ejemplo fijo.
+
+**Revisión (una vuelta):**
+- `calidad-codigo-auditor`: sin hallazgos altos. Corregidos: `parseClp` rechazaba `15000`, la comprobación del generador
+  juntaba todas las pestañas, el encabezado informado en la fila 1 y el `as` sin explicación.
+- `revisor-adversarial`: un hallazgo, la columna que falta informada siempre en la fila 1, anterior al cambio. Corregido con
+  su caso como test en rojo.
+- **Anotado sin cambio:** el aviso de dos líderes en `equipo` sigue en la fila 1, porque es un problema de toda la pestaña.
+
+**Verificación local (2026-12-15):**
+- Las tres propiedades suman unos 0,13 s. Con 20.000 entradas cada una no apareció nada nuevo.
+- 235 tests de `src/content/` en verde en 15 corridas seguidas; `tsc -b` y ESLint sin errores.
+- `npm run build` limpio, y `fast-check` no aparece en `dist/`.
+- **Suite completa:** 1.713 en verde. En esta máquina Windows fallan los archivos que construyen el sitio (los e2e y
+  `analytics.build.test.ts`) con `vite:html-inline-proxy`, por el CSS inline de `index.html`. Es intermitente y pasa igual
+  en `master` sin este cambio (3 de 3 corridas en cada lado). El resultado que vale es el del CI, en Linux.
+- **Sin comprobar:** que Google conserve las filas vacías al publicar el CSV. Si las quitara, el número informado seguiría
+  corto; requiere una fila en blanco en la hoja real.
